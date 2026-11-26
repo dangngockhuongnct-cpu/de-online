@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Vật lí 12 - Bài 10: Định luật Charles - Đề thi Online Vật lí</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-light: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #22c55e;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --warning-border: #f59e0b;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 14px 72px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+    }
+    .timer-pill.warn-5 {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+    }
+    .timer-pill.warn-1 {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #ef4444;
+      animation: pulseRed 0.85s infinite;
+    }
+    .time-bar-track {
+      max-width: 860px;
+      margin: 8px auto 0;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .time-bar-fill {
+      height: 100%;
+      background: #2563eb;
+      transition: width 0.4s linear, background 0.3s ease;
+    }
+
+    .floating-toast {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 680px;
+      z-index: 55;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.5;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .floating-toast.toast-warn { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; }
+    .floating-toast.toast-danger { background: #fee2e2; border: 2px solid #ef4444; color: #991b1b; }
+    .toast-close {
+      background: rgba(15, 23, 42, 0.1);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-weight: 800;
+      cursor: pointer;
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      width: 100%;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      width: 100%;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; color: #1e293b; }
+    .form-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .pal-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pal-btn.answered { border-color: #2563eb; background: #dbeafe; color: #1e40af; }
+    .pal-btn.partial { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+    .pal-btn.graded-right { border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .pal-btn.graded-partial { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+    .pal-btn.graded-wrong { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      background: #dbeafe;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 18px 0 12px;
+    }
+    .section-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1e40af;
+      margin-top: 2px;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .q-text {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin: 10px 0 14px;
+      line-height: 1.65;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Giao diện Đúng/Sai chùm 4 ý chuẩn GDPT 2018 */
+    .tf-cluster-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-stmt-row {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .tf-stmt-row.stmt-correct { border-color: #22c55e; background: #f0fdf4; }
+    .tf-stmt-row.stmt-wrong { border-color: #ef4444; background: #fef2f2; }
+    .tf-stmt-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tf-stmt-text {
+      flex: 1 1 240px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #0f172a;
+    }
+    .tf-stmt-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tf-mini-btn {
+      min-width: 74px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .tf-mini-btn:disabled { cursor: default; }
+    .tf-mini-btn.opt-selected {
+      border-color: #2563eb !important;
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    .tf-mini-btn.opt-correct {
+      border-color: #16a34a !important;
+      background: #16a34a !important;
+      color: #ffffff !important;
+    }
+    .tf-mini-btn.opt-wrong {
+      border-color: #dc2626 !important;
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+      text-decoration: line-through;
+    }
+    .tf-stmt-exp {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #3b82f6; background: #f8fafc; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.tf-btn { justify-content: center; font-size: 17px; font-weight: 800; min-height: 54px; }
+
+    .opt-btn.opt-selected {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+      color: #1e3a8a !important;
+      font-weight: 700;
+    }
+    .opt-btn.opt-correct {
+      border-color: var(--success-border) !important;
+      background: var(--success-bg) !important;
+      color: #14532d !important;
+      font-weight: 700;
+    }
+    .opt-btn.opt-wrong {
+      border-color: var(--danger-border) !important;
+      background: var(--danger-bg) !important;
+      color: #7f1d1d !important;
+    }
+    .opt-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-selected { background: #2563eb; color: #ffffff; }
+    .tag-correct { background: #16a34a; color: #ffffff; }
+    .tag-wrong { background: #dc2626; color: #ffffff; }
+
+    /* Giao diện Phần III Trả lời ngắn chống lỗi bàn phím iPhone */
+    .short-input-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+    .short-field {
+      flex: 1 1 170px;
+      max-width: 240px;
+      min-height: 52px;
+      padding: 10px 14px;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .short-field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .short-field.has-val { border-color: #2563eb; background: #eff6ff; }
+    .short-field.box-correct { border-color: #16a34a !important; background: #dcfce7 !important; color: #14532d !important; }
+    .short-field.box-wrong { border-color: #dc2626 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+
+    .short-helper-btn {
+      min-width: 48px;
+      height: 52px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .short-helper-btn:active { background: #dbeafe; border-color: #2563eb; }
+    .short-hint {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .summary-tile {
+      background: #f8fafc;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .fb-info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .fb-warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+    .fb-success { background: #f0fdf4; border: 1.5px solid #86efac; color: #14532d; }
+    .fb-danger { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .alert-warn { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; }
+    .alert-danger { background: #fee2e2; border: 2px solid #ef4444; color: #991b1b; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 450px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+    .history-table th, .history-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .history-table th { background: #f8fafc; font-weight: 700; }
+
+    .math-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 2px; }
+    .math-frac-num { border-bottom: 1.5px solid currentColor; padding: 0 3px; line-height: 1.15; }
+    .math-frac-den { padding: 0 3px; line-height: 1.15; }
+    .math-sqrt { display: inline-flex; align-items: stretch; }
+    .math-sqrt-stem { font-weight: 700; margin-right: 1px; }
+    .math-sqrt-body { border-top: 1.5px solid currentColor; padding: 0 2px; }
+    .math-overline { text-decoration: overline; }
+    .math-vec { position: relative; display: inline-block; }
+    .math-vec::before { content: "→"; position: absolute; top: -0.65em; left: 0; right: 0; text-align: center; font-size: 0.75em; }
+
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    @media (max-width: 520px) {
+      .card, .q-card { padding: 14px; border-radius: 14px; }
+      .tf-stmt-btns { width: 100%; }
+      .tf-mini-btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="js-blocked-warning" style="background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;padding:16px;margin:12px;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;">
+    <strong style="font-size:16px;display:block;margin-bottom:6px;">⚠️ Trình xem hiện tại đang khóa nút bấm (JavaScript)</strong>
+    <div style="font-size:14px;">
+      • <b>Nếu dùng Android (Zalo / Tệp):</b> Bấm dấu <b>3 chấm (⋮)</b> ở góc trên bên phải → chọn <b>"Mở bằng Chrome"</b>.<br>
+      • <b>Nếu dùng iPhone (Zalo / Tệp):</b> Bấm nút <b>Chia sẻ (↑)</b> → mở bằng app miễn phí <b>Documents (by Readdle)</b>, hoặc mở đường link web giáo viên gửi.
+    </div>
+  </div>
+
+  <div id="sticky-header" class="sticky-header" style="display:none;">
+    <div class="header-inner">
+      <div>
+        <div style="font-weight:800;font-size:14px;color:#0f172a;" id="hdr-student">Học sinh</div>
+        <div style="font-size:12.5px;color:#475569;" id="hdr-answered">Đã làm: 0/0 câu</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="exam-timer-pill" class="timer-pill">⏱️ <span id="exam-timer-text">15:00</span></div>
+        <button type="button" id="hdr-submit-btn" class="btn btn-submit" style="min-height:40px;padding:8px 14px;font-size:14px;" onclick="openSubmitConfirmModal()">📥 NỘP BÀI</button>
+      </div>
+    </div>
+    <div class="time-bar-track"><div id="exam-time-bar" class="time-bar-fill" style="width:100%;"></div></div>
+  </div>
+
+  <div id="floating-toast" class="floating-toast toast-warn">
+    <div id="floating-toast-text"></div>
+    <button type="button" class="toast-close" onclick="hideFloatingToast()">✕</button>
+  </div>
+
+  <div class="container" id="app-root">
+    <div class="card" style="text-align:center;color:#475569;">Đang khởi tạo đề thi online...</div>
+  </div>
+
+  <div id="submit-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <h3 style="margin:0 0 10px;font-size:19px;color:#0f172a;">📥 Xác nhận nộp bài kiểm tra</h3>
+      <div id="submit-modal-body" style="font-size:15px;color:#334155;line-height:1.6;margin-bottom:18px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeSubmitConfirmModal()">Quay lại làm tiếp</button>
+        <button type="button" class="btn btn-submit" onclick="finalizeAndGradeExam(false)">✔️ Xác nhận Nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="question-bank-data">[
+  {
+    "id": "Q01",
+    "type": "mcq",
+    "level": "biết",
+    "question": "Quá trình biến đổi trạng thái của một lượng khí xác định trong đó áp suất được giữ không đổi gọi là",
+    "options": [
+      "quá trình đẳng áp.",
+      "quá trình đẳng nhiệt.",
+      "quá trình đẳng tích.",
+      "quá trình đoạn nhiệt."
+    ],
+    "correct": 0,
+    "explanation": "Quá trình biến đổi trạng thái của một khối lượng khí xác định khi áp suất không đổi gọi là quá trình đẳng áp."
+  },
+  {
+    "id": "Q02",
+    "type": "mcq",
+    "level": "biết",
+    "question": "Theo định luật Charles, với một khối lượng khí xác định có áp suất không đổi thì thể tích của khí",
+    "options": [
+      "tỉ lệ thuận với nhiệt độ đo theo thang Celsius.",
+      "tỉ lệ thuận với nhiệt độ tuyệt đối của nó.",
+      "tỉ lệ nghịch với nhiệt độ tuyệt đối của nó.",
+      "không phụ thuộc vào nhiệt độ tuyệt đối của nó."
+    ],
+    "correct": 1,
+    "explanation": "Định luật Charles phát biểu rằng khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó."
+  },
+  {
+    "id": "Q03",
+    "type": "mcq",
+    "level": "biết",
+    "question": "Hệ thức nào sau đây diễn tả đúng mối liên hệ giữa thể tích $V$ và nhiệt độ tuyệt đối $T$ của một khối lượng khí xác định trong quá trình đẳng áp?",
+    "options": [
+      "$V_1 T_1 = V_2 T_2$",
+      "$\\frac{V_1}{V_2} = \\frac{T_2}{T_1}$",
+      "$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$",
+      "$V_1 + T_1 = V_2 + T_2$"
+    ],
+    "correct": 2,
+    "explanation": "Trong quá trình đẳng áp, tỉ số $\\frac{V}{T}$ không đổi nên $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$."
+  },
+  {
+    "id": "Q04",
+    "type": "mcq",
+    "level": "hiểu",
+    "question": "Trong hệ tọa độ $(V, T)$ với trục tung là thể tích $V$ và trục hoành là nhiệt độ tuyệt đối $T$, đường đẳng áp của một lượng khí lí tưởng xác định có dạng là",
+    "options": [
+      "một nhánh đường hypebol nằm trong góc phần tư thứ nhất.",
+      "đường thẳng song song với trục thể tích $V$.",
+      "đường thẳng song song với trục nhiệt độ tuyệt đối $T$.",
+      "đường thẳng mà nếu kéo dài sẽ đi qua gốc tọa độ $O$."
+    ],
+    "correct": 3,
+    "explanation": "Vì $V$ tỉ lệ thuận với $T$ ($V = kT$) nên đường đẳng áp trong hệ tọa độ $(V, T)$ là đường thẳng có đường kéo dài đi qua gốc tọa độ $O$."
+  },
+  {
+    "id": "Q05",
+    "type": "mcq",
+    "level": "hiểu",
+    "question": "Đun nóng đẳng áp một khối khí lí tưởng xác định sao cho nhiệt độ tuyệt đối của khối khí tăng gấp $1,5$ lần. Khi đó thể tích của khối khí sẽ",
+    "options": [
+      "tăng gấp $1,5$ lần.",
+      "giảm đi $1,5$ lần.",
+      "tăng thêm $1,5$ lít.",
+      "không thay đổi."
+    ],
+    "correct": 0,
+    "explanation": "Áp dụng định luật Charles: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = 1,5$, suy ra thể tích của khối khí tăng gấp $1,5$ lần."
+  },
+  {
+    "id": "Q06",
+    "type": "mcq",
+    "level": "hiểu",
+    "question": "Xét hai đường đẳng áp của cùng một khối lượng khí lí tưởng xác định trong hệ tọa độ $(V, T)$, ứng với hai áp suất $p_1$ và $p_2$. Biết đường đẳng áp ứng với $p_1$ nằm ở phía trên đường đẳng áp ứng với $p_2$. So sánh đúng giữa $p_1$ và $p_2$ là",
+    "options": [
+      "$p_1 > p_2$",
+      "$p_1 = p_2$",
+      "$p_1 < p_2$",
+      "Không đủ dữ kiện để so sánh $p_1$ và $p_2$."
+    ],
+    "correct": 2,
+    "explanation": "Tại cùng một giá trị nhiệt độ tuyệt đối $T$, đường $p_1$ nằm trên nên có thể tích $V_1 > V_2$. Theo định luật Boyle ở nhiệt độ không đổi, $p_1 V_1 = p_2 V_2 \\Rightarrow p_1 < p_2$."
+  },
+  {
+    "id": "Q07",
+    "type": "tf",
+    "level": "biết",
+    "question": "Xét một lượng khí lí tưởng xác định thực hiện quá trình đẳng áp khi được đun nóng chậm trong xi-lanh có pít-tông chuyển động không ma sát.",
+    "statements": [
+      {
+        "text": "Áp suất của khối khí trong xi-lanh luôn giữ không đổi trong suốt quá trình.",
+        "correct": true,
+        "explanation": "Quá trình đẳng áp có đặc trưng là áp suất của khối khí luôn không đổi."
+      },
+      {
+        "text": "Thể tích của khối khí tỉ lệ thuận với nhiệt độ đo theo độ Celsius.",
+        "correct": false,
+        "explanation": "Thể tích tỉ lệ thuận với nhiệt độ tuyệt đối $T$ (K), không tỉ lệ thuận với nhiệt độ $t$ (°C)."
+      },
+      {
+        "text": "Khi nhiệt độ tuyệt đối của khối khí tăng, pít-tông dịch chuyển ra ngoài làm thể tích khí tăng.",
+        "correct": true,
+        "explanation": "Theo định luật Charles, $V$ tỉ lệ thuận với $T$ nên khi $T$ tăng thì $V$ tăng."
+      },
+      {
+        "text": "Độ không tuyệt đối $0$ K tương ứng chính xác với nhiệt độ $0$ °C.",
+        "correct": false,
+        "explanation": "Độ không tuyệt đối $0$ K tương ứng với $-273,15$ °C (lấy gần đúng $-273$ °C), không phải $0$ °C."
+      }
+    ],
+    "explanation": "Áp dụng định nghĩa quá trình đẳng áp, định luật Charles và quy đổi thang nhiệt độ Kelvin."
+  },
+  {
+    "id": "Q08",
+    "type": "tf",
+    "level": "biết",
+    "question": "Trong giờ thực hành Vật lí 12 tại phòng thí nghiệm, một nhóm học sinh tiến hành thí nghiệm kiểm chứng định luật Charles bằng xi-lanh chứa khí nhúng trong bình nước nóng có nhiệt kế đo nhiệt độ.",
+    "statements": [
+      {
+        "text": "Để áp suất khí trong xi-lanh không đổi, học sinh cần cố định chặt pít-tông không cho dịch chuyển.",
+        "correct": false,
+        "explanation": "Nếu cố định chặt pít-tông thì thể tích khí không đổi (quá trình đẳng tích), không phải quá trình đẳng áp."
+      },
+      {
+        "text": "Khi xử lí số liệu đo được, tỉ số giữa thể tích khí $V$ và nhiệt độ tuyệt đối $T$ xấp xỉ một hằng số.",
+        "correct": true,
+        "explanation": "Theo định luật Charles, $\\frac{V}{T}$ không đổi trong giới hạn sai số thí nghiệm."
+      },
+      {
+        "text": "Nếu vẽ đồ thị biểu diễn sự phụ thuộc của thể tích $V$ vào nhiệt độ $t$ (°C), đường biểu diễn sẽ đi qua gốc tọa độ $(0; 0)$.",
+        "correct": false,
+        "explanation": "Trong hệ tọa độ $(V, t)$, đường đẳng áp cắt trục tung tại thể tích $V_0 > 0$ và kéo dài cắt trục hoành tại khoảng $-273$ °C."
+      },
+      {
+        "text": "Sai số của thí nghiệm có thể xuất phát từ lực ma sát giữa pít-tông và thành xi-lanh.",
+        "correct": true,
+        "explanation": "Ma sát làm pít-tông khó dịch chuyển tự do, khiến áp suất khí trong xi-lanh bị lệch nhẹ khỏi áp suất khí quyển."
+      }
+    ],
+    "explanation": "Thí nghiệm kiểm chứng định luật Charles yêu cầu pít-tông chuyển động tự do để giữ áp suất không đổi."
+  },
+  {
+    "id": "Q09",
+    "type": "tf",
+    "level": "hiểu",
+    "question": "Một khối khí lí tưởng xác định ở trạng thái (1) có thể tích $V_1 = 4$ lít ở nhiệt độ $t_1 = 27$ °C. Người ta nung nóng đẳng áp khối khí đến trạng thái (2) có nhiệt độ $t_2 = 177$ °C.",
+    "statements": [
+      {
+        "text": "Nhiệt độ tuyệt đối ban đầu của khối khí là $T_1 = 300$ K.",
+        "correct": true,
+        "explanation": "$T_1 = t_1 + 273 = 27 + 273 = 300$ K."
+      },
+      {
+        "text": "Nhiệt độ tuyệt đối ở trạng thái (2) là $T_2 = 400$ K.",
+        "correct": false,
+        "explanation": "$T_2 = t_2 + 273 = 177 + 273 = 450$ K, không phải $400$ K."
+      },
+      {
+        "text": "Thể tích của khối khí ở trạng thái (2) nhỏ hơn thể tích ban đầu.",
+        "correct": false,
+        "explanation": "Khi nung nóng đẳng áp, nhiệt độ tăng làm thể tích khối khí tăng lên."
+      },
+      {
+        "text": "Thể tích của khối khí ở trạng thái (2) bằng $6$ lít.",
+        "correct": true,
+        "explanation": "$V_2 = V_1 \\cdot \\frac{T_2}{T_1} = 4 \\cdot \\frac{450}{300} = 6$ lít."
+      }
+    ],
+    "explanation": "Đổi nhiệt độ sang thang Kelvin rồi áp dụng hệ thức $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$."
+  },
+  {
+    "id": "Q10",
+    "type": "tf",
+    "level": "hiểu",
+    "question": "Một túi khí thí nghiệm có vỏ mỏng co giãn tự do nên áp suất khí bên trong luôn bằng áp suất khí quyển không đổi. Ban đầu khí trong túi ở nhiệt độ $27$ °C có thể tích $20$ lít.",
+    "statements": [
+      {
+        "text": "Nếu đốt nóng khí trong túi đến $54$ °C thì thể tích túi khí tăng gấp đôi.",
+        "correct": false,
+        "explanation": "Nhiệt độ tuyệt đối chỉ tăng từ $300$ K lên $327$ K (tăng $1,09$ lần), không tăng gấp đôi."
+      },
+      {
+        "text": "Để thể tích túi khí tăng thêm $20\\%$ so với ban đầu, nhiệt độ tuyệt đối của khí phải tăng lên $360$ K.",
+        "correct": true,
+        "explanation": "$V_2 = 1,2 V_1 \\Rightarrow T_2 = 1,2 T_1 = 1,2 \\cdot 300 = 360$ K."
+      },
+      {
+        "text": "Khi nhiệt độ khí trong túi tăng đẳng áp, khối lượng riêng của khối khí giảm xuống.",
+        "correct": true,
+        "explanation": "Khối lượng khí $m$ không đổi nhưng thể tích $V$ tăng nên khối lượng riêng $\\rho = \\frac{m}{V}$ giảm."
+      },
+      {
+        "text": "Khi làm lạnh đẳng áp khối khí từ $27$ °C xuống $-23$ °C, thể tích khí tăng thêm khoảng $16,7\\%$.",
+        "correct": false,
+        "explanation": "Làm lạnh đẳng áp từ $300$ K xuống $250$ K làm thể tích giảm đi $16,7\\%$, không phải tăng thêm."
+      }
+    ],
+    "explanation": "Áp dụng định luật Charles và công thức khối lượng riêng $\\rho = \\frac{m}{V}$."
+  },
+  {
+    "id": "Q11",
+    "type": "short",
+    "level": "biết",
+    "question": "Một lượng khí lí tưởng xác định thực hiện quá trình đẳng áp. Ở nhiệt độ $27$ °C, khối khí có thể tích $6$ lít. Khi nung nóng đẳng áp khối khí đến nhiệt độ $127$ °C thì thể tích của khối khí bằng bao nhiêu lít?",
+    "correct": "8",
+    "explanation": "Đổi $T_1 = 27 + 273 = 300$ K, $T_2 = 127 + 273 = 400$ K. Áp dụng định luật Charles: $V_2 = V_1 \\cdot \\frac{T_2}{T_1} = 6 \\cdot \\frac{400}{300} = 8$ lít."
+  },
+  {
+    "id": "Q12",
+    "type": "short",
+    "level": "biết",
+    "question": "Một khối khí lí tưởng biến đổi đẳng áp từ trạng thái có thể tích $5$ lít ở nhiệt độ tuyệt đối $300$ K sang trạng thái có thể tích $7,5$ lít. Nhiệt độ tuyệt đối của khối khí ở trạng thái sau bằng bao nhiêu K?",
+    "correct": "450",
+    "explanation": "Áp dụng định luật Charles: $T_2 = T_1 \\cdot \\frac{V_2}{V_1} = 300 \\cdot \\frac{7,5}{5} = 450$ K."
+  },
+  {
+    "id": "Q13",
+    "type": "short",
+    "level": "hiểu",
+    "question": "Một lượng khí lí tưởng chứa trong xi-lanh có pít-tông chuyển động không ma sát để giữ áp suất không đổi. Ở nhiệt độ $27$ °C, khí chiếm thể tích $12$ lít. Làm lạnh đẳng áp khối khí cho đến khi thể tích giảm còn $10$ lít thì nhiệt độ của khối khí khi đó là bao nhiêu °C?",
+    "correct": "-23",
+    "explanation": "Đổi $T_1 = 27 + 273 = 300$ K. Theo định luật Charles: $T_2 = T_1 \\cdot \\frac{V_2}{V_1} = 300 \\cdot \\frac{10}{12} = 250$ K. Đổi sang độ Celsius: $t_2 = 250 - 273 = -23$ °C."
+  },
+  {
+    "id": "Q14",
+    "type": "short",
+    "level": "hiểu",
+    "question": "Một quả bóng bay vỏ mỏng đặt ngoài trời tại sân trường THPT Nguyễn Chí Thanh (Tây Ninh) vào buổi sáng lúc nhiệt độ $27$ °C có thể tích $4,5$ lít. Đến trưa, nhiệt độ không khí tăng lên $37$ °C, coi áp suất khí trong bóng luôn không đổi. Thể tích của quả bóng vào buổi trưa bằng bao nhiêu lít (làm tròn kết quả đến chữ số hàng phần trăm)?",
+    "correct": "4,65",
+    "explanation": "Đổi $T_1 = 27 + 273 = 300$ K, $T_2 = 37 + 273 = 310$ K. Áp dụng định luật Charles: $V_2 = V_1 \\cdot \\frac{T_2}{T_1} = 4,5 \\cdot \\frac{310}{300} = 4,65$ lít."
+  }
+]</script>
+
+  <script>
+    (function () {
+      var w = document.getElementById("js-blocked-warning");
+      if (w) w.remove();
+    })();
+
+    window.onerror = function (msg, url, line) {
+      var box = document.getElementById("app-root");
+      if (box) {
+        box.innerHTML = '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;"><b>Lỗi khởi tạo trang:</b> ' +
+          String(msg) + ' (Dòng ' + line + ')</div>';
+      }
+    };
+
+    const LESSON_ID = "VL12_Bai10";
+    const LESSON_TITLE = "Vật lí 12 - Bài 10: Định luật Charles";
+    const EXAM_DURATION_MINUTES = Number("15") || 15;
+    const TOTAL_EXAM_SECONDS = Math.max(60, Math.round(EXAM_DURATION_MINUTES * 60));
+    const SHOW_EXPLANATION_AFTER_SUBMIT = String("true").toLowerCase().trim() !== "false";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWwsnOvIhuYJf3bFgVRVIJUlIFTnYJM3Yyn4H8quvsbtGLCsbemv6Z1d4sqt6QOVLRBg/exec";
+    const IS_WEBHOOK_READY = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(GOOGLE_SHEET_WEBHOOK_URL);
+
+    const PROFILE_KEY = "nct_physics_student_profile";
+    const HISTORY_KEY = "nct_history_v2_" + LESSON_ID;
+    const DRAFT_KEY = "nct_draft_v2_" + LESSON_ID;
+
+    // 1. Lớp bọc bộ nhớ 3 tầng an toàn tuyệt đối (localStorage -> window.name -> RAM)
+    window._memStorage = window._memStorage || {};
+    function _readWindowNameStore() {
+      try {
+        if (window.name && window.name.indexOf("__NCT_STORE__:") === 0) {
+          return JSON.parse(window.name.slice(14)) || {};
+        }
+      } catch (e) {}
+      return {};
+    }
+    function _writeWindowNameStore(obj) {
+      try {
+        window.name = "__NCT_STORE__:" + JSON.stringify(obj);
+      } catch (e) {}
+    }
+    const safeStorage = {
+      getItem: function (key) {
+        try {
+          var v = window.localStorage.getItem(key);
+          if (v !== null) return v;
+        } catch (e) {}
+        var wn = _readWindowNameStore();
+        if (Object.prototype.hasOwnProperty.call(wn, key)) return wn[key];
+        return Object.prototype.hasOwnProperty.call(window._memStorage, key) ? window._memStorage[key] : null;
+      },
+      setItem: function (key, value) {
+        var strVal = String(value);
+        window._memStorage[key] = strVal;
+        var wn = _readWindowNameStore();
+        wn[key] = strVal;
+        _writeWindowNameStore(wn);
+        try {
+          window.localStorage.setItem(key, strVal);
+        } catch (e) {}
+      },
+      removeItem: function (key) {
+        delete window._memStorage[key];
+        var wn = _readWindowNameStore();
+        delete wn[key];
+        _writeWindowNameStore(wn);
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+    };
+
+    // 2. Âm thanh, Pháo hoa & Toast nổi
+    function safePlayTone(freq, duration, type) {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!window._audioCtx) window._audioCtx = new AudioCtx();
+        if (window._audioCtx.state === "suspended") window._audioCtx.resume();
+        var osc = window._audioCtx.createOscillator();
+        var gain = window._audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq || 520, window._audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, window._audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, window._audioCtx.currentTime + (duration || 0.2));
+        osc.connect(gain);
+        gain.connect(window._audioCtx.destination);
+        osc.start();
+        osc.stop(window._audioCtx.currentTime + (duration || 0.2));
+      } catch (e) {}
+    }
+
+    function safeConfetti(opts) {
+      try {
+        if (typeof window.confetti === "function") window.confetti(opts);
+      } catch (e) {}
+    }
+
+    var _toastTimer = null;
+    function showFloatingToast(level, msg, durationMs) {
+      var box = document.getElementById("floating-toast");
+      var txt = document.getElementById("floating-toast-text");
+      if (!box || !txt) return;
+      box.className = "floating-toast " + (level === "danger" ? "toast-danger" : "toast-warn");
+      txt.innerHTML = msg;
+      box.style.display = "flex";
+      if (_toastTimer) clearTimeout(_toastTimer);
+      if (durationMs && durationMs > 0) {
+        _toastTimer = setTimeout(hideFloatingToast, durationMs);
+      }
+    }
+
+    function hideFloatingToast() {
+      var box = document.getElementById("floating-toast");
+      if (box) box.style.display = "none";
+    }
+
+    // 3. Giải mã JSON ngân hàng câu hỏi (hỗ trợ cả JSON thuần và Base64, chống lỗi ký tự \)
+    function parseStrictBoolean(val) {
+      if (typeof val === "boolean") return val;
+      if (typeof val === "number") return val === 1;
+      if (typeof val === "string") {
+        var low = val.trim().toLowerCase();
+        if (low === "true" || low === "đúng" || low === "dung" || low === "đ" || low === "d" || low === "1" || low === "yes") return true;
+        if (low === "false" || low === "sai" || low === "s" || low === "0" || low === "no") return false;
+      }
+      return false;
+    }
+
+    function decodeBase64Utf8(b64) {
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8").decode(bytes);
+      return decodeURIComponent(escape(bin));
+    }
+
+    function safeParseQuestionBank() {
+      var rawEl = document.getElementById("question-bank-data");
+      if (!rawEl) throw new Error("Không tìm thấy dữ liệu ngân hàng câu hỏi.");
+      var raw = (rawEl.textContent || "").trim();
+      raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      if (raw.indexOf("B64:") === 0) {
+        raw = decodeBase64Utf8(raw.slice(4).trim());
+      }
+
+      var parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err1) {
+        var repaired = raw.replace(/\\(?!["\\/bfnrtu])/g, "\\\\");
+        parsed = JSON.parse(repaired);
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("Ngân hàng câu hỏi rỗng hoặc sai định dạng.");
+      }
+
+      var seenIds = {};
+      return parsed.map(function (item, idx) {
+        var t = String(item.type || "mcq").toLowerCase().trim();
+        if (t === "trac_nghiem" || t === "multiple_choice") t = "mcq";
+        if (t === "dung_sai" || t === "true_false" || t === "tf_cluster") t = "tf";
+        if (t === "tra_loi_ngan" || t === "short_answer") t = "short";
+
+        var baseId = String(item.id || ("Q" + String(idx + 1).padStart(2, "0"))).trim();
+        var uid = baseId;
+        var dup = 1;
+        while (seenIds[uid]) {
+          dup++;
+          uid = baseId + "_" + dup;
+        }
+        seenIds[uid] = true;
+
+        var obj = {
+          id: uid,
+          type: t,
+          level: String(item.level || "biết").trim(),
+          question: String(item.question || ""),
+          explanation: String(item.explanation || "")
+        };
+
+        if (t === "mcq") {
+          var c = item.correct;
+          if (typeof c === "string") {
+            var mapIdx = { A: 0, B: 1, C: 2, D: 3 };
+            var upper = c.trim().toUpperCase().charAt(0);
+            c = Object.prototype.hasOwnProperty.call(mapIdx, upper) ? mapIdx[upper] : (parseInt(c, 10) || 0);
+          } else {
+            c = Number(c) || 0;
+          }
+          obj.options = Array.isArray(item.options) ? item.options.map(function (o) {
+            return String(o == null ? "" : o).replace(/^[A-Da-d][\.\)]\s*/, "");
+          }) : [];
+          obj.correct = Math.max(0, Math.min(Math.max(0, obj.options.length - 1), c));
+        } else if (t === "tf") {
+          var rawStmts = Array.isArray(item.statements) ? item.statements : (Array.isArray(item.items) ? item.items : null);
+          if (rawStmts && rawStmts.length > 0) {
+            obj.isCluster = true;
+            obj.statements = rawStmts.map(function (st) {
+              return {
+                text: String(st.text || st.statement || st.content || "").replace(/^[a-dA-D][\.\)]\s*/, ""),
+                correct: parseStrictBoolean(st.correct),
+                explanation: String(st.explanation || "")
+              };
+            });
+          } else {
+            obj.isCluster = false;
+            obj.correct = parseStrictBoolean(item.correct);
+          }
+        } else if (t === "short") {
+          obj.correct = String(item.correct == null ? "" : item.correct).trim();
+        }
+        return obj;
+      });
+    }
+
+    // 4. Thuật toán Fisher-Yates & Rút trích 50% cố định cấu trúc từng phần (chống lệch cấu trúc giữa các HS)
+    function fisherYatesShuffle(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function getLevelBucket(q) {
+      var lv = (q.level || "").toLowerCase();
+      if (lv.indexOf("vận dụng") !== -1 || lv.indexOf("van dung") !== -1 || lv === "vd") return "vd";
+      if (lv.indexOf("hiểu") !== -1 || lv.indexOf("hieu") !== -1) return "hieu";
+      return "biet";
+    }
+
+    function computePerTypeQuotas(bank) {
+      var types = ["mcq", "tf", "short"];
+      var counts = {};
+      var quotas = {};
+      var totalBank = bank.length;
+      var targetTotal = Math.max(1, Math.round(totalBank * 0.5));
+      var sumBase = 0;
+
+      types.forEach(function (t) {
+        var c = bank.filter(function (q) { return q.type === t; }).length;
+        counts[t] = c;
+        if (c === 0) {
+          quotas[t] = 0;
+        } else if (c === 1) {
+          quotas[t] = 1;
+        } else {
+          quotas[t] = Math.floor(c * 0.5);
+        }
+        sumBase += quotas[t];
+      });
+
+      var need = targetTotal - sumBase;
+      if (need > 0) {
+        var oddTypes = types.filter(function (t) { return counts[t] > quotas[t] && (counts[t] % 2 === 1); });
+        oddTypes.sort(function (a, b) { return counts[b] - counts[a]; });
+        for (var i = 0; i < oddTypes.length && need > 0; i++) {
+          quotas[oddTypes[i]]++;
+          need--;
+        }
+      }
+      return quotas;
+    }
+
+    function sampleProportionalByLevel(items, quota) {
+      if (quota <= 0 || items.length === 0) return [];
+      if (quota >= items.length) return fisherYatesShuffle(items);
+
+      var pools = {
+        biet: fisherYatesShuffle(items.filter(function (q) { return getLevelBucket(q) === "biet"; })),
+        hieu: fisherYatesShuffle(items.filter(function (q) { return getLevelBucket(q) === "hieu"; })),
+        vd: fisherYatesShuffle(items.filter(function (q) { return getLevelBucket(q) === "vd"; }))
+      };
+
+      var picked = [];
+      var leftovers = [];
+      var keys = ["biet", "hieu", "vd"];
+
+      keys.forEach(function (k) {
+        if (pools[k].length === 0) return;
+        var take = Math.floor((pools[k].length / items.length) * quota);
+        picked = picked.concat(pools[k].slice(0, take));
+        leftovers = leftovers.concat(pools[k].slice(take));
+      });
+
+      leftovers = fisherYatesShuffle(leftovers);
+      while (picked.length < quota && leftovers.length > 0) {
+        picked.push(leftovers.shift());
+      }
+      return fisherYatesShuffle(picked);
+    }
+
+    function buildRandomExamSession(bank) {
+      var quotas = computePerTypeQuotas(bank);
+      var types = ["mcq", "tf", "short"];
+      var session = [];
+
+      types.forEach(function (t) {
+        var typeItems = bank.filter(function (q) { return q.type === t; });
+        if (typeItems.length === 0 || quotas[t] <= 0) return;
+        var chosen = sampleProportionalByLevel(typeItems, quotas[t]);
+        session = session.concat(chosen);
+      });
+
+      return session.map(function (q) {
+        var cloned = JSON.parse(JSON.stringify(q));
+        if (cloned.type === "mcq" && Array.isArray(cloned.options) && cloned.options.length > 0) {
+          var tagged = cloned.options.map(function (txt, idx) {
+            return { text: txt, isCorrect: idx === cloned.correct };
+          });
+          var mixed = fisherYatesShuffle(tagged);
+          cloned.options = mixed.map(function (m) { return m.text; });
+          cloned.correct = mixed.findIndex(function (m) { return m.isCorrect; });
+          if (cloned.correct < 0) cloned.correct = 0;
+        }
+        return cloned;
+      });
+    }
+
+    // 5. Chuẩn hóa LaTeX an toàn HTML (<, > không nuốt chữ) & hiển thị ngoại tuyến đầy đủ
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fallbackLatexToHtml(expr) {
+      if (!expr) return "";
+      var h = escapeHtml(String(expr).trim());
+      var symbolMap = {
+        "\\\\pi\\b": "π", "\\\\omega\\b": "ω", "\\\\Omega\\b": "Ω",
+        "\\\\alpha\\b": "α", "\\\\beta\\b": "β", "\\\\gamma\\b": "γ",
+        "\\\\Delta\\b": "Δ", "\\\\delta\\b": "δ", "\\\\varphi\\b": "φ",
+        "\\\\phi\\b": "ϕ", "\\\\Phi\\b": "Φ", "\\\\lambda\\b": "λ",
+        "\\\\Lambda\\b": "Λ", "\\\\mu\\b": "μ", "\\\\nu\\b": "ν",
+        "\\\\varepsilon\\b": "ε", "\\\\epsilon\\b": "ϵ", "\\\\rho\\b": "ρ",
+        "\\\\sigma\\b": "σ", "\\\\tau\\b": "τ", "\\\\theta\\b": "θ",
+        "\\\\Theta\\b": "Θ", "\\\\eta\\b": "η", "\\\\zeta\\b": "ζ",
+        "\\\\psi\\b": "ψ", "\\\\Psi\\b": "Ψ",
+        "\\\\Rightarrow\\b": "⇒", "\\\\Leftrightarrow\\b": "⇔",
+        "\\\\rightarrow\\b": "→", "\\\\leftarrow\\b": "←",
+        "\\\\cdot\\b": "·", "\\\\times\\b": "×", "\\\\pm\\b": "±", "\\\\mp\\b": "∓",
+        "\\\\le\\b": "≤", "\\\\leq\\b": "≤", "\\\\ge\\b": "≥", "\\\\geq\\b": "≥",
+        "\\\\ne\\b": "≠", "\\\\neq\\b": "≠", "\\\\approx\\b": "≈", "\\\\equiv\\b": "≡",
+        "\\\\propto\\b": "∝", "\\\\perp\\b": "⊥", "\\\\parallel\\b": "∥",
+        "\\\\infty\\b": "∞", "\\\\circ\\b": "°", "\\\\degree\\b": "°",
+        "\\\\partial\\b": "∂", "\\\\int\\b": "∫",
+        "\\\\sin\\b": "sin", "\\\\cos\\b": "cos", "\\\\tan\\b": "tan", "\\\\cot\\b": "cot",
+        "\\\\ln\\b": "ln", "\\\\lg\\b": "lg", "\\\\log\\b": "log"
+      };
+      for (var k in symbolMap) {
+        if (Object.prototype.hasOwnProperty.call(symbolMap, k)) {
+          h = h.replace(new RegExp(k, "g"), symbolMap[k]);
+        }
+      }
+      h = h.replace(/\\(?:left|right|mathrm|text|mathbf|mathit|displaystyle)\b/g, "");
+      h = h.replace(/\\[,;!]|\\quad\b|\\qquad\b/g, " ");
+
+      var prev;
+      var guard = 0;
+      do {
+        prev = h;
+        guard++;
+        h = h.replace(/\^\{\s*([^{}]*)\s*\}/g, "<sup>$1</sup>");
+        h = h.replace(/_\{\s*([^{}]*)\s*\}/g, "<sub>$1</sub>");
+        h = h.replace(/\\(?:vec|overrightarrow)\{\s*([^{}]*)\s*\}/g, '<span class="math-vec">$1</span>');
+        h = h.replace(/\\(?:overline|bar)\{\s*([^{}]*)\s*\}/g, '<span class="math-overline">$1</span>');
+        h = h.replace(/\\sqrt\[\s*([^\[\]]*)\s*\]\{\s*([^{}]*)\s*\}/g, '<sup>$1</sup><span class="math-sqrt"><span class="math-sqrt-stem">√</span><span class="math-sqrt-body">$2</span></span>');
+        h = h.replace(/\\sqrt\{\s*([^{}]*)\s*\}/g, '<span class="math-sqrt"><span class="math-sqrt-stem">√</span><span class="math-sqrt-body">$1</span></span>');
+        h = h.replace(/\\frac\{\s*([^{}]*)\s*\}\{\s*([^{}]*)\s*\}/g, '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>');
+      } while (h !== prev && guard < 15);
+
+      h = h.replace(/\^([0-9a-zA-Z+\-])/g, "<sup>$1</sup>");
+      h = h.replace(/_([0-9a-zA-Z+\-])/g, "<sub>$1</sub>");
+      h = h.replace(/[{}]/g, "");
+      return h;
+    }
+
+    function renderSingleMathToken(mathExpr) {
+      var clean = String(mathExpr || "").trim();
+      if (!clean) return "";
+      if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(clean, {
+            throwOnError: false,
+            displayMode: false,
+            strict: false
+          });
+        } catch (e) {}
+      }
+      var encoded = encodeURIComponent(clean);
+      return '<span class="math-tex math-fallback" data-latex="' + encoded + '">' + fallbackLatexToHtml(clean) + '</span>';
+    }
+
+    function normalizeMath(str) {
+      if (typeof str !== "string" || !str) return "";
+      var s = str;
+      // Phục hồi các lệnh LaTeX bị JSON ăn mất dấu \ mà vẫn giữ nguyên xuống dòng thật
+      s = s.replace(/\x08/g, "\\b")
+           .replace(/\x0c/g, "\\f")
+           .replace(/\t(?=(?:heta|au|imes|an|ext|o)\b)/g, "\\t")
+           .replace(/\r(?=(?:ho|ight|ightarrow)\b)/g, "\\r")
+           .replace(/\n(?=(?:eq|u|abla)\b)/g, "\\n");
+      s = s.replace(/\\text\{\s*([^{}]*?)\s*\}/g, " $1 ");
+      s = s.replace(/\$\$/g, "$");
+
+      var prev;
+      do {
+        prev = s;
+        s = s.replace(/\{([^{}$]*)\$([^{}$]+)\$([^{}$]*)\}/g, "{$1$2$3}");
+      } while (s !== prev);
+
+      var parts = s.split("$");
+      if (parts.length === 1) {
+        return escapeHtml(s).replace(/\n/g, "<br>");
+      }
+
+      var out = "";
+      var pairCount = Math.floor((parts.length - 1) / 2);
+      for (var p = 0; p < pairCount; p++) {
+        out += escapeHtml(parts[p * 2]).replace(/\n/g, "<br>");
+        out += renderSingleMathToken(parts[p * 2 + 1]);
+      }
+      var remainderStart = pairCount * 2;
+      var remainderText = parts.slice(remainderStart).join("$");
+      out += escapeHtml(remainderText).replace(/\n/g, "<br>");
+      return out;
+    }
+
+    var _isRenderingMath = false;
+    function renderMath(element) {
+      var target = element || document.body;
+      if (!target || _isRenderingMath) return;
+      _isRenderingMath = true;
+      try {
+        if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+          var fallbacks = target.querySelectorAll(".math-fallback[data-latex]");
+          fallbacks.forEach(function (el) {
+            try {
+              var expr = decodeURIComponent(el.getAttribute("data-latex") || "");
+              if (expr) {
+                var span = document.createElement("span");
+                span.innerHTML = window.katex.renderToString(expr, { throwOnError: false, displayMode: false, strict: false });
+                el.replaceWith(span);
+              }
+            } catch (e) {}
+          });
+        }
+      } finally {
+        _isRenderingMath = false;
+      }
+    }
+
+    // 6. Quản lý hồ sơ, lịch sử theo từng học sinh & lưu nháp chống F5
+    function formatStudentName(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").split(" ").map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      }).join(" ");
+    }
+
+    function getStudentProfile() {
+      try {
+        var raw = safeStorage.getItem(PROFILE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getStudentKey(profile) {
+      if (!profile) return "";
+      return (profile.name + "|" + profile.className).toLowerCase();
+    }
+
+    function saveStudentProfile(name, cls) {
+      var p = { name: formatStudentName(name), className: String(cls || "").trim().toUpperCase() };
+      safeStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+      return p;
+    }
+
+    function getLessonHistoryForStudent(profile) {
+      try {
+        var raw = safeStorage.getItem(HISTORY_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return [];
+        if (!profile) return arr;
+        var sk = getStudentKey(profile);
+        return arr.filter(function (item) {
+          return !item.studentKey || item.studentKey === sk;
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function appendLessonHistory(entry, profile) {
+      var arr = [];
+      try {
+        var raw = safeStorage.getItem(HISTORY_KEY);
+        arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) arr = [];
+      } catch (e) { arr = []; }
+      var rec = JSON.parse(JSON.stringify(entry));
+      rec.studentKey = getStudentKey(profile);
+      arr.push(rec);
+      safeStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+      return getLessonHistoryForStudent(profile);
+    }
+
+    function saveExamDraft() {
+      if (state.screen !== "exam") return;
+      var profile = getStudentProfile();
+      try {
+        safeStorage.setItem(DRAFT_KEY, JSON.stringify({
+          studentKey: getStudentKey(profile),
+          questions: state.questions,
+          answers: state.answers,
+          startTime: state.startTime,
+          endTimestamp: state.endTimestamp,
+          tabSwitches: state.tabSwitches,
+          warn5Shown: state.warn5Shown,
+          warn1Shown: state.warn1Shown
+        }));
+      } catch (e) {}
+    }
+
+    function loadExamDraft(profile) {
+      try {
+        var raw = safeStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        var d = JSON.parse(raw);
+        if (!d || !Array.isArray(d.questions) || d.questions.length === 0) return null;
+        if (profile && d.studentKey && d.studentKey !== getStudentKey(profile)) return null;
+        return d;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearExamDraft() {
+      safeStorage.removeItem(DRAFT_KEY);
+    }
+
+    // 7. Trạng thái phiên thi online (định danh đáp án tuyệt đối bằng q.id)
+    var questionBank = [];
+    var state = {
+      screen: "welcome", // welcome | exam | graded
+      questions: [],
+      answers: {}, // map q.id -> answer (mcq: number|null, tf cluster: Array<boolean|null>, tf single: boolean|null, short: string)
+      startTime: 0,
+      endTimestamp: 0,
+      remainingSec: TOTAL_EXAM_SECONDS,
+      timerId: null,
+      warn5Shown: false,
+      warn1Shown: false,
+      tabSwitches: 0,
+      autoSubmitted: false,
+      resultSummary: null,
+      syncStatus: "pending"
+    };
+
+    function clearExamTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function formatMMSS(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function initEmptyAnswers(questions) {
+      var map = {};
+      questions.forEach(function (q) {
+        if (q.type === "short") {
+          map[q.id] = "";
+        } else if (q.type === "tf" && q.isCluster) {
+          map[q.id] = q.statements.map(function () { return null; });
+        } else {
+          map[q.id] = null;
+        }
+      });
+      return map;
+    }
+
+    function renderWelcome() {
+      clearExamTimer();
+      hideFloatingToast();
+      document.getElementById("sticky-header").style.display = "none";
+      var root = document.getElementById("app-root");
+      var profile = getStudentProfile();
+      var history = getLessonHistoryForStudent(profile);
+      var draft = profile ? loadExamDraft(profile) : null;
+      var quotas = computePerTypeQuotas(questionBank);
+      var examCount = (quotas.mcq || 0) + (quotas.tf || 0) + (quotas.short || 0);
+
+      var partDesc = [];
+      if (quotas.mcq > 0) partDesc.push(quotas.mcq + " câu Trắc nghiệm");
+      if (quotas.tf > 0) partDesc.push(quotas.tf + " câu Đúng/Sai");
+      if (quotas.short > 0) partDesc.push(quotas.short + " câu Trả lời ngắn");
+
+      var html = '<div class="card">';
+      html += '<div style="text-align:center;margin-bottom:16px;">';
+      html += '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">';
+      html += '<span class="badge badge-blue">📝 ĐỀ THI ONLINE CHUẨN GDPT 2018</span>';
+      if (IS_WEBHOOK_READY) {
+        html += '<span class="badge badge-green">🔗 Đã kết nối bảng điểm GV</span>';
+      } else {
+        html += '<span class="badge badge-red">⚠️ CHƯA GẮN LINK BẢNG ĐIỂM GV</span>';
+      }
+      html += '</div>';
+      html += '<h1 style="font-size:21px;margin:8px 0 6px;color:#0f172a;">' + escapeHtml(LESSON_TITLE) + '</h1>';
+      html += '<p style="margin:0;color:#475569;font-size:14px;">Rút ngẫu nhiên cố định <b>' + examCount + ' / ' + questionBank.length + ' câu</b> (' + partDesc.join(" • ") + ')<br>Thời gian làm bài: <b>' + EXAM_DURATION_MINUTES + ' phút</b> • Thang điểm 10</p>';
+      html += '</div>';
+
+      html += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:14px;color:#334155;margin-bottom:16px;">';
+      html += '<b>📌 Quy định phòng thi trực tuyến:</b><br>';
+      html += '• Đồng hồ chạy theo <b>thời gian thực</b> (cảnh báo nổi khi còn 5 phút và 1 phút cuối; hết giờ tự động thu bài).<br>';
+      html += '• Bài làm được <b>tự động lưu nháp</b> liên tục (lỡ tải lại trang không bị mất bài).<br>';
+      html += '• Hệ thống tự động ghi nhận số lần rời màn hình làm bài và gửi kết quả trực tiếp về giáo viên.';
+      html += '</div>';
+
+      if (!profile) {
+        html += '<div class="form-group"><label class="form-label" for="inp-name">Họ và Tên học sinh *</label>';
+        html += '<input class="form-input" id="inp-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name"></div>';
+        html += '<div class="form-group"><label class="form-label" for="inp-class">Lớp *</label>';
+        html += '<input class="form-input" id="inp-class" type="text" placeholder="Ví dụ: 12A1"></div>';
+        html += '<div id="form-error" style="color:#b91c1c;font-size:14px;font-weight:600;margin-bottom:10px;display:none;"></div>';
+        html += '<button type="button" class="btn btn-primary" onclick="handleSaveProfile()">💾 LƯU THÔNG TIN & VÀO THI</button>';
+      } else {
+        html += '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:16px;text-align:center;margin-bottom:14px;">';
+        html += '<div style="font-size:15px;color:#1e3a8a;">Xin chào, <b style="font-size:17px;">' + escapeHtml(profile.name) + '</b> — Lớp <b>' + escapeHtml(profile.className) + '</b></div>';
+        html += '<div style="font-size:13px;color:#3b82f6;margin-top:4px;">Lần làm thứ <b>' + (history.length + 1) + '</b> trên thiết bị này</div>';
+        html += '</div>';
+
+        if (draft && draft.endTimestamp > Date.now()) {
+          var remLeft = Math.max(1, Math.ceil((draft.endTimestamp - Date.now()) / 1000));
+          html += '<div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;color:#92400e;">';
+          html += '<b>⏳ Phát hiện bài làm đang dang dở</b> (còn lại <b>' + formatMMSS(remLeft) + '</b>). Bấm nút bên dưới để làm tiếp mà không mất đáp án đã chọn!';
+          html += '</div>';
+          html += '<button type="button" class="btn btn-warn" style="margin-bottom:10px;" onclick="resumeExamFromDraft()">▶️ TIẾP TỤC BÀI ĐANG LÀM DỞ</button>';
+          html += '<button type="button" class="btn btn-outline" style="width:100%;" onclick="startExam(true)">🆕 Bỏ nháp & Tạo đề mới</button>';
+        } else {
+          if (draft) clearExamDraft();
+          html += '<button type="button" class="btn btn-primary" onclick="startExam(false)">🚀 BẮT ĐẦU LÀM BÀI</button>';
+        }
+
+        html += '<div style="text-align:center;margin-top:10px;">';
+        html += '<button type="button" class="btn btn-ghost" onclick="toggleSwitchConfirm(true)">Đổi học sinh khác</button>';
+        html += '<div id="switch-confirm-box" style="display:none;margin-top:8px;padding:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;font-size:13px;">';
+        html += 'Bạn muốn xóa tên học sinh hiện tại để nhập người mới? ';
+        html += '<button type="button" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;margin-left:6px;" onclick="confirmSwitchStudent()">Đồng ý đổi</button> ';
+        html += '<button type="button" style="background:#e2e8f0;color:#334155;border:none;border-radius:6px;padding:4px 10px;font-weight:600;cursor:pointer;" onclick="toggleSwitchConfirm(false)">Hủy</button>';
+        html += '</div></div>';
+      }
+
+      if (history.length > 0) {
+        html += '<div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px;">';
+        html += '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">📊 Lịch sử các lần đã làm của bạn:</div>';
+        html += '<table class="history-table"><thead><tr><th>Lần</th><th>Điểm /10</th><th>Chi tiết</th><th>Thời gian</th></tr></thead><tbody>';
+        history.forEach(function (h, i) {
+          var s10 = h.score10 != null ? h.score10 : Number(((h.percentage || 0) / 10).toFixed(2));
+          html += '<tr><td>Lần ' + (i + 1) + '</td><td><b>' + s10 + '</b></td><td style="font-size:12px;">' + escapeHtml(h.partBreakdown || (h.percentage + "%")) + '</td><td>' + h.durationSeconds + 's</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+
+      html += '</div>';
+      root.innerHTML = html;
+    }
+
+    function handleSaveProfile() {
+      var nameVal = (document.getElementById("inp-name").value || "").trim();
+      var classVal = (document.getElementById("inp-class").value || "").trim();
+      var errEl = document.getElementById("form-error");
+      if (nameVal.split(/\s+/).length < 2) {
+        errEl.textContent = "⚠️ Vui lòng nhập đầy đủ Họ và Tên (ít nhất 2 từ).";
+        errEl.style.display = "block";
+        return;
+      }
+      if (!classVal) {
+        errEl.textContent = "⚠️ Vui lòng nhập tên Lớp (ví dụ: 12A1).";
+        errEl.style.display = "block";
+        return;
+      }
+      saveStudentProfile(nameVal, classVal);
+      renderWelcome();
+    }
+
+    function toggleSwitchConfirm(show) {
+      var box = document.getElementById("switch-confirm-box");
+      if (box) box.style.display = show ? "block" : "none";
+    }
+
+    function confirmSwitchStudent() {
+      clearExamDraft();
+      safeStorage.removeItem(PROFILE_KEY);
+      renderWelcome();
+    }
+
+    function resumeExamFromDraft() {
+      var profile = getStudentProfile();
+      var d = loadExamDraft(profile);
+      if (!d) {
+        startExam(false);
+        return;
+      }
+      state.questions = d.questions;
+      state.answers = d.answers || initEmptyAnswers(d.questions);
+      state.startTime = d.startTime || Date.now();
+      state.endTimestamp = d.endTimestamp || (Date.now() + TOTAL_EXAM_SECONDS * 1000);
+      state.remainingSec = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+      state.tabSwitches = d.tabSwitches || 0;
+      state.warn5Shown = Boolean(d.warn5Shown);
+      state.warn1Shown = Boolean(d.warn1Shown);
+      state.autoSubmitted = false;
+      state.resultSummary = null;
+      state.syncStatus = "pending";
+      state.screen = "exam";
+
+      document.getElementById("sticky-header").style.display = "block";
+      document.getElementById("hdr-submit-btn").style.display = "inline-flex";
+      updateTimerDisplay();
+      startExamCountdown();
+      renderExamPage();
+    }
+
+    function startExam(discardOldDraft) {
+      if (discardOldDraft) clearExamDraft();
+      state.questions = buildRandomExamSession(questionBank);
+      state.answers = initEmptyAnswers(state.questions);
+      state.startTime = Date.now();
+      state.endTimestamp = state.startTime + TOTAL_EXAM_SECONDS * 1000;
+      state.remainingSec = TOTAL_EXAM_SECONDS;
+      state.warn5Shown = false;
+      state.warn1Shown = false;
+      state.tabSwitches = 0;
+      state.autoSubmitted = false;
+      state.resultSummary = null;
+      state.syncStatus = "pending";
+      state.screen = "exam";
+
+      saveExamDraft();
+      document.getElementById("sticky-header").style.display = "block";
+      document.getElementById("hdr-submit-btn").style.display = "inline-flex";
+      updateTimerDisplay();
+      startExamCountdown();
+      renderExamPage();
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    function tickExamTimer() {
+      if (state.screen !== "exam") return;
+      state.remainingSec = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+      updateTimerDisplay();
+
+      if (state.remainingSec <= 300 && state.remainingSec > 60 && TOTAL_EXAM_SECONDS > 300 && !state.warn5Shown) {
+        state.warn5Shown = true;
+        saveExamDraft();
+        safePlayTone(580, 0.35, "triangle");
+        var m5 = "⚠️ CẢNH BÁO THỜI GIAN: Chỉ còn dưới 5 phút làm bài! Hãy kiểm tra lại các câu chưa trả lời.";
+        showTimeAlertBanner("warn", m5);
+        showFloatingToast("warn", m5, 9000);
+      } else if (state.remainingSec <= 60 && state.remainingSec > 0 && !state.warn1Shown) {
+        state.warn1Shown = true;
+        saveExamDraft();
+        safePlayTone(780, 0.45, "sawtooth");
+        var m1 = "🚨 CẢNH BÁO KHẨN: Chỉ còn dưới 1 phút cuối! Hệ thống sẽ tự động thu bài khi hết giờ.";
+        showTimeAlertBanner("danger", m1);
+        showFloatingToast("danger", m1, 12000);
+      }
+
+      if (state.remainingSec <= 0) {
+        clearExamTimer();
+        closeSubmitConfirmModal();
+        safePlayTone(220, 0.4, "sawtooth");
+        finalizeAndGradeExam(true);
+      }
+    }
+
+    function startExamCountdown() {
+      clearExamTimer();
+      tickExamTimer();
+      state.timerId = setInterval(tickExamTimer, 500);
+    }
+
+    function updateTimerDisplay() {
+      var txt = document.getElementById("exam-timer-text");
+      var pill = document.getElementById("exam-timer-pill");
+      var bar = document.getElementById("exam-time-bar");
+      if (txt) txt.textContent = formatMMSS(state.remainingSec);
+      if (pill) {
+        pill.classList.remove("warn-5", "warn-1");
+        if (state.remainingSec <= 60) pill.classList.add("warn-1");
+        else if (state.remainingSec <= 300) pill.classList.add("warn-5");
+      }
+      if (bar) {
+        var pct = Math.max(0, Math.min(100, (state.remainingSec / TOTAL_EXAM_SECONDS) * 100));
+        bar.style.width = pct + "%";
+        bar.style.background = state.remainingSec <= 60 ? "#dc2626" : state.remainingSec <= 300 ? "#f59e0b" : "#2563eb";
+      }
+    }
+
+    function showTimeAlertBanner(level, msg) {
+      var area = document.getElementById("time-alert-area");
+      if (!area) return;
+      area.innerHTML = '<div class="alert-banner ' + (level === "danger" ? "alert-danger" : "alert-warn") + '">' + msg + '</div>';
+    }
+
+    // Giám sát chuyển tab / thu nhỏ ứng dụng trong lúc làm bài
+    var _lastHiddenAt = 0;
+    document.addEventListener("visibilitychange", function () {
+      if (state.screen !== "exam") return;
+      if (document.hidden) {
+        var now = Date.now();
+        if (now - _lastHiddenAt > 1500) {
+          _lastHiddenAt = now;
+          state.tabSwitches++;
+          saveExamDraft();
+        }
+      } else {
+        tickExamTimer();
+        if (state.tabSwitches > 0 && state.screen === "exam") {
+          showFloatingToast("warn", "⚠️ Hệ thống đã ghi nhận bạn vừa rời màn hình làm bài (Tổng: <b>" + state.tabSwitches + " lần</b>).", 5000);
+        }
+      }
+    });
+
+    // 8. Kiểm tra tiến độ & đồng bộ đáp án (khóa chặt theo q.id)
+    function getQuestionAnswerState(q) {
+      var ans = state.answers[q.id];
+      if (q.type === "short") {
+        return String(ans || "").trim().length > 0 ? "done" : "empty";
+      }
+      if (q.type === "tf" && q.isCluster) {
+        if (!Array.isArray(ans)) return "empty";
+        var filled = ans.filter(function (v) { return v !== null && v !== undefined; }).length;
+        if (filled === 0) return "empty";
+        return filled === q.statements.length ? "done" : "partial";
+      }
+      return (ans !== null && ans !== undefined) ? "done" : "empty";
+    }
+
+    function countAnswered() {
+      var c = 0;
+      state.questions.forEach(function (q) {
+        if (getQuestionAnswerState(q) === "done") c++;
+      });
+      return c;
+    }
+
+    function updateHeaderAndPalette() {
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+      document.getElementById("hdr-student").textContent = profile.name + (profile.className ? " - " + profile.className : "");
+      var doneCount = countAnswered();
+      document.getElementById("hdr-answered").textContent = "Đã hoàn thành: " + doneCount + "/" + state.questions.length + " câu";
+
+      if (state.screen !== "exam") return;
+      state.questions.forEach(function (q, i) {
+        var pBtn = document.getElementById("pal-btn-" + i);
+        if (!pBtn) return;
+        var st = getQuestionAnswerState(q);
+        pBtn.classList.toggle("answered", st === "done");
+        pBtn.classList.toggle("partial", st === "partial");
+      });
+    }
+
+    function chooseMcq(qId, optIdx) {
+      if (state.screen !== "exam") return;
+      state.answers[qId] = optIdx;
+      for (var o = 0; o < 4; o++) {
+        var btn = document.getElementById("q-" + qId + "-opt-" + o);
+        var tag = document.getElementById("q-" + qId + "-tag-" + o);
+        if (btn) btn.classList.toggle("opt-selected", o === optIdx);
+        if (tag) tag.innerHTML = (o === optIdx) ? '<span class="opt-tag tag-selected">Đã chọn</span>' : "";
+      }
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function chooseTfSingle(qId, boolVal) {
+      if (state.screen !== "exam") return;
+      state.answers[qId] = boolVal;
+      [true, false].forEach(function (v) {
+        var key = v ? "t" : "f";
+        var btn = document.getElementById("q-" + qId + "-tf-" + key);
+        var tag = document.getElementById("q-" + qId + "-tftag-" + key);
+        if (btn) btn.classList.toggle("opt-selected", v === boolVal);
+        if (tag) tag.innerHTML = (v === boolVal) ? '<span class="opt-tag tag-selected">Đã chọn</span>' : "";
+      });
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function chooseTfSub(qId, subIdx, boolVal) {
+      if (state.screen !== "exam") return;
+      if (!Array.isArray(state.answers[qId])) state.answers[qId] = [];
+      state.answers[qId][subIdx] = boolVal;
+      [true, false].forEach(function (v) {
+        var key = v ? "t" : "f";
+        var btn = document.getElementById("q-" + qId + "-sub-" + subIdx + "-" + key);
+        if (btn) btn.classList.toggle("opt-selected", v === boolVal);
+      });
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function sanitizeShortText(raw) {
+      var s = String(raw || "").replace(/\s+/g, "").replace(/[^0-9.,\-]/g, "");
+      // Chỉ giữ dấu trừ ở vị trí đầu tiên nếu có
+      var hasMinus = s.indexOf("-") !== -1;
+      s = s.replace(/-/g, "");
+      if (hasMinus) s = "-" + s;
+      // Chỉ giữ 1 dấu phẩy/chấm thập phân
+      var sepSeen = false;
+      var cleaned = "";
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch === "," || ch === ".") {
+          if (!sepSeen) {
+            sepSeen = true;
+            cleaned += ch;
+          }
+        } else {
+          cleaned += ch;
+        }
+      }
+      return cleaned.slice(0, 8);
+    }
+
+    function onShortFieldInput(qId, el) {
+      if (state.screen !== "exam") return;
+      var cleaned = sanitizeShortText(el.value);
+      if (el.value !== cleaned) el.value = cleaned;
+      state.answers[qId] = cleaned;
+      el.classList.toggle("has-val", cleaned.length > 0);
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function insertShortHelper(qId, symbol) {
+      if (state.screen !== "exam") return;
+      var el = document.getElementById("short-inp-" + qId);
+      if (!el) return;
+      var cur = String(el.value || "");
+      if (symbol === "-") {
+        cur = cur.indexOf("-") === 0 ? cur.slice(1) : ("-" + cur);
+      } else if (symbol === ",") {
+        if (cur.indexOf(",") === -1 && cur.indexOf(".") === -1) {
+          cur = (cur === "" || cur === "-") ? (cur + "0,") : (cur + ",");
+        }
+      } else if (symbol === "BS") {
+        cur = cur.slice(0, -1);
+      }
+      el.value = sanitizeShortText(cur);
+      onShortFieldInput(qId, el);
+      try { el.focus(); } catch (e) {}
+    }
+
+    // Failsafe tuyệt đối: quét lại toàn bộ ô nhập Phần III trên DOM trước khi nộp bài để không bao giờ bị báo "Bỏ trống" oan
+    function syncAllShortAnswersFromDOM() {
+      state.questions.forEach(function (q) {
+        if (q.type === "short") {
+          var el = document.getElementById("short-inp-" + q.id);
+          if (el) {
+            state.answers[q.id] = sanitizeShortText(el.value);
+          }
+        }
+      });
+    }
+
+    function scrollToQuestion(qIdx) {
+      var el = document.getElementById("q-card-" + qIdx);
+      if (el) {
+        try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      }
+    }
+
+    function openSubmitConfirmModal() {
+      if (state.screen !== "exam") return;
+      syncAllShortAnswersFromDOM();
+      var total = state.questions.length;
+      var done = countAnswered();
+      var missing = [];
+      state.questions.forEach(function (q, i) {
+        var st = getQuestionAnswerState(q);
+        if (st === "empty") missing.push("Câu " + (i + 1));
+        else if (st === "partial") missing.push("Câu " + (i + 1) + " (thiếu ý)");
+      });
+
+      var msg = "Bạn đã hoàn thành đủ <b>" + done + " / " + total + "</b> câu hỏi (còn lại: <b>" + formatMMSS(state.remainingSec) + "</b>).<br>";
+      if (missing.length > 0) {
+        msg += '<div style="margin-top:8px;padding:8px 10px;background:#fef3c7;border-radius:8px;color:#92400e;font-size:13.5px;">⚠️ Các câu chưa xong: <b>' + missing.join(", ") + '</b></div>';
+      }
+      msg += '<div style="margin-top:10px;">Bạn có chắc chắn muốn nộp bài ngay không?</div>';
+
+      document.getElementById("submit-modal-body").innerHTML = msg;
+      document.getElementById("submit-modal").style.display = "flex";
+    }
+
+    function closeSubmitConfirmModal() {
+      document.getElementById("submit-modal").style.display = "none";
+    }
+
+    // 9. Chấm điểm chuẩn GDPT 2018 (P1: 0.25đ/câu | P2 chùm 4 ý: 0,1-0,25-0,5-1,0đ | P3: 0.25đ/câu -> Quy thang 10)
+    function normalizeNumberStr(s) {
+      return String(s || "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+    }
+
+    function isShortMatch(userVal, correctVal) {
+      var u = normalizeNumberStr(userVal);
+      var c = normalizeNumberStr(correctVal);
+      if (!u) return false;
+      if (u === c) return true;
+      var nu = parseFloat(u);
+      var nc = parseFloat(c);
+      if (!isNaN(nu) && !isNaN(nc)) {
+        return Math.abs(nu - nc) < 1e-6;
+      }
+      return false;
+    }
+
+    function gradeQuestion(q, ans) {
+      if (q.type === "mcq") {
+        var blankM = (ans === null || ans === undefined);
+        var okM = !blankM && Number(ans) === Number(q.correct);
+        return {
+          earned: okM ? 0.25 : 0,
+          max: 0.25,
+          status: blankM ? "blank" : (okM ? "correct" : "wrong")
+        };
+      }
+      if (q.type === "tf" && q.isCluster) {
+        var stmts = q.statements || [];
+        var userArr = Array.isArray(ans) ? ans : [];
+        var rightSubs = 0;
+        var answeredSubs = 0;
+        stmts.forEach(function (st, sIdx) {
+          var v = userArr[sIdx];
+          if (v !== null && v !== undefined) {
+            answeredSubs++;
+            if (Boolean(v) === Boolean(st.correct)) rightSubs++;
+          }
+        });
+        var earnedTf = 0;
+        if (stmts.length === 4) {
+          var tier = [0, 0.1, 0.25, 0.5, 1.0];
+          earnedTf = tier[rightSubs] || 0;
+        } else if (stmts.length > 0) {
+          earnedTf = Number((rightSubs / stmts.length).toFixed(2));
+        }
+        var statusTf = answeredSubs === 0 ? "blank" : (rightSubs === stmts.length ? "correct" : (rightSubs > 0 ? "partial" : "wrong"));
+        return {
+          earned: earnedTf,
+          max: 1.0,
+          rightSubs: rightSubs,
+          totalSubs: stmts.length,
+          status: statusTf
+        };
+      }
+      if (q.type === "tf") {
+        var blankT = (ans === null || ans === undefined);
+        var okT = !blankT && Boolean(ans) === Boolean(q.correct);
+        return {
+          earned: okT ? 0.25 : 0,
+          max: 0.25,
+          status: blankT ? "blank" : (okT ? "correct" : "wrong")
+        };
+      }
+      // short
+      var blankS = !String(ans || "").trim();
+      var okS = !blankS && isShortMatch(ans, q.correct);
+      return {
+        earned: okS ? 0.25 : 0,
+        max: 0.25,
+        status: blankS ? "blank" : (okS ? "correct" : "wrong")
+      };
+    }
+
+    function finalizeAndGradeExam(isTimeout) {
+      if (state.screen === "graded") return;
+      syncAllShortAnswersFromDOM();
+      clearExamTimer();
+      closeSubmitConfirmModal();
+      hideFloatingToast();
+      clearExamDraft();
+
+      state.screen = "graded";
+      state.autoSubmitted = Boolean(isTimeout);
+
+      var totalEarned = 0;
+      var totalMax = 0;
+      var p1Right = 0, p1Total = 0;
+      var p2Earned = 0, p2Max = 0, p2Total = 0;
+      var p3Right = 0, p3Total = 0;
+      var fullCorrectCount = 0;
+
+      state.questions.forEach(function (q) {
+        var g = gradeQuestion(q, state.answers[q.id]);
+        totalEarned += g.earned;
+        totalMax += g.max;
+        if (g.status === "correct") fullCorrectCount++;
+        if (q.type === "mcq") {
+          p1Total++;
+          if (g.status === "correct") p1Right++;
+        } else if (q.type === "tf") {
+          p2Total++;
+          p2Earned += g.earned;
+          p2Max += g.max;
+        } else if (q.type === "short") {
+          p3Total++;
+          if (g.status === "correct") p3Right++;
+        }
+      });
+
+      var score10 = totalMax > 0 ? Number(((totalEarned / totalMax) * 10).toFixed(2)) : 0;
+      var percentage = totalMax > 0 ? Number(((totalEarned / totalMax) * 100).toFixed(1)) : 0;
+      var score = Math.round(score10 * 100);
+      var maxScore = 1000;
+      var durationSeconds = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+
+      var partsArr = [];
+      if (p1Total > 0) partsArr.push("P1: " + p1Right + "/" + p1Total);
+      if (p2Total > 0) partsArr.push("P2: " + Number(p2Earned.toFixed(2)) + "/" + Number(p2Max.toFixed(2)) + "đ");
+      if (p3Total > 0) partsArr.push("P3: " + p3Right + "/" + p3Total);
+      var partBreakdown = partsArr.join(" | ");
+
+      var payload = {
+        studentName: profile.name,
+        className: profile.className,
+        lessonId: LESSON_ID,
+        score: score,
+        maxScore: maxScore,
+        percentage: percentage,
+        durationSeconds: durationSeconds,
+        score10: score10,
+        partBreakdown: partBreakdown,
+        tabSwitches: state.tabSwitches,
+        submitMode: isTimeout ? "Hết giờ tự thu" : "Tự nộp"
+      };
+      window._lastPayload = payload;
+      var history = appendLessonHistory(payload, profile);
+
+      state.resultSummary = {
+        fullCorrectCount: fullCorrectCount,
+        score10: score10,
+        score: score,
+        maxScore: maxScore,
+        percentage: percentage,
+        partBreakdown: partBreakdown,
+        durationSeconds: durationSeconds,
+        tabSwitches: state.tabSwitches,
+        history: history
+      };
+
+      document.getElementById("hdr-submit-btn").style.display = "none";
+      if (score10 >= 7.0) {
+        safeConfetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+      }
+
+      renderExamPage();
+      submitResultToTeacher(payload);
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    function submitResultToTeacher(payload) {
+      if (!IS_WEBHOOK_READY) {
+        state.syncStatus = "missing_url";
+        updateSyncBadge();
+        return;
+      }
+      state.syncStatus = "sending";
+      updateSyncBadge();
+      var jsonBody = JSON.stringify(payload);
+      try {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: jsonBody
+        }).then(function () {
+          state.syncStatus = "sent";
+          updateSyncBadge();
+        }).catch(function () {
+          var beaconOk = false;
+          try {
+            if (navigator.sendBeacon) {
+              beaconOk = navigator.sendBeacon(GOOGLE_SHEET_WEBHOOK_URL, new Blob([jsonBody], { type: "text/plain;charset=utf-8" }));
+            }
+          } catch (eb) {}
+          state.syncStatus = beaconOk ? "sent" : "error";
+          updateSyncBadge();
+        });
+      } catch (e) {
+        state.syncStatus = "error";
+        updateSyncBadge();
+      }
+    }
+
+    window.addEventListener("online", function () {
+      if (state.screen === "graded" && state.syncStatus === "error" && window._lastPayload) {
+        submitResultToTeacher(window._lastPayload);
+      }
+    });
+
+    function updateSyncBadge() {
+      var el = document.getElementById("sync-status-box");
+      if (!el || !window._lastPayload) return;
+      if (state.syncStatus === "sent") {
+        el.className = "feedback-box fb-success";
+        el.innerHTML = "✅ Đã tự động gửi kết quả (<b>" + window._lastPayload.score10 + " điểm</b> • " + escapeHtml(window._lastPayload.partBreakdown) + ") về bảng Google Sheets của Thầy!";
+      } else if (state.syncStatus === "sending") {
+        el.className = "feedback-box fb-info";
+        el.innerHTML = "⏳ Đang gửi dữ liệu điểm về Google Sheets...";
+      } else if (state.syncStatus === "missing_url") {
+        el.className = "feedback-box fb-danger";
+        el.innerHTML = "⚠️ Tệp đề thi này chưa được gắn link Google Sheets Webhook. Vui lòng chụp màn hình kết quả gửi Thầy!";
+      } else {
+        el.className = "feedback-box fb-warn";
+        el.innerHTML = '⚠️ Chưa có kết nối mạng để gửi điểm. <button type="button" class="btn btn-outline" style="min-height:36px;padding:6px 12px;font-size:13px;margin-left:8px;" onclick="submitResultToTeacher(window._lastPayload)">📤 Gửi lại ngay</button>';
+      }
+    }
+
+    // 10. Render toàn trang làm bài & xem kết quả (CHỈ lặp trên state.questions của phiên thi hiện tại)
+    function renderExamPage() {
+      var isGraded = (state.screen === "graded");
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+      var letters = ["A", "B", "C", "D"];
+      var subLetters = ["a", "b", "c", "d"];
+      var html = "";
+
+      html += '<div id="time-alert-area"></div>';
+
+      if (isGraded && state.resultSummary) {
+        var res = state.resultSummary;
+        html += '<div class="card" style="border:2px solid #22c55e;">';
+        if (state.autoSubmitted) {
+          html += '<div class="alert-banner alert-danger" style="margin-bottom:12px;">⏰ ĐÃ HẾT THỜI GIAN LÀM BÀI! Hệ thống tự động khóa bài và chấm điểm.</div>';
+        }
+        html += '<div style="text-align:center;">';
+        html += '<span class="badge badge-green">🏁 KẾT QUẢ BÀI KIỂM TRA</span>';
+        html += '<h2 style="margin:10px 0 4px;font-size:21px;">' + escapeHtml(profile.name) + ' — Lớp ' + escapeHtml(profile.className) + '</h2>';
+        html += '<div style="font-size:14px;color:#475569;">' + escapeHtml(LESSON_TITLE) + '</div>';
+        html += '</div>';
+
+        html += '<div class="summary-grid">';
+        html += '<div class="summary-tile" style="background:#f0fdf4;border-color:#86efac;"><div style="font-size:11.5px;color:#166534;font-weight:700;">ĐIỂM THANG 10</div><div style="font-size:24px;font-weight:800;color:#15803d;">' + res.score10 + ' / 10</div></div>';
+        html += '<div class="summary-tile" style="background:#eff6ff;border-color:#93c5fd;"><div style="font-size:11.5px;color:#1e40af;font-weight:700;">CHI TIẾT 3 PHẦN</div><div style="font-size:13.5px;font-weight:800;color:#1d4ed8;margin-top:4px;">' + escapeHtml(res.partBreakdown) + '</div></div>';
+        html += '<div class="summary-tile"><div style="font-size:11.5px;color:#475569;font-weight:700;">THỜI GIAN LÀM</div><div style="font-size:19px;font-weight:800;">' + formatMMSS(res.durationSeconds) + '</div></div>';
+        html += '<div class="summary-tile"><div style="font-size:11.5px;color:#475569;font-weight:700;">RỜI MÀN HÌNH</div><div style="font-size:19px;font-weight:800;color:' + (res.tabSwitches > 0 ? "#b45309" : "#15803d") + ';">' + res.tabSwitches + ' lần</div></div>';
+        html += '</div>';
+
+        html += '<div id="sync-status-box" class="feedback-box fb-info">⏳ Đang gửi dữ liệu điểm về Google Sheets...</div>';
+        html += '<div style="margin-top:12px;font-size:13px;color:#475569;text-align:center;">Đang hiển thị đúng <b>' + state.questions.length + '/' + state.questions.length + ' câu</b> trong đề bạn vừa làm (đã rút 50% từ ngân hàng ' + questionBank.length + ' câu).</div>';
+        html += '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="startExam(true)">🔄 LÀM ĐỀ MỚI (BỐC NGẪU NHIÊN 50% CÂU KHÁC)</button></div>';
+
+        html += '<div style="margin-top:16px;"><div style="font-weight:700;font-size:14px;">📊 Lịch sử các lần làm bài này của bạn:</div>';
+        html += '<table class="history-table"><thead><tr><th>Lần</th><th>Điểm /10</th><th>Chi tiết</th><th>Thời gian</th></tr></thead><tbody>';
+        res.history.forEach(function (h, idx) {
+          var s10 = h.score10 != null ? h.score10 : Number(((h.percentage || 0) / 10).toFixed(2));
+          html += '<tr><td>Lần ' + (idx + 1) + '</td><td><b>' + s10 + '</b></td><td style="font-size:12px;">' + escapeHtml(h.partBreakdown || (h.percentage + "%")) + '</td><td>' + h.durationSeconds + 's</td></tr>';
+        });
+        html += '</tbody></table></div>';
+        html += '</div>';
+      }
+
+      html += '<div class="card">';
+      html += '<div style="font-weight:700;font-size:14px;color:#1e293b;">🧭 Bảng điều hướng câu hỏi (Bấm số câu để di chuyển nhanh):</div>';
+      html += '<div class="palette-grid">';
+      state.questions.forEach(function (q, i) {
+        var cls = "pal-btn";
+        if (isGraded) {
+          var g = gradeQuestion(q, state.answers[q.id]);
+          cls += g.status === "correct" ? " graded-right" : (g.status === "partial" ? " graded-partial" : " graded-wrong");
+        } else {
+          var st = getQuestionAnswerState(q);
+          if (st === "done") cls += " answered";
+          else if (st === "partial") cls += " partial";
+        }
+        html += '<button type="button" id="pal-btn-' + i + '" class="' + cls + '" onclick="scrollToQuestion(' + i + ')">' + (i + 1) + '</button>';
+      });
+      html += '</div></div>';
+
+      var lastType = "";
+      var partHeaders = {
+        mcq: { title: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN", sub: "Mỗi câu chỉ chọn 01 phương án đúng nhất." },
+        tf: { title: "PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI", sub: "Chọn Đúng hoặc Sai cho từng ý a), b), c), d). Điểm bậc thang GDPT 2018: 1 ý (0,1đ) • 2 ý (0,25đ) • 3 ý (0,5đ) • 4 ý (1,0đ)." },
+        short: { title: "PHẦN III. TRẮC NGHIỆM TRẢ LỜI NGẮN", sub: "Nhập giá trị số (dùng nút [−] và [,] nếu cần). Không ghi đơn vị đo vào ô đáp án." }
+      };
+
+      state.questions.forEach(function (q, i) {
+        if (q.type !== lastType) {
+          lastType = q.type;
+          var ph = partHeaders[q.type] || { title: "CÂU HỎI", sub: "" };
+          html += '<div class="section-title">' + ph.title + (ph.sub ? '<div class="section-sub">' + ph.sub + '</div>' : '') + '</div>';
+        }
+
+        var ans = state.answers[q.id];
+        var lvBucket = getLevelBucket(q);
+        var levelLabel = lvBucket === "vd" ? "Vận dụng" : (lvBucket === "hieu" ? "Hiểu" : "Biết");
+        var gradedBadge = "";
+        var gRes = null;
+
+        if (isGraded) {
+          gRes = gradeQuestion(q, ans);
+          if (q.type === "tf" && q.isCluster) {
+            if (gRes.status === "correct") {
+              gradedBadge = '<span class="badge badge-green">✓ ĐÚNG ' + gRes.rightSubs + '/' + gRes.totalSubs + ' Ý (+' + gRes.earned + 'đ)</span>';
+            } else if (gRes.status === "partial") {
+              gradedBadge = '<span class="badge badge-amber">◐ ĐÚNG ' + gRes.rightSubs + '/' + gRes.totalSubs + ' Ý (+' + gRes.earned + 'đ)</span>';
+            } else if (gRes.status === "blank") {
+              gradedBadge = '<span class="badge badge-red">⚪ BỎ TRỐNG (0đ)</span>';
+            } else {
+              gradedBadge = '<span class="badge badge-red">✗ ĐÚNG 0/' + gRes.totalSubs + ' Ý (0đ)</span>';
+            }
+          } else {
+            gradedBadge = gRes.status === "correct" ? '<span class="badge badge-green">✓ CHÍNH XÁC</span>' :
+                          gRes.status === "blank" ? '<span class="badge badge-red">⚪ BỎ TRỐNG</span>' :
+                          '<span class="badge badge-red">✗ CHƯA ĐÚNG</span>';
+          }
+        }
+
+        html += '<div class="q-card" id="q-card-' + i + '">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">';
+        html += '<div><span class="badge badge-blue">Câu ' + (i + 1) + '</span> <span class="badge badge-slate">Mức: ' + levelLabel + '</span></div>';
+        html += gradedBadge;
+        html += '</div>';
+
+        html += '<div class="q-text">' + normalizeMath(q.question) + '</div>';
+
+        if (q.type === "mcq") {
+          html += '<div class="options-list">';
+          q.options.forEach(function (optText, oIdx) {
+            var btnCls = "opt-btn";
+            var tagHtml = "";
+            if (!isGraded) {
+              if (ans === oIdx) {
+                btnCls += " opt-selected";
+                tagHtml = '<span class="opt-tag tag-selected">Đã chọn</span>';
+              }
+            } else if (SHOW_EXPLANATION_AFTER_SUBMIT) {
+              if (oIdx === q.correct) {
+                btnCls += " opt-correct";
+                tagHtml = '<span class="opt-tag tag-correct">✓ ĐÁP ÁN ĐÚNG</span>';
+              } else if (ans === oIdx) {
+                btnCls += " opt-wrong";
+                tagHtml = '<span class="opt-tag tag-wrong">✗ Bạn chọn</span>';
+              }
+            } else {
+              if (ans === oIdx) {
+                btnCls += (oIdx === q.correct) ? " opt-correct" : " opt-wrong";
+                tagHtml = (oIdx === q.correct) ? '<span class="opt-tag tag-correct">✓ Đúng</span>' : '<span class="opt-tag tag-wrong">✗ Sai</span>';
+              }
+            }
+            html += '<button type="button" id="q-' + q.id + '-opt-' + oIdx + '" class="' + btnCls + '" ' + (isGraded ? "disabled" : "") + ' onclick="chooseMcq(\'' + q.id + '\',' + oIdx + ')">';
+            html += '<span><b>' + (letters[oIdx] || "") + '.</b> ' + normalizeMath(optText) + '</span>';
+            html += '<span id="q-' + q.id + '-tag-' + oIdx + '">' + tagHtml + '</span>';
+            html += '</button>';
+          });
+          html += '</div>';
+        } else if (q.type === "tf" && q.isCluster) {
+          var userArr = Array.isArray(ans) ? ans : [];
+          html += '<div class="tf-cluster-list">';
+          q.statements.forEach(function (st, sIdx) {
+            var uVal = userArr[sIdx];
+            var rowCls = "tf-stmt-row";
+            var isSubOk = (uVal !== null && uVal !== undefined && Boolean(uVal) === Boolean(st.correct));
+            if (isGraded) {
+              rowCls += isSubOk ? " stmt-correct" : " stmt-wrong";
+            }
+
+            html += '<div class="' + rowCls + '">';
+            html += '<div class="tf-stmt-top">';
+            html += '<div class="tf-stmt-text"><b>' + (subLetters[sIdx] || (sIdx + 1)) + ')</b> ' + normalizeMath(st.text) + '</div>';
+            html += '<div class="tf-stmt-btns">';
+            [true, false].forEach(function (v) {
+              var k = v ? "t" : "f";
+              var lbl = v ? "Đúng" : "Sai";
+              var mCls = "tf-mini-btn";
+              if (!isGraded) {
+                if (uVal === v) mCls += " opt-selected";
+              } else if (SHOW_EXPLANATION_AFTER_SUBMIT) {
+                if (v === st.correct) mCls += " opt-correct";
+                else if (uVal === v) mCls += " opt-wrong";
+              } else {
+                if (uVal === v) mCls += (v === st.correct) ? " opt-correct" : " opt-wrong";
+              }
+              html += '<button type="button" id="q-' + q.id + '-sub-' + sIdx + '-' + k + '" class="' + mCls + '" ' + (isGraded ? "disabled" : "") + ' onclick="chooseTfSub(\'' + q.id + '\',' + sIdx + ',' + v + ')">' + lbl + '</button>';
+            });
+            html += '</div></div>';
+
+            if (isGraded && SHOW_EXPLANATION_AFTER_SUBMIT) {
+              var uLabel = (uVal === null || uVal === undefined) ? "Chưa chọn" : (uVal ? "Đúng" : "Sai");
+              var cLabel = st.correct ? "ĐÚNG" : "SAI";
+              html += '<div class="tf-stmt-exp">';
+              html += '<b>Đáp án: ' + cLabel + '</b> (Bạn chọn: ' + uLabel + ')';
+              if (st.explanation) html += ' — ' + normalizeMath(st.explanation);
+              html += '</div>';
+            }
+            html += '</div>';
+          });
+          html += '</div>';
+        } else if (q.type === "tf") {
+          html += '<div class="tf-grid">';
+          [true, false].forEach(function (val) {
+            var key = val ? "t" : "f";
+            var label = val ? "ĐÚNG" : "SAI";
+            var btnCls = "opt-btn tf-btn";
+            var tagHtml = "";
+            if (!isGraded) {
+              if (ans === val) {
+                btnCls += " opt-selected";
+                tagHtml = '<span class="opt-tag tag-selected">Đã chọn</span>';
+              }
+            } else if (SHOW_EXPLANATION_AFTER_SUBMIT) {
+              if (val === q.correct) {
+                btnCls += " opt-correct";
+                tagHtml = '<span class="opt-tag tag-correct">✓ ĐÁP ÁN ĐÚNG</span>';
+              } else if (ans === val) {
+                btnCls += " opt-wrong";
+                tagHtml = '<span class="opt-tag tag-wrong">✗ Bạn chọn</span>';
+              }
+            } else {
+              if (ans === val) {
+                btnCls += (val === q.correct) ? " opt-correct" : " opt-wrong";
+                tagHtml = (val === q.correct) ? '<span class="opt-tag tag-correct">✓ Đúng</span>' : '<span class="opt-tag tag-wrong">✗ Sai</span>';
+              }
+            }
+            html += '<button type="button" id="q-' + q.id + '-tf-' + key + '" class="' + btnCls + '" ' + (isGraded ? "disabled" : "") + ' onclick="chooseTfSingle(\'' + q.id + '\',' + val + ')">';
+            html += '<span>' + label + '</span> <span id="q-' + q.id + '-tftag-' + key + '">' + tagHtml + '</span>';
+            html += '</button>';
+          });
+          html += '</div>';
+        } else if (q.type === "short") {
+          var sVal = String(ans || "");
+          var fCls = "short-field";
+          if (!isGraded) {
+            if (sVal.length > 0) fCls += " has-val";
+          } else {
+            fCls += (gRes && gRes.status === "correct") ? " box-correct" : " box-wrong";
+          }
+          html += '<div class="short-input-wrap">';
+          html += '<input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="8" id="short-inp-' + q.id + '" class="' + fCls + '" placeholder="Nhập số..." value="' + escapeHtml(sVal) + '" ' + (isGraded ? "disabled" : "") + ' oninput="onShortFieldInput(\'' + q.id + '\', this)" onchange="onShortFieldInput(\'' + q.id + '\', this)">';
+          if (!isGraded) {
+            html += '<button type="button" class="short-helper-btn" title="Thêm/bỏ dấu trừ" onclick="insertShortHelper(\'' + q.id + '\', \'-\')">−</button>';
+            html += '<button type="button" class="short-helper-btn" title="Thêm dấu phẩy thập phân" onclick="insertShortHelper(\'' + q.id + '\', \',\')">,</button>';
+            html += '<button type="button" class="short-helper-btn" title="Xóa ký tự cuối" onclick="insertShortHelper(\'' + q.id + '\', \'BS\')">⌫</button>';
+          }
+          html += '</div>';
+          if (!isGraded) {
+            html += '<div class="short-hint">💡 Mẹo điện thoại: Bấm nút <b>[−]</b> để nhập số âm, bấm <b>[,]</b> để nhập số thập phân (chấp nhận cả dấu chấm và dấu phẩy).</div>';
+          }
+          if (isGraded && SHOW_EXPLANATION_AFTER_SUBMIT) {
+            var yourTxt = sVal ? escapeHtml(sVal) : "<i>Bỏ trống</i>";
+            if (gRes && gRes.status !== "correct") {
+              html += '<div class="feedback-box fb-success">Bạn nhập: <b>' + yourTxt + '</b> • ✓ Đáp án chính xác: <b>' + escapeHtml(q.correct) + '</b></div>';
+            }
+          }
+        }
+
+        if (isGraded && SHOW_EXPLANATION_AFTER_SUBMIT && q.explanation) {
+          html += '<div class="feedback-box fb-info"><b>📘 Lời giải chi tiết:</b><br>' + normalizeMath(q.explanation) + '</div>';
+        } else if (isGraded && !SHOW_EXPLANATION_AFTER_SUBMIT && i === 0) {
+          html += '<div class="feedback-box fb-warn">🔒 Giáo viên đang bật chế độ <b>Ẩn đáp án & lời giải chi tiết</b> để bảo mật đề kiểm tra.</div>';
+        }
+
+        html += '</div>';
+      });
+
+      if (!isGraded) {
+        html += '<div class="card" style="text-align:center;">';
+        html += '<button type="button" class="btn btn-submit" style="width:100%;font-size:17px;" onclick="openSubmitConfirmModal()">📥 NỘP BÀI & CHẤM ĐIỂM</button>';
+        html += '</div>';
+      }
+
+      document.getElementById("app-root").innerHTML = html;
+      updateHeaderAndPalette();
+      renderMath(document.getElementById("app-root"));
+    }
+
+    // 11. Nạp bất đồng bộ KaTeX & Confetti sau khi trang đã hiển thị
+    (function loadOptionalEnhancements() {
+      try {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css";
+        document.head.appendChild(link);
+
+        var kScript = document.createElement("script");
+        kScript.src = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js";
+        kScript.async = true;
+        kScript.onload = function () { renderMath(document.body); };
+        document.head.appendChild(kScript);
+
+        var cScript = document.createElement("script");
+        cScript.src = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js";
+        cScript.async = true;
+        document.head.appendChild(cScript);
+      } catch (e) {}
+    })();
+
+    (function bootstrap() {
+      try {
+        questionBank = safeParseQuestionBank();
+        renderWelcome();
+      } catch (err) {
+        document.getElementById("app-root").innerHTML =
+          '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;"><b>Lỗi nạp ngân hàng câu hỏi:</b> ' +
+          escapeHtml(String(err.message || err)) + '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
