@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Đề thi Online Vật lí 12 - Chương 2: Khí lí tưởng (45 phút)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX for crisp math rendering on mobile -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Tùy chỉnh thanh cuộn gọn gàng */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .katex {
+            font-size: 1.03em;
+        }
+        @keyframes pulseSlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+        .animate-pulse-fast {
+            animation: pulseSlow 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- =====================================================================
+         CẤU HÌNH ĐỀ THI & GOOGLE SHEETS (GIÁO VIÊN CHỈNH SỬA TẠI ĐÂY NẾU CẦN)
+         ===================================================================== -->
+    <script>
+        const EXAM_CONFIG = {
+            examCode: "VL12_Chuong02",
+            examTitle: "KIỂM TRA VẬT LÍ 12 — CHƯƠNG 2: KHÍ LÍ TƯỞNG",
+            subtitle: "Chuẩn cấu trúc GDPT 2018 • Rút ngẫu nhiên 50% từ ngân hàng 56 câu",
+            durationMinutes: 45,          // Thời gian làm bài: 45 phút
+            showSolutions: false,         // FALSE = Chế độ ẨN GIẢI (bảo mật đề thi giữa các lớp)
+            // Dán URL Web App Google Apps Script của thầy/cô vào bên dưới để tự động nhận điểm:
+            googleSheetUrl: "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
+        };
+    </script>
+
+    <!-- =====================================================================
+         MÀN HÌNH 1: CỔNG ĐĂNG NHẬP THÔNG TIN HỌC SINH
+         ===================================================================== -->
+    <div id="start-screen" class="flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 p-6 sm:p-8 text-white">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>Đề thi trực tuyến • 45 Phút</span>
+                </div>
+                <h1 id="banner-title" class="text-xl sm:text-2xl font-extrabold leading-snug tracking-tight">
+                    KIỂM TRA VẬT LÍ 12 — CHƯƠNG 2: KHÍ LÍ TƯỞNG
+                </h1>
+                <p id="banner-subtitle" class="text-blue-100 text-sm mt-1.5">
+                    Chuẩn cấu trúc GDPT 2018 • Rút ngẫu nhiên 50% từ ngân hàng 56 câu
+                </p>
+            </div>
+
+            <!-- Cấu trúc đề & Quy định -->
+            <div class="p-6 sm:p-8 space-y-6">
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3">
+                        <div class="text-lg font-extrabold text-blue-600">18 câu</div>
+                        <div class="text-xs font-medium text-slate-600 mt-0.5">Phần I: MCQ</div>
+                        <div class="text-[11px] text-slate-400">4,5 điểm</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3">
+                        <div class="text-lg font-extrabold text-indigo-600">4 câu</div>
+                        <div class="text-xs font-medium text-slate-600 mt-0.5">Phần II: Đ/S</div>
+                        <div class="text-[11px] text-slate-400">4,0 điểm</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3">
+                        <div class="text-lg font-extrabold text-emerald-600">6 câu</div>
+                        <div class="text-xs font-medium text-slate-600 mt-0.5">Phần III: TLN</div>
+                        <div class="text-[11px] text-slate-400">1,5 điểm</div>
+                    </div>
+                </div>
+
+                <!-- Form nhập thông tin -->
+                <form id="student-form" class="space-y-4" novalidate>
+                    <div>
+                        <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Họ và tên học sinh <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="student-name" required placeholder="Ví dụ: Nguyễn Văn An"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-base">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="student-class" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Lớp <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="student-class" required placeholder="Ví dụ: 12A1"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-base uppercase">
+                        </div>
+                        <div>
+                            <label for="student-id" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                Số báo danh / STT
+                            </label>
+                            <input type="text" id="student-id" placeholder="Ví dụ: 05"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-base">
+                        </div>
+                    </div>
+
+                    <!-- Lưu ý thi cử -->
+                    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1.5 leading-relaxed">
+                        <div class="font-bold flex items-center gap-1.5 text-amber-800">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                            <span>Lưu ý quan trọng trước khi làm bài:</span>
+                        </div>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li>Hệ thống tự động rút ngẫu nhiên <strong>28 câu hỏi</strong> riêng cho mỗi lượt thi.</li>
+                            <li>Hạn chế thoát ứng dụng hoặc chuyển tab: hệ thống tự ghi nhận số lần rời màn hình.</li>
+                            <li>Đề thi áp dụng chế độ <strong>Ẩn giải</strong> sau khi nộp bài.</li>
+                        </ul>
+                    </div>
+
+                    <p id="form-error" class="hidden text-sm font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+                        <span>Bắt đầu làm bài (45 phút)</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MÀN HÌNH 2: GIAO DIỆN LÀM BÀI THI TRỰC TUYẾN
+         ===================================================================== -->
+    <div id="exam-screen" class="hidden flex-1 flex flex-col pb-24">
+        <!-- Thanh điều hướng cố định phía trên (Sticky Header) -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+                <!-- Thông tin thí sinh -->
+                <div class="min-w-0 flex-1">
+                    <div id="header-student-info" class="text-sm font-bold text-slate-900 truncate">
+                        Học sinh: ---
+                    </div>
+                    <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                        <span id="header-progress-text" class="font-medium text-blue-600">Đã làm: 0/28</span>
+                        <span id="tab-warning-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">
+                            Rời màn hình: <span id="tab-leave-count">0</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Đồng hồ đếm ngược -->
+                <div id="timer-box" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-slate-900 text-white font-mono font-bold text-base sm:text-lg shadow-sm shrink-0">
+                    <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="timer-display">45:00</span>
+                </div>
+            </div>
+
+            <!-- Thanh lọc nhanh từng phần -->
+            <div class="max-w-4xl mx-auto px-3 sm:px-6 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button type="button" data-filter="all" class="filter-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white shrink-0 transition">
+                    Tất cả (28)
+                </button>
+                <button type="button" data-filter="mcq" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 transition">
+                    Phần I: MCQ (18)
+                </button>
+                <button type="button" data-filter="tf" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 transition">
+                    Phần II: Đúng/Sai (4)
+                </button>
+                <button type="button" data-filter="sa" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0 transition">
+                    Phần III: Trả lời ngắn (6)
+                </button>
+            </div>
+        </header>
+
+        <!-- Danh sách câu hỏi -->
+        <main id="questions-container" class="max-w-4xl w-full mx-auto px-3 sm:px-6 pt-4 space-y-5">
+            <!-- Nội dung câu hỏi sẽ được render bằng JavaScript -->
+        </main>
+
+        <!-- Thanh công cụ cố định phía dưới (Sticky Bottom Bar) -->
+        <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+            <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+                <button type="button" id="open-palette-btn"
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 font-semibold text-sm transition">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span>Phiếu câu hỏi</span>
+                </button>
+
+                <button type="button" id="submit-exam-btn"
+                    class="flex-1 sm:flex-initial sm:min-w-[180px] py-2.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    <span>NỘP BÀI</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         MÀN HÌNH 3: KẾT QUẢ SAU KHI NỘP BÀI (CHẾ ĐỘ ẨN GIẢI)
+         ===================================================================== -->
+    <div id="result-screen" class="hidden flex-1 p-4 sm:p-6">
+        <div class="max-w-2xl mx-auto space-y-5">
+            <!-- Thẻ điểm tổng kết -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-6 sm:p-8 text-white text-center">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-3">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <span>ĐÃ HOÀN THÀNH BÀI THI</span>
+                    </div>
+                    <h2 id="result-student-name" class="text-xl sm:text-2xl font-bold">Nguyễn Văn An — Lớp 12A1</h2>
+                    <p id="result-meta" class="text-slate-300 text-xs sm:text-sm mt-1">Thời gian làm bài: 00 phút 00 giây</p>
+
+                    <!-- Điểm số lớn -->
+                    <div class="mt-6 inline-flex flex-col items-center justify-center w-36 h-36 rounded-full bg-white/10 backdrop-blur-md border-4 border-blue-400/50 shadow-inner">
+                        <span class="text-xs uppercase tracking-wider text-blue-200 font-semibold">Tổng điểm</span>
+                        <span id="result-total-score" class="text-4xl font-extrabold text-white mt-0.5">0,00</span>
+                        <span class="text-xs text-slate-300">/ 10,00</span>
+                    </div>
+                </div>
+
+                <!-- Bảng điểm thành phần -->
+                <div class="p-5 sm:p-6 space-y-5">
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3">
+                            <div class="text-xs font-semibold text-blue-700">Phần I (MCQ)</div>
+                            <div id="result-p1-score" class="text-lg font-extrabold text-slate-900 mt-1">0,00 đ</div>
+                            <div id="result-p1-detail" class="text-[11px] text-slate-500 mt-0.5">0/18 câu đúng</div>
+                        </div>
+                        <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3">
+                            <div class="text-xs font-semibold text-indigo-700">Phần II (Đ/S)</div>
+                            <div id="result-p2-score" class="text-lg font-extrabold text-slate-900 mt-1">0,00 đ</div>
+                            <div id="result-p2-detail" class="text-[11px] text-slate-500 mt-0.5">0/16 ý đúng</div>
+                        </div>
+                        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3">
+                            <div class="text-xs font-semibold text-emerald-700">Phần III (TLN)</div>
+                            <div id="result-p3-score" class="text-lg font-extrabold text-slate-900 mt-1">0,00 đ</div>
+                            <div id="result-p3-detail" class="text-[11px] text-slate-500 mt-0.5">0/6 câu đúng</div>
+                        </div>
+                    </div>
+
+                    <!-- Trạng thái gửi điểm về Google Sheets -->
+                    <div id="sheet-status-box" class="rounded-2xl p-4 border bg-slate-50 border-slate-200 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="sheet-status-icon" class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div id="sheet-status-title" class="text-sm font-bold text-slate-800">Đang đồng bộ điểm về Google Sheets...</div>
+                                <div id="sheet-status-desc" class="text-xs text-slate-500 truncate">Vui lòng giữ kết nối mạng ổn định trong giây lát.</div>
+                            </div>
+                        </div>
+                        <button type="button" id="retry-sync-btn" class="hidden px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold shrink-0 hover:bg-blue-700">
+                            Gửi lại
+                        </button>
+                    </div>
+
+                    <!-- Thông báo chế độ Ẩn giải -->
+                    <div id="hidden-solution-banner" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                        <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+                            <span class="font-bold block text-amber-800">Chế độ bảo mật đề thi đang bật (Ẩn giải)</span>
+                            Đáp án chi tiết và lời giải từng câu đã được giáo viên ẩn để đảm bảo tính khách quan cho các lớp kiểm tra nối tiếp. Dưới đây là biên nhận các phương án em đã chọn.
+                        </div>
+                    </div>
+
+                    <!-- Biên nhận bài làm của học sinh -->
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 mb-2.5">Biên nhận bài làm đã nộp</h3>
+                        <div id="submission-receipt-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                            <!-- Render bằng JS -->
+                        </div>
+                    </div>
+
+                    <!-- Khu vực xem lời giải (chỉ hiện nếu giáo viên đổi showSolutions = true) -->
+                    <div id="review-solutions-container" class="hidden space-y-4 pt-2 border-t border-slate-200"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL BẢNG CÂU HỎI (QUESTION PALETTE DRAWER)
+         ===================================================================== -->
+    <div id="palette-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Phiếu theo dõi câu hỏi</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Chạm vào số câu để di chuyển nhanh đến câu đó</p>
+                </div>
+                <button type="button" id="close-palette-btn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <div class="flex items-center gap-4 text-xs text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-blue-600 inline-block"></span> Đã trả lời</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-amber-100 border border-amber-400 inline-block"></span> Đang làm dở</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm</span>
+                </div>
+                <div id="palette-grid" class="grid grid-cols-7 gap-2">
+                    <!-- Render ô số câu -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL XÁC NHẬN NỘP BÀI / THÔNG BÁO (THAY THẾ HOÀN TOÀN ALERT/CONFIRM)
+         ===================================================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 text-center space-y-4">
+            <div id="confirm-modal-icon" class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-900">Xác nhận nộp bài?</h3>
+            <p id="confirm-modal-msg" class="text-sm text-slate-600 leading-relaxed">
+                Sau khi nộp bài, em sẽ không thể chỉnh sửa câu trả lời.
+            </p>
+            <div id="confirm-modal-actions" class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" id="cancel-submit-btn"
+                    class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    Làm tiếp
+                </button>
+                <button type="button" id="confirm-submit-btn"
+                    class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+                    Nộp bài ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         NGÂN HÀNG 56 CÂU HỎI CHUẨN GDPT 2018 (VL12_Chuong02)
+         ===================================================================== -->
+    <script>
+        const QUESTION_BANK = [
+            // ================= PHẦN I: 36 CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN (Q01 - Q36) =================
+            {
+                id: "Q01", type: "mcq", level: "Biết",
+                stem: "Theo mô hình động học phân tử chất khí, các phân tử khí chuyển động như thế nào?",
+                options: [
+                    "Hỗn loạn không ngừng về mọi phía.",
+                    "Chỉ dao động quanh các vị trí cân bằng cố định.",
+                    "Chuyển động thẳng đều theo một hướng xác định.",
+                    "Chỉ chuyển động khi có ngoại lực tác dụng lên bình chứa."
+                ],
+                correct: 0,
+                explanation: "Các phân tử chất khí luôn chuyển động hỗn loạn không ngừng; nhiệt độ càng cao thì chuyển động càng nhanh."
+            },
+            {
+                id: "Q02", type: "mcq", level: "Biết",
+                stem: "Trong mô hình khí lí tưởng, lực tương tác giữa các phân tử khí được bỏ qua trong trường hợp nào?",
+                options: [
+                    "Khi các phân tử tiến lại rất gần nhau và va chạm vào nhau.",
+                    "Khi các phân tử ở xa nhau và chưa va chạm vào nhau.",
+                    "Tại mọi thời điểm kể cả lúc va chạm đàn hồi.",
+                    "Chỉ khi chất khí được làm lạnh xuống gần $0\\text{ K}$."
+                ],
+                correct: 1,
+                explanation: "Khoảng cách giữa các phân tử khí rất lớn so với kích thước của chúng nên lực tương tác đáng kể chỉ xuất hiện lúc va chạm."
+            },
+            {
+                id: "Q03", type: "mcq", level: "Biết",
+                stem: "Chuyển động Brown của các hạt phấn hoa lơ lửng trong chất lỏng hoặc hạt khói trong không khí là bằng chứng thực nghiệm chứng tỏ điều gì?",
+                options: [
+                    "Các hạt phấn hoa tự sinh ra năng lượng để di chuyển.",
+                    "Lực hấp dẫn của Trái Đất tác dụng không đều lên các hạt.",
+                    "Các phân tử môi trường chuyển động nhiệt hỗn loạn không ngừng.",
+                    "Dòng đối lưu luôn tồn tại trong mọi chất lỏng đứng yên."
+                ],
+                correct: 2,
+                explanation: "Va chạm không cân bằng từ các phân tử chất lỏng hoặc chất khí chuyển động hỗn loạn gây ra quỹ đạo gấp khúc của hạt Brown."
+            },
+            {
+                id: "Q04", type: "mcq", level: "Biết",
+                stem: "Tập hợp ba thông số nào sau đây xác định trạng thái của một lượng khí xác định?",
+                options: [
+                    "Khối lượng, áp suất và nhiệt độ.",
+                    "Thể tích, khối lượng riêng và số mol.",
+                    "Áp suất, nhiệt độ và khối lượng mol.",
+                    "Áp suất, thể tích và nhiệt độ tuyệt đối."
+                ],
+                correct: 3,
+                explanation: "Trạng thái của một lượng khí xác định được đặc trưng bởi ba thông số trạng thái là áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$."
+            },
+            {
+                id: "Q05", type: "mcq", level: "Biết",
+                stem: "Trong hệ đơn vị quốc tế (SI), đơn vị của nhiệt độ tuyệt đối là gì?",
+                options: [
+                    "Độ Celsius ($^\\circ\\text{C}$).",
+                    "Kelvin ($\\text{K}$).",
+                    "Độ Fahrenheit ($^\\circ\\text{F}$).",
+                    "Joule ($\\text{J}$)."
+                ],
+                correct: 1,
+                explanation: "Đơn vị đo nhiệt độ nhiệt động học (nhiệt độ tuyệt đối) trong hệ SI là Kelvin, kí hiệu $\\text{K}$."
+            },
+            {
+                id: "Q06", type: "mcq", level: "Biết",
+                stem: "Biểu thức liên hệ giữa nhiệt độ tuyệt đối $T$ (tính theo $\\text{K}$) và nhiệt độ $t$ (tính theo $^\\circ\\text{C}$) là:",
+                options: [
+                    "$T = t - 273$.",
+                    "$T = 273 - t$.",
+                    "$T = t + 273$.",
+                    "$T = 273t$."
+                ],
+                correct: 2,
+                explanation: "Mốc $0^\\circ\\text{C}$ tương ứng với $273\\text{ K}$ và mỗi độ chia hai thang bằng nhau nên $T = t + 273$."
+            },
+            {
+                id: "Q07", type: "mcq", level: "Biết",
+                stem: "Quá trình biến đổi trạng thái của một lượng khí xác định trong đó nhiệt độ được giữ không đổi gọi là quá trình gì?",
+                options: [
+                    "Quá trình đẳng tích.",
+                    "Quá trình đẳng áp.",
+                    "Quá trình đoạn nhiệt.",
+                    "Quá trình đẳng nhiệt."
+                ],
+                correct: 3,
+                explanation: "Quá trình biến đổi trạng thái khi nhiệt độ không đổi ($T = \\text{const}$) là quá trình đẳng nhiệt."
+            },
+            {
+                id: "Q08", type: "mcq", level: "Biết",
+                stem: "Theo định luật Boyle, đối với một lượng khí xác định ở nhiệt độ không đổi thì đại lượng nào sau đây không đổi?",
+                options: [
+                    "Tích $pV$.",
+                    "Thương $\\frac{p}{V}$.",
+                    "Tổng $p + V$.",
+                    "Hiệu $p - V$."
+                ],
+                correct: 0,
+                explanation: "Định luật Boyle phát biểu ở nhiệt độ không đổi, áp suất tỉ lệ nghịch với thể tích nên $pV = \\text{const}$."
+            },
+            {
+                id: "Q09", type: "mcq", level: "Biết",
+                stem: "Trong hệ tọa độ $(p, V)$, đường đẳng nhiệt của một lượng khí xác định có dạng là đường gì?",
+                options: [
+                    "Đường thẳng đi qua gốc tọa độ.",
+                    "Đường thẳng song song với trục hoành $OV$.",
+                    "Đường hypebol.",
+                    "Đường thẳng song song với trục tung $Op$."
+                ],
+                correct: 2,
+                explanation: "Từ hàm $p = \\frac{\\text{const}}{V}$, đồ thị biểu diễn sự phụ thuộc của $p$ theo $V$ là một nhánh đường hypebol."
+            },
+            {
+                id: "Q10", type: "mcq", level: "Biết",
+                stem: "Theo định luật Charles, trong quá trình đẳng áp của một lượng khí xác định, thể tích của khí tỉ lệ thuận với đại lượng nào?",
+                options: [
+                    "Áp suất của chất khí.",
+                    "Nhiệt độ tính theo độ Celsius ($^\\circ\\text{C}$).",
+                    "Bình phương nhiệt độ tuyệt đối.",
+                    "Nhiệt độ tuyệt đối $T$."
+                ],
+                correct: 3,
+                explanation: "Định luật Charles: Khi áp suất không đổi, thể tích của một lượng khí xác định tỉ lệ thuận với nhiệt độ tuyệt đối ($\\frac{V}{T} = \\text{const}$)."
+            },
+            {
+                id: "Q11", type: "mcq", level: "Biết",
+                stem: "Trong hệ tọa độ $(V, T)$ với $T$ là nhiệt độ tuyệt đối, đường đẳng áp của một lượng khí xác định là:",
+                options: [
+                    "Đường thẳng có đường kéo dài đi qua gốc tọa độ.",
+                    "Đường hypebol tiệm cận với hai trục tọa độ.",
+                    "Đường thẳng vuông góc với trục thể tích $OV$.",
+                    "Đường parabol có đỉnh tại gốc tọa độ."
+                ],
+                correct: 0,
+                explanation: "Vì $V = \\text{const} \\cdot T$ nên đồ thị $(V, T)$ là đoạn thẳng có đường kéo dài đi qua gốc tọa độ $O$."
+            },
+            {
+                id: "Q12", type: "mcq", level: "Biết",
+                stem: "Phương trình trạng thái của một lượng khí lí tưởng xác định có dạng nào sau đây?",
+                options: [
+                    "$\\frac{p_1 T_1}{V_1} = \\frac{p_2 T_2}{V_2}$.",
+                    "$\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$.",
+                    "$\\frac{V_1 T_1}{p_1} = \\frac{V_2 T_2}{p_2}$.",
+                    "$p_1 V_1 T_1 = p_2 V_2 T_2$."
+                ],
+                correct: 1,
+                explanation: "Phương trình trạng thái của một lượng khí xác định là $\\frac{pV}{T} = \\text{const}$."
+            },
+            {
+                id: "Q13", type: "mcq", level: "Biết",
+                stem: "Trong phương trình Clapeyron $pV = nRT$, đại lượng $n$ là gì?",
+                options: [
+                    "Số phân tử khí có trong bình.",
+                    "Mật độ phân tử khí trong một đơn vị thể tích.",
+                    "Khối lượng riêng của chất khí.",
+                    "Số mol chất khí."
+                ],
+                correct: 3,
+                explanation: "Trong phương trình $pV = nRT$, $n$ là số mol khí và $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$ là hằng số khí lí tưởng."
+            },
+            {
+                id: "Q14", type: "mcq", level: "Biết",
+                stem: "Trong quá trình đẳng tích của một lượng khí xác định, áp suất của chất khí biến đổi như thế nào?",
+                options: [
+                    "Tỉ lệ thuận với nhiệt độ tuyệt đối.",
+                    "Tỉ lệ nghịch với nhiệt độ tuyệt đối.",
+                    "Không thay đổi khi nhiệt độ tăng.",
+                    "Tỉ lệ thuận với bình phương nhiệt độ tuyệt đối."
+                ],
+                correct: 0,
+                explanation: "Từ $\\frac{pV}{T} = \\text{const}$, khi $V = \\text{const}$ thì $\\frac{p}{T} = \\text{const}$, tức $p$ tỉ lệ thuận với $T$."
+            },
+            {
+                id: "Q15", type: "mcq", level: "Biết",
+                stem: "Theo mô hình động học phân tử, áp suất chất khí tác dụng lên thành bình được tính bằng công thức nào sau đây (với $\\mu$ là mật độ phân tử, $m$ là khối lượng một phân tử, $\\overline{v^2}$ là trung bình của bình phương tốc độ phân tử)?",
+                options: [
+                    "$p = \\frac{1}{2} \\mu m \\overline{v^2}$.",
+                    "$p = \\frac{1}{3} \\mu m \\overline{v^2}$.",
+                    "$p = \\frac{2}{3} \\mu m \\overline{v^2}$.",
+                    "$p = 3 \\mu m \\overline{v^2}$."
+                ],
+                correct: 1,
+                explanation: "Công thức cơ bản của thuyết động học phân tử chất khí: $p = \\frac{1}{3} \\mu m \\overline{v^2} = \\frac{2}{3} \\mu \\overline{E_đ}$."
+            },
+            {
+                id: "Q16", type: "mcq", level: "Biết",
+                stem: "Động năng tịnh tiến trung bình $\\overline{E_đ}$ của phân tử khí lí tưởng ở nhiệt độ tuyệt đối $T$ được xác định bởi biểu thức nào (với $k$ là hằng số Boltzmann)?",
+                options: [
+                    "$\\overline{E_đ} = \\frac{1}{2} k T$.",
+                    "$\\overline{E_đ} = k T$.",
+                    "$\\overline{E_đ} = \\frac{3}{2} k T$.",
+                    "$\\overline{E_đ} = 3 k T$."
+                ],
+                correct: 2,
+                explanation: "Động năng tịnh tiến trung bình của phân tử khí lí tưởng tỉ lệ thuận với nhiệt độ tuyệt đối: $\\overline{E_đ} = \\frac{3}{2} k T$."
+            },
+            {
+                id: "Q17", type: "mcq", level: "Biết",
+                stem: "Nếu nhiệt độ tuyệt đối của một khối khí lí tưởng tăng gấp đôi thì động năng tịnh tiến trung bình của các phân tử khí sẽ:",
+                options: [
+                    "Giảm đi một nửa.",
+                    "Tăng gấp đôi.",
+                    "Tăng gấp bốn lần.",
+                    "Không thay đổi."
+                ],
+                correct: 1,
+                explanation: "Vì $\\overline{E_đ} = \\frac{3}{2} k T$ tỉ lệ thuận với $T$ nên khi $T$ tăng gấp đôi thì $\\overline{E_đ}$ tăng gấp đôi."
+            },
+            {
+                id: "Q18", type: "mcq", level: "Biết",
+                stem: "Nội năng của $n$ mol khí lí tưởng đơn nguyên tử ở nhiệt độ tuyệt đối $T$ được tính bằng công thức nào?",
+                options: [
+                    "$U = \\frac{1}{2} n R T$.",
+                    "$U = n R T$.",
+                    "$U = \\frac{5}{2} n R T$.",
+                    "$U = \\frac{3}{2} n R T$."
+                ],
+                correct: 3,
+                explanation: "Nội năng khí lí tưởng đơn nguyên tử bằng tổng động năng tịnh tiến của $N$ phân tử: $U = N \\cdot \\frac{3}{2} kT = \\frac{3}{2} nRT$."
+            },
+            {
+                id: "Q19", type: "mcq", level: "Hiểu",
+                stem: "Thân nhiệt bình thường của cơ thể người là $37^\\circ\\text{C}$. Trong thang nhiệt độ tuyệt đối Kelvin, giá trị nhiệt độ này bằng bao nhiêu?",
+                options: [
+                    "$310\\text{ K}$.",
+                    "$236\\text{ K}$.",
+                    "$300\\text{ K}$.",
+                    "$337\\text{ K}$."
+                ],
+                correct: 0,
+                explanation: "$T = t + 273 = 37 + 273 = 310\\text{ K}$."
+            },
+            {
+                id: "Q20", type: "mcq", level: "Hiểu",
+                stem: "Một khối khí lí tưởng xác định có thể tích $10\\text{ lít}$ ở áp suất $1,2\\text{ atm}$. Nén đẳng nhiệt khối khí này để thể tích còn $4\\text{ lít}$ thì áp suất khí lúc sau là bao nhiêu?",
+                options: [
+                    "$0,48\\text{ atm}$.",
+                    "$2,4\\text{ atm}$.",
+                    "$3,0\\text{ atm}$.",
+                    "$4,8\\text{ atm}$."
+                ],
+                correct: 2,
+                explanation: "Định luật Boyle: $p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1,2 \\cdot 10}{4} = 3,0\\text{ atm}$."
+            },
+            {
+                id: "Q21", type: "mcq", level: "Hiểu",
+                stem: "Một lượng khí lí tưởng ở áp suất $10^5\\text{ Pa}$ có thể tích $6\\text{ lít}$. Nếu tăng áp suất của khí lên đến $1,5 \\cdot 10^5\\text{ Pa}$ ở nhiệt độ không đổi thì thể tích của khối khí lúc này là bao nhiêu?",
+                options: [
+                    "$9\\text{ lít}$.",
+                    "$4\\text{ lít}$.",
+                    "$3\\text{ lít}$.",
+                    "$4,5\\text{ lít}$."
+                ],
+                correct: 1,
+                explanation: "Định luật Boyle: $V_2 = \\frac{p_1 V_1}{p_2} = \\frac{10^5 \\cdot 6}{1,5 \\cdot 10^5} = 4\\text{ lít}$."
+            },
+            {
+                id: "Q22", type: "mcq", level: "Hiểu",
+                stem: "Một khối khí lí tưởng có thể tích $3\\text{ lít}$ ở nhiệt độ $27^\\circ\\text{C}$. Khi đun nóng đẳng áp khối khí đến nhiệt độ $127^\\circ\\text{C}$ thì thể tích của khối khí bằng bao nhiêu?",
+                options: [
+                    "$14,1\\text{ lít}$.",
+                    "$2,25\\text{ lít}$.",
+                    "$3,5\\text{ lít}$.",
+                    "$4\\text{ lít}$."
+                ],
+                correct: 3,
+                explanation: "$T_1 = 300\\text{ K}$, $T_2 = 400\\text{ K} \\Rightarrow V_2 = V_1 \\frac{T_2}{T_1} = 3 \\cdot \\frac{400}{300} = 4\\text{ lít}$."
+            },
+            {
+                id: "Q23", type: "mcq", level: "Hiểu",
+                stem: "Một lượng khí lí tưởng xác định đang ở nhiệt độ tuyệt đối $300\\text{ K}$. Khi nung nóng đẳng áp khối khí để thể tích của nó tăng thêm $20\\%$ so với ban đầu thì nhiệt độ tuyệt đối của khí lúc sau bằng bao nhiêu?",
+                options: [
+                    "$360\\text{ K}$.",
+                    "$320\\text{ K}$.",
+                    "$250\\text{ K}$.",
+                    "$420\\text{ K}$."
+                ],
+                correct: 0,
+                explanation: "$V_2 = 1,2 V_1 \\Rightarrow T_2 = 1,2 T_1 = 1,2 \\cdot 300 = 360\\text{ K}$."
+            },
+            {
+                id: "Q24", type: "mcq", level: "Hiểu",
+                stem: "Một bình kín chứa khí lí tưởng ở nhiệt độ $27^\\circ\\text{C}$ có áp suất $2\\text{ atm}$. Nếu nung nóng bình đến nhiệt độ $177^\\circ\\text{C}$ thì áp suất khí trong bình là bao nhiêu?",
+                options: [
+                    "$13,1\\text{ atm}$.",
+                    "$3\\text{ atm}$.",
+                    "$2,5\\text{ atm}$.",
+                    "$4\\text{ atm}$."
+                ],
+                correct: 1,
+                explanation: "Quá trình đẳng tích với $T_1 = 300\\text{ K}$, $T_2 = 450\\text{ K} \\Rightarrow p_2 = 2 \\cdot \\frac{450}{300} = 3\\text{ atm}$."
+            },
+            {
+                id: "Q25", type: "mcq", level: "Hiểu",
+                stem: "Đun nóng đẳng tích một lượng khí lí tưởng xác định làm nhiệt độ của khí tăng thêm $100\\text{ K}$ thì áp suất của khí tăng từ $1,5\\text{ atm}$ lên $2,0\\text{ atm}$. Nhiệt độ tuyệt đối ban đầu của khối khí là bao nhiêu?",
+                options: [
+                    "$150\\text{ K}$.",
+                    "$200\\text{ K}$.",
+                    "$300\\text{ K}$.",
+                    "$400\\text{ K}$."
+                ],
+                correct: 2,
+                explanation: "$\\frac{1,5}{T_1} = \\frac{2,0}{T_1 + 100} \\Rightarrow 2 T_1 = 1,5 T_1 + 150 \\Rightarrow T_1 = 300\\text{ K}$."
+            },
+            {
+                id: "Q26", type: "mcq", level: "Hiểu",
+                stem: "Một khối khí lí tưởng ở trạng thái đầu có áp suất $1\\text{ atm}$, thể tích $12\\text{ lít}$ và nhiệt độ $300\\text{ K}$. Người ta nén khí sang trạng thái có thể tích $4\\text{ lít}$ và nhiệt độ $400\\text{ K}$. Áp suất của khối khí ở trạng thái sau bằng bao nhiêu?",
+                options: [
+                    "$4\\text{ atm}$.",
+                    "$2,25\\text{ atm}$.",
+                    "$3\\text{ atm}$.",
+                    "$0,25\\text{ atm}$."
+                ],
+                correct: 0,
+                explanation: "Phương trình trạng thái: $p_2 = p_1 \\frac{V_1}{V_2} \\frac{T_2}{T_1} = 1 \\cdot \\frac{12}{4} \\cdot \\frac{400}{300} = 4\\text{ atm}$."
+            },
+            {
+                id: "Q27", type: "mcq", level: "Hiểu",
+                stem: "Trong quá trình biến đổi trạng thái của một lượng khí lí tưởng xác định, nếu áp suất tăng gấp $2$ lần và nhiệt độ tuyệt đối giảm đi một nửa thì thể tích của khối khí sẽ thay đổi như thế nào?",
+                options: [
+                    "Tăng gấp $4$ lần.",
+                    "Không thay đổi.",
+                    "Giảm đi $2$ lần.",
+                    "Giảm đi $4$ lần."
+                ],
+                correct: 3,
+                explanation: "$V_2 = V_1 \\frac{p_1}{p_2} \\frac{T_2}{T_1} = V_1 \\cdot \\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{V_1}{4}$ (giảm $4$ lần)."
+            },
+            {
+                id: "Q28", type: "mcq", level: "Hiểu",
+                stem: "Một bình kín dung tích $16,62 \\cdot 10^{-3}\\text{ m}^3$ chứa $2\\text{ mol}$ khí lí tưởng ở nhiệt độ $300\\text{ K}$. Lấy $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$. Áp suất của khí trong bình bằng bao nhiêu?",
+                options: [
+                    "$1,5 \\cdot 10^5\\text{ Pa}$.",
+                    "$2 \\cdot 10^5\\text{ Pa}$.",
+                    "$3 \\cdot 10^5\\text{ Pa}$.",
+                    "$6 \\cdot 10^5\\text{ Pa}$."
+                ],
+                correct: 2,
+                explanation: "$p = \\frac{nRT}{V} = \\frac{2 \\cdot 8,31 \\cdot 300}{16,62 \\cdot 10^{-3}} = 3 \\cdot 10^5\\text{ Pa}$."
+            },
+            {
+                id: "Q29", type: "mcq", level: "Hiểu",
+                stem: "Một bình chứa khí lí tưởng có thể tích $8,31\\text{ lít}$ ở áp suất $2 \\cdot 10^5\\text{ Pa}$ và nhiệt độ $400\\text{ K}$. Lấy $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$. Số mol khí có trong bình là bao nhiêu?",
+                options: [
+                    "$0,2\\text{ mol}$.",
+                    "$0,5\\text{ mol}$.",
+                    "$2,0\\text{ mol}$.",
+                    "$5,0\\text{ mol}$."
+                ],
+                correct: 1,
+                explanation: "$n = \\frac{pV}{RT} = \\frac{2 \\cdot 10^5 \\cdot 8,31 \\cdot 10^{-3}}{8,31 \\cdot 400} = 0,5\\text{ mol}$."
+            },
+            {
+                id: "Q30", type: "mcq", level: "Hiểu",
+                stem: "Lấy hằng số Boltzmann $k = 1,38 \\cdot 10^{-23}\\text{ J/K}$. Động năng tịnh tiến trung bình của một phân tử khí lí tưởng ở nhiệt độ $27^\\circ\\text{C}$ bằng bao nhiêu?",
+                options: [
+                    "$6,21 \\cdot 10^{-21}\\text{ J}$.",
+                    "$4,14 \\cdot 10^{-21}\\text{ J}$.",
+                    "$5,59 \\cdot 10^{-22}\\text{ J}$.",
+                    "$8,28 \\cdot 10^{-21}\\text{ J}$."
+                ],
+                correct: 0,
+                explanation: "$\\overline{E_đ} = \\frac{3}{2} kT = 1,5 \\cdot 1,38 \\cdot 10^{-23} \\cdot 300 = 6,21 \\cdot 10^{-21}\\text{ J}$."
+            },
+            {
+                id: "Q31", type: "mcq", level: "Hiểu",
+                stem: "Khi nhiệt độ tuyệt đối của một khối khí lí tưởng tăng gấp $4$ lần thì tốc độ căn quân phương ($v_{\\text{rms}} = \\sqrt{\\overline{v^2}}$) của các phân tử khí sẽ:",
+                options: [
+                    "Tăng gấp $4$ lần.",
+                    "Giảm đi $2$ lần.",
+                    "Tăng gấp $2$ lần.",
+                    "Tăng gấp $16$ lần."
+                ],
+                correct: 2,
+                explanation: "$v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$ tỉ lệ thuận với $\\sqrt{T}$ nên khi $T$ tăng $4$ lần thì $v_{\\text{rms}}$ tăng $2$ lần."
+            },
+            {
+                id: "Q32", type: "mcq", level: "Hiểu",
+                stem: "Một khối khí lí tưởng có mật độ phân tử $\\mu = 2,5 \\cdot 10^{25}\\text{ m}^{-3}$, động năng tịnh tiến trung bình của mỗi phân tử là $\\overline{E_đ} = 6 \\cdot 10^{-21}\\text{ J}$. Áp suất của khối khí này tác dụng lên thành bình bằng bao nhiêu?",
+                options: [
+                    "$1,5 \\cdot 10^5\\text{ Pa}$.",
+                    "$0,5 \\cdot 10^5\\text{ Pa}$.",
+                    "$2,25 \\cdot 10^5\\text{ Pa}$.",
+                    "$10^5\\text{ Pa}$."
+                ],
+                correct: 3,
+                explanation: "$p = \\frac{2}{3} \\mu \\overline{E_đ} = \\frac{2}{3} \\cdot 2,5 \\cdot 10^{25} \\cdot 6 \\cdot 10^{-21} = 10^5\\text{ Pa}$."
+            },
+            {
+                id: "Q33", type: "mcq", level: "Hiểu",
+                stem: "Ở cùng một nhiệt độ, tốc độ căn quân phương của phân tử khí Hydrogen ($\\text{H}_2$, $M_1 = 2\\text{ g/mol}$) so với phân tử khí Oxygen ($\\text{O}_2$, $M_2 = 32\\text{ g/mol}$) như thế nào?",
+                options: [
+                    "Lớn gấp $4$ lần.",
+                    "Nhỏ hơn $4$ lần.",
+                    "Lớn gấp $16$ lần.",
+                    "Bằng nhau."
+                ],
+                correct: 0,
+                explanation: "$\\frac{v_1}{v_2} = \\sqrt{\\frac{M_2}{M_1}} = \\sqrt{\\frac{32}{2}} = 4$."
+            },
+            {
+                id: "Q34", type: "mcq", level: "Hiểu",
+                stem: "Một bình chứa $2\\text{ mol}$ khí lí tưởng đơn nguyên tử ở nhiệt độ $300\\text{ K}$. Lấy $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$. Nội năng của khối khí trong bình bằng bao nhiêu?",
+                options: [
+                    "$2493\\text{ J}$.",
+                    "$7479\\text{ J}$.",
+                    "$4986\\text{ J}$.",
+                    "$12465\\text{ J}$."
+                ],
+                correct: 1,
+                explanation: "$U = \\frac{3}{2} nRT = 1,5 \\cdot 2 \\cdot 8,31 \\cdot 300 = 7479\\text{ J}$."
+            },
+            {
+                id: "Q35", type: "mcq", level: "Hiểu",
+                stem: "Một săm xe đạp có thể tích không đổi $1,5\\text{ lít}$ ban đầu chứa không khí ở áp suất khí quyển $1\\text{ atm}$. Người ta dùng bơm tay mỗi lần đẩy được $0,5\\text{ lít}$ không khí ở áp suất $1\\text{ atm}$ vào săm. Coi nhiệt độ không đổi trong suốt quá trình bơm. Sau $6$ lần bơm, áp suất không khí trong săm bằng bao nhiêu?",
+                options: [
+                    "$2\\text{ atm}$.",
+                    "$2,5\\text{ atm}$.",
+                    "$3\\text{ atm}$.",
+                    "$4\\text{ atm}$."
+                ],
+                correct: 2,
+                explanation: "Tổng thể tích khí ở $1\\text{ atm}$ là $V_1 = 1,5 + 6 \\cdot 0,5 = 4,5\\text{ lít} \\Rightarrow p_2 = \\frac{1 \\cdot 4,5}{1,5} = 3\\text{ atm}$."
+            },
+            {
+                id: "Q36", type: "mcq", level: "Hiểu",
+                stem: "Một ống thủy tinh tiết diện đều, một đầu kín, một đầu hở, đặt thẳng đứng với đầu hở hướng lên trên. Trong ống có một cột thủy ngân dài $16\\text{ cm}$ giam giữ một cột không khí dài $20\\text{ cm}$. Biết áp suất khí quyển là $76\\text{ cmHg}$ và nhiệt độ không đổi. Khi đặt ống thủy tinh nằm ngang thì chiều dài cột không khí trong ống xấp xỉ bằng bao nhiêu?",
+                options: [
+                    "$16,5\\text{ cm}$.",
+                    "$20,0\\text{ cm}$.",
+                    "$36,0\\text{ cm}$.",
+                    "$24,2\\text{ cm}$."
+                ],
+                correct: 3,
+                explanation: "$p_1 = 76 + 16 = 92\\text{ cmHg}$, $p_2 = 76\\text{ cmHg} \\Rightarrow l_2 = \\frac{92 \\cdot 20}{76} \\approx 24,2\\text{ cm}$."
+            },
+
+            // ================= PHẦN II: 8 CÂU ĐÚNG / SAI 4 Ý (Q37 - Q44) =================
+            {
+                id: "Q37", type: "tf", level: "Biết",
+                stem: "Khi nói về mô hình động học phân tử chất khí:",
+                statements: [
+                    { text: "Các phân tử chất khí chuyển động hỗn loạn không ngừng, nhiệt độ càng cao thì chuyển động càng nhanh.", answer: true, explanation: "Tốc độ chuyển động nhiệt của phân tử tăng theo nhiệt độ." },
+                    { text: "Trong chất khí lí tưởng, lực hút giữa các phân tử rất lớn nên các phân tử luôn liên kết chặt với nhau.", answer: false, explanation: "Khoảng cách giữa các phân tử khí rất lớn nên lực tương tác rất yếu và được bỏ qua trừ lúc va chạm." },
+                    { text: "Chuyển động Brown của các hạt khói lơ lửng trong không khí chứng tỏ các phân tử khí chuyển động nhiệt hỗn loạn.", answer: true, explanation: "Các phân tử khí va chạm không đều từ mọi phía làm hạt khói chuyển động gấp khúc." },
+                    { text: "Khi va chạm với nhau và với thành bình, các phân tử khí lí tưởng bị mất toàn bộ động năng.", answer: false, explanation: "Va chạm giữa các phân tử khí lí tưởng và với thành bình là va chạm hoàn toàn đàn hồi, động năng được bảo toàn." }
+                ]
+            },
+            {
+                id: "Q38", type: "tf", level: "Biết",
+                stem: "Xét các thang đo nhiệt độ và thông số trạng thái của một lượng khí xác định:",
+                statements: [
+                    { text: "Nhiệt độ $0^\\circ\\text{C}$ tương ứng với $0\\text{ K}$ trong thang nhiệt độ tuyệt đối Kelvin.", answer: false, explanation: "Nhiệt độ $0^\\circ\\text{C}$ tương ứng với $273\\text{ K}$." },
+                    { text: "Ba thông số xác định trạng thái của một lượng khí xác định gồm áp suất $p$, thể tích $V$ và nhiệt độ tuyệt đối $T$.", answer: true, explanation: "Đây là ba thông số trạng thái cơ bản của một lượng khí xác định." },
+                    { text: "Một độ chia trên thang Kelvin lớn gấp $273$ lần một độ chia trên thang Celsius.", answer: false, explanation: "Một độ chia trên thang Kelvin bằng đúng một độ chia trên thang Celsius." },
+                    { text: "Độ biến thiên nhiệt độ $\\Delta T$ tính theo Kelvin luôn bằng độ biến thiên nhiệt độ $\\Delta t$ tính theo Celsius.", answer: true, explanation: "Vì $T = t + 273$ nên $T_2 - T_1 = t_2 - t_1$." }
+                ]
+            },
+            {
+                id: "Q39", type: "tf", level: "Biết",
+                stem: "Khi tìm hiểu về quá trình đẳng nhiệt và định luật Boyle:",
+                statements: [
+                    { text: "Quá trình biến đổi trạng thái của một lượng khí xác định mà nhiệt độ được giữ không đổi gọi là quá trình đẳng nhiệt.", answer: true, explanation: "Đúng định nghĩa quá trình đẳng nhiệt ($T = \\text{const}$)." },
+                    { text: "Theo định luật Boyle, ở nhiệt độ không đổi, áp suất của một lượng khí xác định tỉ lệ nghịch với thể tích của nó.", answer: true, explanation: "Khi $T$ không đổi thì $pV = \\text{const}$ nên $p$ tỉ lệ nghịch với $V$." },
+                    { text: "Trong hệ tọa độ $(p, V)$, đường đẳng nhiệt của một lượng khí xác định là một đường thẳng đi qua gốc tọa độ.", answer: false, explanation: "Trong hệ $(p, V)$, đường đẳng nhiệt là đường hypebol." },
+                    { text: "Nếu nén đẳng nhiệt một khối khí lí tưởng để thể tích giảm đi $3$ lần thì áp suất của khí cũng giảm đi $3$ lần.", answer: false, explanation: "Áp suất tỉ lệ nghịch với thể tích nên áp suất phải tăng gấp $3$ lần." }
+                ]
+            },
+            {
+                id: "Q40", type: "tf", level: "Biết",
+                stem: "Khi tìm hiểu về quá trình đẳng áp và định luật Charles:",
+                statements: [
+                    { text: "Định luật Charles áp dụng cho quá trình biến đổi trạng thái của một lượng khí xác định khi thể tích không đổi.", answer: false, explanation: "Định luật Charles áp dụng cho quá trình đẳng áp ($p = \\text{const}$)." },
+                    { text: "Trong quá trình đẳng áp của một lượng khí xác định, thể tích khí tỉ lệ thuận với nhiệt độ tính theo độ Celsius ($^\\circ\\text{C}$).", answer: false, explanation: "Thể tích khí tỉ lệ thuận với nhiệt độ tuyệt đối $T$ ($\\text{K}$), không tỉ lệ thuận với $t^\\circ\\text{C}$." },
+                    { text: "Trong hệ tọa độ $(V, T)$ với $T$ là nhiệt độ tuyệt đối, đường đẳng áp của một lượng khí xác định là đường thẳng có đường kéo dài đi qua gốc tọa độ.", answer: true, explanation: "Vì $V = \\text{const} \\cdot T$ nên đồ thị $(V, T)$ hướng thẳng về gốc tọa độ $O$." },
+                    { text: "Với hai đường đẳng áp của cùng một lượng khí xác định trên đồ thị $(V, T)$, đường nằm phía trên ứng với áp suất nhỏ hơn.", answer: true, explanation: "Tại cùng nhiệt độ $T$, đường nằm trên có thể tích $V$ lớn hơn nên áp suất $p$ nhỏ hơn." }
+                ]
+            },
+            {
+                id: "Q41", type: "tf", level: "Hiểu",
+                stem: "Một xi-lanh chứa $4\\text{ lít}$ khí lí tưởng ở áp suất $1,5\\text{ atm}$ và nhiệt độ $27^\\circ\\text{C}$. Người ta đẩy pít-tông nén khí từ từ sao cho nhiệt độ khí không đổi đến khi thể tích khí còn $1,5\\text{ lít}$.",
+                statements: [
+                    { text: "Nhiệt độ tuyệt đối của khối khí trong suốt quá trình nén bằng $300\\text{ K}$.", answer: true, explanation: "$T = 27 + 273 = 300\\text{ K}$ và không đổi trong quá trình đẳng nhiệt." },
+                    { text: "Tích $pV$ của khối khí tăng dần trong quá trình nén khí.", answer: false, explanation: "Theo định luật Boyle, tích $pV$ luôn không đổi ($pV = 6\\text{ atm}\\cdot\\text{lít}$)." },
+                    { text: "Áp suất của khối khí sau khi nén bằng $3,0\\text{ atm}$.", answer: false, explanation: "$p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1,5 \\cdot 4}{1,5} = 4,0\\text{ atm}$." },
+                    { text: "Mật độ phân tử khí trong xi-lanh ở trạng thái cuối lớn gấp $\\frac{8}{3}$ lần mật độ ban đầu.", answer: true, explanation: "Số phân tử $N$ không đổi nên $\\frac{\\mu_2}{\\mu_1} = \\frac{V_1}{V_2} = \\frac{4}{1,5} = \\frac{8}{3}$." }
+                ]
+            },
+            {
+                id: "Q42", type: "tf", level: "Hiểu",
+                stem: "Một lượng khí lí tưởng xác định có thể tích $6\\text{ lít}$ ở nhiệt độ $27^\\circ\\text{C}$ và áp suất $10^5\\text{ Pa}$. Người ta nung nóng đẳng áp khối khí này đến nhiệt độ $177^\\circ\\text{C}$.",
+                statements: [
+                    { text: "Nhiệt độ tuyệt đối của khối khí ở trạng thái đầu và trạng thái cuối lần lượt là $27\\text{ K}$ và $177\\text{ K}$.", answer: false, explanation: "Nhiệt độ tuyệt đối lần lượt là $T_1 = 300\\text{ K}$ và $T_2 = 450\\text{ K}$." },
+                    { text: "Thể tích của khối khí ở nhiệt độ $177^\\circ\\text{C}$ bằng $9\\text{ lít}$.", answer: true, explanation: "$V_2 = V_1 \\frac{T_2}{T_1} = 6 \\cdot \\frac{450}{300} = 9\\text{ lít}$." },
+                    { text: "Trong quá trình nung nóng đẳng áp này, khối lượng riêng của chất khí giảm đi $1,5$ lần.", answer: true, explanation: "Khối lượng khí không đổi nên $\\frac{D_1}{D_2} = \\frac{V_2}{V_1} = \\frac{9}{6} = 1,5$." },
+                    { text: "Động năng tịnh tiến trung bình của các phân tử khí không thay đổi trong suốt quá trình nung nóng.", answer: false, explanation: "Nhiệt độ tuyệt đối tăng $1,5$ lần nên động năng trung bình $\\overline{E_đ} = \\frac{3}{2} kT$ cũng tăng $1,5$ lần." }
+                ]
+            },
+            {
+                id: "Q43", type: "tf", level: "Hiểu",
+                stem: "Một bình kín dung tích $8,31\\text{ lít}$ chứa $0,5\\text{ mol}$ khí lí tưởng đơn nguyên tử ở nhiệt độ $27^\\circ\\text{C}$. Lấy hằng số khí lí tưởng $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$.",
+                statements: [
+                    { text: "Áp suất của khối khí trong bình ở nhiệt độ $27^\\circ\\text{C}$ bằng $1,5 \\cdot 10^5\\text{ Pa}$.", answer: true, explanation: "$p = \\frac{nRT}{V} = \\frac{0,5 \\cdot 8,31 \\cdot 300}{8,31 \\cdot 10^{-3}} = 1,5 \\cdot 10^5\\text{ Pa}$." },
+                    { text: "Nếu đun nóng bình kín này đến nhiệt độ $327^\\circ\\text{C}$ thì áp suất khí trong bình tăng lên đến $3,0 \\cdot 10^5\\text{ Pa}$.", answer: true, explanation: "$T_2 = 600\\text{ K} = 2 T_1$, thể tích không đổi nên $p_2 = 2 p_1 = 3,0 \\cdot 10^5\\text{ Pa}$." },
+                    { text: "Nội năng của khối khí trong bình ở nhiệt độ $27^\\circ\\text{C}$ bằng $1869,75\\text{ J}$.", answer: true, explanation: "$U = \\frac{3}{2} nRT = 1,5 \\cdot 0,5 \\cdot 8,31 \\cdot 300 = 1869,75\\text{ J}$." },
+                    { text: "Khi tăng nhiệt độ từ $27^\\circ\\text{C}$ lên $327^\\circ\\text{C}$ trong bình kín, tốc độ căn quân phương của phân tử khí tăng gấp $2$ lần.", answer: false, explanation: "Vì $v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$ và $T$ tăng gấp $2$ lần nên tốc độ căn quân phương chỉ tăng gấp $\\sqrt{2}$ lần." }
+                ]
+            },
+            {
+                id: "Q44", type: "tf", level: "Hiểu",
+                stem: "Hai bình kín riêng biệt cùng thể tích chứa hai loại khí lí tưởng khác nhau: bình (1) chứa khí Helium ($\\text{He}$, $M_1 = 4\\text{ g/mol}$) và bình (2) chứa khí Neon ($\\text{Ne}$, $M_2 = 20\\text{ g/mol}$). Biết hai bình ở cùng nhiệt độ $T$ và có cùng mật độ phân tử khí $\\mu$.",
+                statements: [
+                    { text: "Động năng tịnh tiến trung bình của phân tử khí Neon lớn gấp $5$ lần phân tử khí Helium.", answer: false, explanation: "Ở cùng nhiệt độ $T$, động năng tịnh tiến trung bình $\\overline{E_đ} = \\frac{3}{2} kT$ của mọi phân tử khí lí tưởng đều bằng nhau." },
+                    { text: "Áp suất khí trong bình (2) lớn gấp $5$ lần áp suất khí trong bình (1).", answer: false, explanation: "Vì $p = \\frac{2}{3} \\mu \\overline{E_đ} = \\mu k T$ nên hai bình có cùng $\\mu$ và $T$ sẽ có áp suất bằng nhau." },
+                    { text: "Tốc độ căn quân phương của phân tử khí Helium lớn gấp $\\sqrt{5}$ lần tốc độ căn quân phương của phân tử khí Neon.", answer: true, explanation: "Ở cùng nhiệt độ, $\\frac{v_1}{v_2} = \\sqrt{\\frac{M_2}{M_1}} = \\sqrt{\\frac{20}{4}} = \\sqrt{5}$." },
+                    { text: "Nếu làm lạnh bình (1) để nhiệt độ tuyệt đối giảm đi một nửa thì áp suất trong bình (1) vẫn không đổi.", answer: false, explanation: "Thể tích bình kín không đổi nên khi $T$ giảm một nửa thì áp suất $p$ cũng giảm đi một nửa." }
+                ]
+            },
+
+            // ================= PHẦN III: 12 CÂU TRẢ LỜI NGẮN (Q45 - Q56) =================
+            {
+                id: "Q45", type: "sa", level: "Biết",
+                stem: "Nhiệt độ một phòng học đo được là $25^\\circ\\text{C}$. Tính nhiệt độ này theo thang nhiệt độ tuyệt đối Kelvin (làm tròn kết quả đến phần nguyên).",
+                correctAnswer: "298",
+                explanation: "$T = 25 + 273 = 298\\text{ K}$."
+            },
+            {
+                id: "Q46", type: "sa", level: "Biết",
+                stem: "Một khối khí lí tưởng có thể tích $12\\text{ lít}$ ở áp suất $1\\text{ atm}$. Nén đẳng nhiệt khối khí để thể tích giảm xuống còn $3\\text{ lít}$. Tính áp suất của khối khí sau khi nén theo đơn vị $\\text{atm}$ (làm tròn kết quả đến phần nguyên).",
+                correctAnswer: "4",
+                explanation: "$p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1 \\cdot 12}{3} = 4\\text{ atm}$."
+            },
+            {
+                id: "Q47", type: "sa", level: "Biết",
+                stem: "Một lượng khí lí tưởng xác định thực hiện quá trình đẳng áp. Ở nhiệt độ $300\\text{ K}$, khí có thể tích $4,5\\text{ lít}$. Khi làm lạnh đẳng áp đến nhiệt độ $200\\text{ K}$ thì thể tích của khối khí bằng bao nhiêu lít (làm tròn kết quả đến phần nguyên)?",
+                correctAnswer: "3",
+                explanation: "$V_2 = V_1 \\frac{T_2}{T_1} = 4,5 \\cdot \\frac{200}{300} = 3\\text{ lít}$."
+            },
+            {
+                id: "Q48", type: "sa", level: "Biết",
+                stem: "Một bình kín chứa một lượng khí lí tưởng ở nhiệt độ $27^\\circ\\text{C}$ và áp suất $2,4\\text{ atm}$. Nếu nung nóng bình đến nhiệt độ $127^\\circ\\text{C}$ thì áp suất khí trong bình bằng bao nhiêu $\\text{atm}$ (làm tròn kết quả đến chữ số hàng phần mười)?",
+                correctAnswer: "3,2",
+                explanation: "$p_2 = p_1 \\frac{T_2}{T_1} = 2,4 \\cdot \\frac{400}{300} = 3,2\\text{ atm}$."
+            },
+            {
+                id: "Q49", type: "sa", level: "Biết",
+                stem: "Lấy hằng số Boltzmann $k = 1,38 \\cdot 10^{-23}\\text{ J/K}$. Tính động năng tịnh tiến trung bình của một phân tử khí lí tưởng ở nhiệt độ $127^\\circ\\text{C}$ theo đơn vị $10^{-21}\\text{ J}$ (làm tròn kết quả đến chữ số hàng phần trăm).",
+                correctAnswer: "8,28",
+                explanation: "$\\overline{E_đ} = \\frac{3}{2} kT = 1,5 \\cdot 1,38 \\cdot 10^{-23} \\cdot 400 = 8,28 \\cdot 10^{-21}\\text{ J}$."
+            },
+            {
+                id: "Q50", type: "sa", level: "Biết",
+                stem: "Một bình kín dung tích $4,155\\text{ lít}$ chứa $0,2\\text{ mol}$ khí lí tưởng ở nhiệt độ $27^\\circ\\text{C}$. Lấy $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$. Tính áp suất của khí trong bình theo đơn vị $\\text{kPa}$ (làm tròn kết quả đến phần nguyên).",
+                correctAnswer: "120",
+                explanation: "$p = \\frac{nRT}{V} = \\frac{0,2 \\cdot 8,31 \\cdot 300}{4,155 \\cdot 10^{-3}} = 120\\,000\\text{ Pa} = 120\\text{ kPa}$."
+            },
+            {
+                id: "Q51", type: "sa", level: "Hiểu",
+                stem: "Một lượng khí lí tưởng ban đầu có áp suất $1,5\\text{ atm}$, thể tích $8\\text{ lít}$ và nhiệt độ $27^\\circ\\text{C}$. Người ta biến đổi khối khí sang trạng thái có thể tích $3\\text{ lít}$ và nhiệt độ $177^\\circ\\text{C}$. Tính áp suất của khối khí ở trạng thái sau theo đơn vị $\\text{atm}$ (làm tròn kết quả đến phần nguyên).",
+                correctAnswer: "6",
+                explanation: "$p_2 = p_1 \\frac{V_1}{V_2} \\frac{T_2}{T_1} = 1,5 \\cdot \\frac{8}{3} \\cdot \\frac{450}{300} = 6\\text{ atm}$."
+            },
+            {
+                id: "Q52", type: "sa", level: "Hiểu",
+                stem: "Một quả bóng thám không có dung tích $10\\text{ m}^3$ được bơm đầy khí Hydrogen ở áp suất $1,05 \\cdot 10^5\\text{ Pa}$ và nhiệt độ $27^\\circ\\text{C}$. Khi bóng bay lên tầng cao, nhiệt độ khí giảm xuống còn $-23^\\circ\\text{C}$ và áp suất khí quyển tại đó là $0,35 \\cdot 10^5\\text{ Pa}$. Coi áp suất khí trong bóng bằng áp suất khí quyển bên ngoài và bỏ qua lực căng vỏ bóng. Tính thể tích của quả bóng ở độ cao đó theo đơn vị $\\text{m}^3$ (làm tròn kết quả đến phần nguyên).",
+                correctAnswer: "25",
+                explanation: "$V_2 = V_1 \\frac{p_1}{p_2} \\frac{T_2}{T_1} = 10 \\cdot \\frac{1,05}{0,35} \\cdot \\frac{250}{300} = 25\\text{ m}^3$."
+            },
+            {
+                id: "Q53", type: "sa", level: "Hiểu",
+                stem: "Một khối khí lí tưởng đang ở nhiệt độ $27^\\circ\\text{C}$. Nếu làm lạnh đẳng áp khối khí này thì nhiệt độ khí phải giảm đi bao nhiêu độ Celsius ($^\\circ\\text{C}$) để thể tích khối khí giảm đi $25\\%$ so với ban đầu (làm tròn kết quả đến phần nguyên)?",
+                correctAnswer: "75",
+                explanation: "$V_2 = 0,75 V_1 \\Rightarrow T_2 = 0,75 \\cdot 300 = 225\\text{ K} \\Rightarrow \\Delta t = 300 - 225 = 75^\\circ\\text{C}$."
+            },
+            {
+                id: "Q54", type: "sa", level: "Hiểu",
+                stem: "Lấy $R = 8,31\\text{ J/(mol}\\cdot\\text{K)}$. Tính tốc độ căn quân phương của phân tử khí Oxygen ($\\text{O}_2$, khối lượng mol $M = 32\\text{ g/mol}$) ở nhiệt độ $27^\\circ\\text{C}$ theo đơn vị $\\text{m/s}$ (làm tròn kết quả đến phần nguyên).",
+                correctAnswer: "483",
+                explanation: "$v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 \\cdot 8,31 \\cdot 300}{0,032}} \\approx 483,4\\text{ m/s} \\rightarrow 483\\text{ m/s}$."
+            },
+            {
+                id: "Q55", type: "sa", level: "Hiểu",
+                stem: "Một bình oxygen y tế có dung tích $10\\text{ lít}$ chứa khí oxygen nén ở áp suất $150\\text{ atm}$ và nhiệt độ $27^\\circ\\text{C}$. Khi mở van cho bệnh nhân sử dụng ở điều kiện áp suất $1\\text{ atm}$ và nhiệt độ $27^\\circ\\text{C}$ (coi nhiệt độ khí không đổi và lượng khí còn lại trong bình ở áp suất $1\\text{ atm}$ không thoát ra thêm), thể tích khí oxygen cung cấp cho bệnh nhân ở áp suất $1\\text{ atm}$ là bao nhiêu lít (làm tròn kết quả đến phần nguyên)?",
+                correctAnswer: "1490",
+                explanation: "$V_{\\text{tổng}} = \\frac{150 \\cdot 10}{1} = 1500\\text{ lít} \\Rightarrow V_{\\text{cấp}} = 1500 - 10 = 1490\\text{ lít}$."
+            },
+            {
+                id: "Q56", type: "sa", level: "Hiểu",
+                stem: "Một ống thủy tinh tiết diện đều dài $50\\text{ cm}$, một đầu kín, một đầu hở, đặt thẳng đứng với đầu hở hướng xuống dưới. Nhúng thẳng đứng ống vào chậu thủy ngân sao cho miệng ống cách mặt thoáng thủy ngân $10\\text{ cm}$. Biết áp suất khí quyển là $p_0 = 76\\text{ cmHg}$ và nhiệt độ không đổi. Tính độ cao của cột thủy ngân dâng lên bên trong ống tính từ miệng ống theo đơn vị $\\text{cm}$ (làm tròn kết quả đến chữ số hàng phần mười).",
+                correctAnswer: "3,8",
+                explanation: "$p_1 l_1 = p_2 l_2 \\Leftrightarrow 76 \\cdot 50 = (86 - x)(50 - x) \\Leftrightarrow x^2 - 136x + 500 = 0 \\Rightarrow x \\approx 3,8\\text{ cm}$."
+            }
+        ];
+
+        // =====================================================================
+        // LOGIC VẬN HÀNH ĐỀ THI, RÚT NGẪU NHIÊN 50%, CHẤM ĐIỂM & ĐỒNG BỘ SHEETS
+        // =====================================================================
+        const STORAGE_KEY = `exam_state_${EXAM_CONFIG.examCode}_v1`;
+        let examState = null;
+        let timerInterval = null;
+        let lastSyncPayload = null;
+
+        // Hàm xáo trộn mảng Fisher-Yates
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Định dạng số thập phân dấu phẩy chuẩn Việt Nam
+        function formatScoreVN(num) {
+            return Number(num).toFixed(2).replace('.', ',');
+        }
+
+        // Render KaTeX an toàn
+        function renderMath(element = document.body) {
+            if (window.renderMathInElement) {
+                try {
+                    renderMathInElement(element, {
+                        delimiters: [
+                            { left: "$$", right: "$$", display: true },
+                            { left: "$", right: "$", display: false }
+                        ],
+                        throwOnError: false
+                    });
+                } catch (e) {
+                    console.warn("KaTeX render warning:", e);
+                }
+            }
+        }
+
+        // Tạo bộ đề 28 câu ngẫu nhiên (rút 50% mỗi phần)
+        function generateExamSession(studentInfo) {
+            const mcqPool = QUESTION_BANK.filter(q => q.type === "mcq");
+            const tfPool = QUESTION_BANK.filter(q => q.type === "tf");
+            const saPool = QUESTION_BANK.filter(q => q.type === "sa");
+
+            // Rút 18 MCQ và trộn thứ tự 4 đáp án A, B, C, D
+            const selectedMcq = shuffleArray(mcqPool).slice(0, 18).map(q => {
+                const indexedOpts = q.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === q.correct
+                }));
+                const shuffledOpts = shuffleArray(indexedOpts);
+                return {
+                    ...q,
+                    shuffledOptions: shuffledOpts.map(o => o.text),
+                    correctIndex: shuffledOpts.findIndex(o => o.isCorrect)
+                };
+            });
+
+            // Rút 4 Đúng/Sai
+            const selectedTf = shuffleArray(tfPool).slice(0, 4);
+
+            // Rút 6 Trả lời ngắn
+            const selectedSa = shuffleArray(saPool).slice(0, 6);
+
+            const questions = [...selectedMcq, ...selectedTf, ...selectedSa];
+            const now = Date.now();
+
+            return {
+                student: studentInfo,
+                questions,
+                answers: {}, // { [questionId]: number | [bool|null, ...] | string }
+                startTime: now,
+                endTime: now + EXAM_CONFIG.durationMinutes * 60 * 1000,
+                tabLeaveCount: 0,
+                submitted: false,
+                result: null
+            };
+        }
+
+        function saveState() {
+            if (examState) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(examState));
+                } catch (e) {
+                    console.warn("LocalStorage save error:", e);
+                }
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // Khởi tạo giao diện khi tải trang
+        window.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("banner-title").textContent = EXAM_CONFIG.examTitle;
+            document.getElementById("banner-subtitle").textContent = EXAM_CONFIG.subtitle;
+
+            // Kiểm tra xem học sinh đang làm dở hoặc đã nộp bài chưa
+            const saved = loadState();
+            if (saved && saved.questions && saved.questions.length === 28) {
+                examState = saved;
+                if (examState.submitted && examState.result) {
+                    showResultScreen();
+                } else {
+                    startExamUI();
+                }
+            } else {
+                renderMath(document.getElementById("start-screen"));
+            }
+        });
+
+        // Xử lý Form bắt đầu làm bài
+        document.getElementById("student-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById("student-name").value.trim();
+            const classInput = document.getElementById("student-class").value.trim().toUpperCase();
+            const idInput = document.getElementById("student-id").value.trim();
+            const errorBox = document.getElementById("form-error");
+
+            if (!nameInput || nameInput.length < 2) {
+                errorBox.textContent = "Vui lòng nhập đầy đủ Họ và tên học sinh.";
+                errorBox.classList.remove("hidden");
+                return;
+            }
+            if (!classInput) {
+                errorBox.textContent = "Vui lòng nhập tên Lớp (ví dụ: 12A1).";
+                errorBox.classList.remove("hidden");
+                return;
+            }
+            errorBox.classList.add("hidden");
+
+            examState = generateExamSession({
+                name: nameInput,
+                className: classInput,
+                studentId: idInput || "Không có"
+            });
+            saveState();
+            startExamUI();
+        });
+
+        // Bắt đầu giao diện thi
+        function startExamUI() {
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.add("hidden");
+            document.getElementById("exam-screen").classList.remove("hidden");
+
+            const s = examState.student;
+            document.getElementById("header-student-info").textContent =
+                `${s.name} • Lớp ${s.className}${s.studentId !== "Không có" ? ` (SBD: ${s.studentId})` : ""}`;
+
+            updateTabLeaveUI();
+            renderQuestions();
+            updateProgressAndPalette();
+            startTimer();
+        }
+
+        // Render danh sách 28 câu hỏi
+        function renderQuestions(filterType = "all") {
+            const container = document.getElementById("questions-container");
+            container.innerHTML = "";
+
+            const labels = ["A", "B", "C", "D"];
+            const subLabels = ["a", "b", "c", "d"];
+
+            examState.questions.forEach((q, idx) => {
+                const qNum = idx + 1;
+                if (filterType !== "all" && q.type !== filterType) return;
+
+                // Tiêu đề phân phần
+                if (filterType === "all") {
+                    if (idx === 0) {
+                        container.insertAdjacentHTML("beforeend", `
+                            <div class="bg-blue-50 border-l-4 border-blue-600 rounded-r-2xl px-4 py-3">
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-blue-700">Phần I. Trắc nghiệm nhiều lựa chọn (18 câu • 4,5 điểm)</div>
+                                <div class="text-xs text-slate-600 mt-0.5">Mỗi câu trả lời đúng được 0,25 điểm.</div>
+                            </div>
+                        `);
+                    } else if (idx === 18) {
+                        container.insertAdjacentHTML("beforeend", `
+                            <div class="bg-indigo-50 border-l-4 border-indigo-600 rounded-r-2xl px-4 py-3 mt-6">
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">Phần II. Trắc nghiệm Đúng / Sai (4 câu • 4,0 điểm)</div>
+                                <div class="text-xs text-slate-600 mt-0.5">Trong mỗi ý a), b), c), d), chọn Đúng hoặc Sai. Đúng 1 ý: 0,1đ; 2 ý: 0,25đ; 3 ý: 0,5đ; 4 ý: 1,0đ.</div>
+                            </div>
+                        `);
+                    } else if (idx === 22) {
+                        container.insertAdjacentHTML("beforeend", `
+                            <div class="bg-emerald-50 border-l-4 border-emerald-600 rounded-r-2xl px-4 py-3 mt-6">
+                                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Phần III. Trắc nghiệm trả lời ngắn (6 câu • 1,5 điểm)</div>
+                                <div class="text-xs text-slate-600 mt-0.5">Nhập kết quả bằng số (dùng dấu phẩy hoặc dấu chấm cho số thập phân). Mỗi câu đúng được 0,25 điểm.</div>
+                            </div>
+                        `);
+                    }
+                }
+
+                const card = document.createElement("div");
+                card.id = `question-card-${qNum}`;
+                card.className = "bg-white rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-6 transition scroll-mt-28";
+
+                let bodyHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center px-3 py-1 rounded-xl bg-slate-900 text-white text-xs font-bold">
+                            Câu ${qNum}
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-400">Mã: ${q.id}</span>
+                    </div>
+                    <div class="text-slate-900 font-medium text-[15px] sm:text-base leading-relaxed mb-4">
+                        ${q.stem}
+                    </div>
+                `;
+
+                if (q.type === "mcq") {
+                    const selectedIdx = examState.answers[q.id];
+                    bodyHTML += `<div class="space-y-2.5">`;
+                    q.shuffledOptions.forEach((optText, optIdx) => {
+                        const isSelected = selectedIdx === optIdx;
+                        bodyHTML += `
+                            <button type="button"
+                                onclick="selectMcq('${q.id}', ${optIdx})"
+                                class="w-full text-left p-3.5 rounded-2xl border-2 transition flex items-start gap-3 min-h-[50px] ${
+                                    isSelected
+                                        ? "border-blue-600 bg-blue-50/80 text-blue-950 shadow-xs"
+                                        : "border-slate-200 hover:border-slate-300 bg-white text-slate-800"
+                                }">
+                                <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
+                                    isSelected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"
+                                }">${labels[optIdx]}</span>
+                                <span class="text-sm sm:text-[15px] leading-snug pt-0.5">${optText}</span>
+                            </button>
+                        `;
+                    });
+                    bodyHTML += `</div>`;
+                } else if (q.type === "tf") {
+                    const currentAns = Array.isArray(examState.answers[q.id])
+                        ? examState.answers[q.id]
+                        : [null, null, null, null];
+                    bodyHTML += `<div class="space-y-3">`;
+                    q.statements.forEach((st, sIdx) => {
+                        const val = currentAns[sIdx];
+                        bodyHTML += `
+                            <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="text-sm text-slate-800 leading-relaxed flex-1">
+                                    <span class="font-bold text-indigo-700 mr-1">${subLabels[sIdx]})</span>
+                                    <span>${st.text}</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 shrink-0 sm:w-44">
+                                    <button type="button"
+                                        onclick="selectTf('${q.id}', ${sIdx}, true)"
+                                        class="py-2 px-3 rounded-xl text-xs font-bold border-2 transition ${
+                                            val === true
+                                                ? "bg-emerald-600 border-emerald-600 text-white shadow-xs"
+                                                : "bg-white border-slate-200 text-slate-600 hover:border-emerald-300"
+                                        }">
+                                        Đúng
+                                    </button>
+                                    <button type="button"
+                                        onclick="selectTf('${q.id}', ${sIdx}, false)"
+                                        class="py-2 px-3 rounded-xl text-xs font-bold border-2 transition ${
+                                            val === false
+                                                ? "bg-rose-600 border-rose-600 text-white shadow-xs"
+                                                : "bg-white border-slate-200 text-slate-600 hover:border-rose-300"
+                                        }">
+                                        Sai
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    bodyHTML += `</div>`;
+                } else if (q.type === "sa") {
+                    const val = examState.answers[q.id] || "";
+                    bodyHTML += `
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                Nhập đáp số của em (chỉ ghi giá trị số):
+                            </label>
+                            <input type="text" inputmode="decimal"
+                                value="${val.replace(/"/g, '&quot;')}"
+                                oninput="inputSa('${q.id}', this.value)"
+                                placeholder="Ví dụ: 3,2 hoặc 483"
+                                class="w-full sm:w-64 px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-bold text-base focus:outline-none focus:border-emerald-600 transition">
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = bodyHTML;
+                container.appendChild(card);
+            });
+
+            renderMath(container);
+        }
+
+        // Xử lý chọn đáp án Phần I
+        window.selectMcq = function(qId, optIdx) {
+            if (examState.submitted) return;
+            examState.answers[qId] = optIdx;
+            saveState();
+            const activeFilter = document.querySelector(".filter-btn.active")?.dataset.filter || "all";
+            renderQuestions(activeFilter);
+            updateProgressAndPalette();
+        };
+
+        // Xử lý chọn Đúng/Sai Phần II
+        window.selectTf = function(qId, subIdx, boolVal) {
+            if (examState.submitted) return;
+            if (!Array.isArray(examState.answers[qId])) {
+                examState.answers[qId] = [null, null, null, null];
+            }
+            examState.answers[qId][subIdx] = boolVal;
+            saveState();
+            const activeFilter = document.querySelector(".filter-btn.active")?.dataset.filter || "all";
+            renderQuestions(activeFilter);
+            updateProgressAndPalette();
+        };
+
+        // Xử lý nhập Trả lời ngắn Phần III
+        window.inputSa = function(qId, rawVal) {
+            if (examState.submitted) return;
+            // Chỉ giữ lại số, dấu trừ, dấu phẩy, dấu chấm
+            const cleaned = rawVal.replace(/[^0-9.,-]/g, "");
+            examState.answers[qId] = cleaned;
+            saveState();
+            updateProgressAndPalette();
+        };
+
+        // Kiểm tra trạng thái hoàn thành của từng câu
+        function getQuestionStatus(q) {
+            const ans = examState.answers[q.id];
+            if (q.type === "mcq") {
+                return typeof ans === "number" ? "done" : "empty";
+            } else if (q.type === "tf") {
+                if (!Array.isArray(ans)) return "empty";
+                const answeredCount = ans.filter(v => v === true || v === false).length;
+                if (answeredCount === 0) return "empty";
+                return answeredCount === 4 ? "done" : "partial";
+            } else if (q.type === "sa") {
+                return (typeof ans === "string" && ans.trim().length > 0) ? "done" : "empty";
+            }
+            return "empty";
+        }
+
+        // Cập nhật thanh tiến độ và lưới phiếu câu hỏi
+        function updateProgressAndPalette() {
+            let doneCount = 0;
+            const grid = document.getElementById("palette-grid");
+            grid.innerHTML = "";
+
+            examState.questions.forEach((q, idx) => {
+                const qNum = idx + 1;
+                const status = getQuestionStatus(q);
+                if (status === "done") doneCount++;
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = qNum;
+                btn.className = "h-10 rounded-xl text-xs font-bold transition flex items-center justify-center ";
+                if (status === "done") {
+                    btn.className += "bg-blue-600 text-white shadow-xs";
+                } else if (status === "partial") {
+                    btn.className += "bg-amber-100 border border-amber-400 text-amber-900";
+                } else {
+                    btn.className += "bg-slate-100 border border-slate-200 text-slate-600 hover:bg-slate-200";
+                }
+
+                btn.addEventListener("click", () => {
+                    document.getElementById("palette-modal").classList.add("hidden");
+                    // Đảm bảo đang hiển thị tất cả để cuộn tới đúng câu
+                    const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+                    if (allBtn && !allBtn.classList.contains("active")) {
+                        allBtn.click();
+                    }
+                    setTimeout(() => {
+                        const target = document.getElementById(`question-card-${qNum}`);
+                        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }, 60);
+                });
+                grid.appendChild(btn);
+            });
+
+            document.getElementById("header-progress-text").textContent = `Đã làm: ${doneCount}/28`;
+        }
+
+        // Lọc theo từng phần
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".filter-btn").forEach(b => {
+                    b.classList.remove("active", "bg-blue-600", "text-white");
+                    b.classList.add("bg-slate-100", "text-slate-700");
+                });
+                btn.classList.add("active", "bg-blue-600", "text-white");
+                btn.classList.remove("bg-slate-100", "text-slate-700");
+                renderQuestions(btn.dataset.filter);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        });
+
+        // Mở / Đóng Modal phiếu câu hỏi
+        document.getElementById("open-palette-btn").addEventListener("click", () => {
+            updateProgressAndPalette();
+            document.getElementById("palette-modal").classList.remove("hidden");
+        });
+        document.getElementById("close-palette-btn").addEventListener("click", () => {
+            document.getElementById("palette-modal").classList.add("hidden");
+        });
+        document.getElementById("palette-modal").addEventListener("click", (e) => {
+            if (e.target.id === "palette-modal") {
+                document.getElementById("palette-modal").classList.add("hidden");
+            }
+        });
+
+        // Đồng hồ đếm ngược 45 phút
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            const tick = () => {
+                if (!examState || examState.submitted) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                const remainingMs = examState.endTime - Date.now();
+                if (remainingMs <= 0) {
+                    document.getElementById("timer-display").textContent = "00:00";
+                    clearInterval(timerInterval);
+                    finalizeSubmission(true);
+                    return;
+                }
+
+                const totalSec = Math.ceil(remainingMs / 1000);
+                const mins = Math.floor(totalSec / 60);
+                const secs = totalSec % 60;
+                const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+                document.getElementById("timer-display").textContent = formatted;
+
+                const timerBox = document.getElementById("timer-box");
+                if (totalSec <= 60) {
+                    timerBox.className = "flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-rose-600 text-white font-mono font-bold text-base sm:text-lg shadow-sm shrink-0 animate-pulse-fast";
+                } else if (totalSec <= 300) {
+                    timerBox.className = "flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-amber-600 text-white font-mono font-bold text-base sm:text-lg shadow-sm shrink-0";
+                }
+            };
+
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        // Giám sát rời màn hình / chuyển tab
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && examState && !examState.submitted) {
+                examState.tabLeaveCount = (examState.tabLeaveCount || 0) + 1;
+                saveState();
+                updateTabLeaveUI();
+            }
+        });
+
+        function updateTabLeaveUI() {
+            const count = examState?.tabLeaveCount || 0;
+            const badge = document.getElementById("tab-warning-badge");
+            if (count > 0) {
+                badge.classList.remove("hidden");
+                document.getElementById("tab-leave-count").textContent = count;
+            }
+        }
+
+        // Xác nhận nộp bài
+        document.getElementById("submit-exam-btn").addEventListener("click", () => {
+            let uncompleted = 0;
+            examState.questions.forEach(q => {
+                if (getQuestionStatus(q) !== "done") uncompleted++;
+            });
+
+            const modalTitle = document.getElementById("confirm-modal-title");
+            const modalMsg = document.getElementById("confirm-modal-msg");
+
+            if (uncompleted > 0) {
+                modalTitle.textContent = `Còn ${uncompleted} câu chưa hoàn thành!`;
+                modalMsg.textContent = "Em vẫn còn câu hỏi chưa trả lời đủ. Em có chắc chắn muốn nộp bài ngay bây giờ không?";
+            } else {
+                modalTitle.textContent = "Xác nhận nộp bài?";
+                modalMsg.textContent = "Em đã hoàn thành toàn bộ 28 câu hỏi. Nhấn 'Nộp bài ngay' để chấm điểm và gửi kết quả.";
+            }
+
+            document.getElementById("confirm-modal").classList.remove("hidden");
+        });
+
+        document.getElementById("cancel-submit-btn").addEventListener("click", () => {
+            document.getElementById("confirm-modal").classList.add("hidden");
+        });
+
+        document.getElementById("confirm-submit-btn").addEventListener("click", () => {
+            document.getElementById("confirm-modal").classList.add("hidden");
+            finalizeSubmission(false);
+        });
+
+        // Chuẩn hóa số trả lời ngắn để chấm chính xác
+        function normalizeNumber(str) {
+            if (typeof str !== "string") return NaN;
+            const clean = str.trim().replace(/,/g, ".");
+            if (!clean) return NaN;
+            return Number(clean);
+        }
+
+        // Chấm điểm toàn bài theo chuẩn GDPT 2018
+        function gradeExam() {
+            let p1Correct = 0;
+            let p2StatementsCorrect = 0;
+            let p2Score = 0;
+            let p3Correct = 0;
+
+            const receiptItems = [];
+            const labels = ["A", "B", "C", "D"];
+            const subLabels = ["a", "b", "c", "d"];
+
+            examState.questions.forEach((q, idx) => {
+                const qNum = idx + 1;
+                const ans = examState.answers[q.id];
+
+                if (q.type === "mcq") {
+                    const isRight = ans === q.correctIndex;
+                    if (isRight) p1Correct++;
+                    receiptItems.push({
+                        qNum,
+                        code: q.id,
+                        type: "Phần I",
+                        userChoice: typeof ans === "number" ? `Chọn ${labels[ans]}` : "Bỏ trống",
+                        isRight
+                    });
+                } else if (q.type === "tf") {
+                    const userArr = Array.isArray(ans) ? ans : [null, null, null, null];
+                    let subRight = 0;
+                    const choiceSummary = [];
+                    q.statements.forEach((st, sIdx) => {
+                        const uVal = userArr[sIdx];
+                        if (uVal === st.answer) subRight++;
+                        choiceSummary.push(`${subLabels[sIdx]}:${uVal === true ? "Đ" : uVal === false ? "S" : "-"}`);
+                    });
+                    p2StatementsCorrect += subRight;
+
+                    // Thang điểm Bộ GD&ĐT cho câu Đúng/Sai 4 ý
+                    if (subRight === 1) p2Score += 0.1;
+                    else if (subRight === 2) p2Score += 0.25;
+                    else if (subRight === 3) p2Score += 0.5;
+                    else if (subRight === 4) p2Score += 1.0;
+
+                    receiptItems.push({
+                        qNum,
+                        code: q.id,
+                        type: "Phần II",
+                        userChoice: choiceSummary.join(" | "),
+                        isRight: subRight === 4
+                    });
+                } else if (q.type === "sa") {
+                    const userNum = normalizeNumber(ans);
+                    const targetNum = normalizeNumber(q.correctAnswer);
+                    const isRight = !isNaN(userNum) && Math.abs(userNum - targetNum) < 1e-4;
+                    if (isRight) p3Correct++;
+
+                    receiptItems.push({
+                        qNum,
+                        code: q.id,
+                        type: "Phần III",
+                        userChoice: (typeof ans === "string" && ans.trim()) ? `Đáp số: ${ans.trim()}` : "Bỏ trống",
+                        isRight
+                    });
+                }
+            });
+
+            const p1Score = p1Correct * 0.25;
+            const p3Score = p3Correct * 0.25;
+            const totalScore = Math.round((p1Score + p2Score + p3Score) * 100) / 100;
+
+            const elapsedSec = Math.min(
+                EXAM_CONFIG.durationMinutes * 60,
+                Math.max(1, Math.round((Date.now() - examState.startTime) / 1000))
+            );
+
+            return {
+                p1Correct,
+                p1Score,
+                p2StatementsCorrect,
+                p2Score,
+                p3Correct,
+                p3Score,
+                totalScore,
+                elapsedSec,
+                submittedAt: new Date().toLocaleString("vi-VN"),
+                receiptItems
+            };
+        }
+
+        // Hoàn tất nộp bài
+        function finalizeSubmission(isAutoTimeout) {
+            if (examState.submitted) return;
+            if (timerInterval) clearInterval(timerInterval);
+
+            examState.submitted = true;
+            examState.isAutoTimeout = isAutoTimeout;
+            examState.result = gradeExam();
+            saveState();
+
+            showResultScreen();
+            syncToGoogleSheets();
+        }
+
+        // Hiển thị màn hình kết quả (Chế độ ẨN GIẢI)
+        function showResultScreen() {
+            document.getElementById("start-screen").classList.add("hidden");
+            document.getElementById("exam-screen").classList.add("hidden");
+            document.getElementById("result-screen").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            const s = examState.student;
+            const r = examState.result;
+            const mins = Math.floor(r.elapsedSec / 60);
+            const secs = r.elapsedSec % 60;
+
+            document.getElementById("result-student-name").textContent = `${s.name} — Lớp ${s.className}`;
+            document.getElementById("result-meta").textContent =
+                `Thời gian làm bài: ${mins} phút ${secs} giây • Rời màn hình: ${examState.tabLeaveCount || 0} lần`;
+
+            document.getElementById("result-total-score").textContent = formatScoreVN(r.totalScore);
+            document.getElementById("result-p1-score").textContent = `${formatScoreVN(r.p1Score)} đ`;
+            document.getElementById("result-p1-detail").textContent = `${r.p1Correct}/18 câu đúng`;
+            document.getElementById("result-p2-score").textContent = `${formatScoreVN(r.p2Score)} đ`;
+            document.getElementById("result-p2-detail").textContent = `${r.p2StatementsCorrect}/16 ý đúng`;
+            document.getElementById("result-p3-score").textContent = `${formatScoreVN(r.p3Score)} đ`;
+            document.getElementById("result-p3-detail").textContent = `${r.p3Correct}/6 câu đúng`;
+
+            // Render biên nhận bài làm (không lộ đáp án đúng khi showSolutions = false)
+            const receiptList = document.getElementById("submission-receipt-list");
+            receiptList.innerHTML = "";
+            r.receiptItems.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2";
+                div.innerHTML = `
+                    <span class="font-bold text-slate-700">Câu ${item.qNum} <span class="text-[10px] font-normal text-slate-400">(${item.code})</span></span>
+                    <span class="font-medium text-slate-600 truncate">${item.userChoice}</span>
+                `;
+                receiptList.appendChild(div);
+            });
+
+            // Xử lý cờ showSolutions
+            if (EXAM_CONFIG.showSolutions) {
+                document.getElementById("hidden-solution-banner").classList.add("hidden");
+                renderFullSolutions();
+            } else {
+                document.getElementById("hidden-solution-banner").classList.remove("hidden");
+                document.getElementById("review-solutions-container").classList.add("hidden");
+            }
+        }
+
+        // Render lời giải chi tiết (chỉ kích hoạt khi giáo viên bật showSolutions = true)
+        function renderFullSolutions() {
+            const container = document.getElementById("review-solutions-container");
+            container.classList.remove("hidden");
+            container.innerHTML = `<h3 class="text-base font-bold text-slate-900">Đáp án & Lời giải chi tiết</h3>`;
+
+            const labels = ["A", "B", "C", "D"];
+            const subLabels = ["a", "b", "c", "d"];
+
+            examState.questions.forEach((q, idx) => {
+                const qNum = idx + 1;
+                const card = document.createElement("div");
+                card.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-sm";
+
+                let solutionDetail = "";
+                if (q.type === "mcq") {
+                    solutionDetail = `
+                        <div class="font-semibold text-emerald-700">Đáp án đúng: ${labels[q.correctIndex]}</div>
+                        <div class="text-slate-600 text-xs leading-relaxed">${q.explanation}</div>
+                    `;
+                } else if (q.type === "tf") {
+                    solutionDetail = `<div class="space-y-1.5 text-xs">`;
+                    q.statements.forEach((st, sIdx) => {
+                        solutionDetail += `
+                            <div class="p-2 rounded-xl bg-white border border-slate-200">
+                                <span class="font-bold">${subLabels[sIdx]}) [${st.answer ? "Đúng" : "Sai"}]</span> ${st.text}
+                                <div class="text-slate-500 mt-0.5">→ ${st.explanation}</div>
+                            </div>
+                        `;
+                    });
+                    solutionDetail += `</div>`;
+                } else if (q.type === "sa") {
+                    solutionDetail = `
+                        <div class="font-semibold text-emerald-700">Đáp án chuẩn: ${q.correctAnswer}</div>
+                        <div class="text-slate-600 text-xs leading-relaxed">${q.explanation}</div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="font-bold text-slate-900">Câu ${qNum} (${q.id}): <span class="font-normal">${q.stem}</span></div>
+                    ${solutionDetail}
+                `;
+                container.appendChild(card);
+            });
+
+            renderMath(container);
+        }
+
+        // Gửi dữ liệu điểm về Google Sheets
+        async function syncToGoogleSheets() {
+            const statusBox = document.getElementById("sheet-status-box");
+            const statusIcon = document.getElementById("sheet-status-icon");
+            const statusTitle = document.getElementById("sheet-status-title");
+            const statusDesc = document.getElementById("sheet-status-desc");
+            const retryBtn = document.getElementById("retry-sync-btn");
+
+            const s = examState.student;
+            const r = examState.result;
+
+            lastSyncPayload = {
+                timestamp: r.submittedAt,
+                examCode: EXAM_CONFIG.examCode,
+                fullName: s.name,
+                className: s.className,
+                studentId: s.studentId,
+                totalScore: formatScoreVN(r.totalScore),
+                part1Score: formatScoreVN(r.p1Score),
+                part2Score: formatScoreVN(r.p2Score),
+                part3Score: formatScoreVN(r.p3Score),
+                durationSeconds: r.elapsedSec,
+                tabLeaves: examState.tabLeaveCount || 0,
+                answersDetail: r.receiptItems.map(i => `${i.code}:${i.userChoice}`).join("; ")
+            };
+
+            if (!EXAM_CONFIG.googleSheetUrl || EXAM_CONFIG.googleSheetUrl.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+                statusBox.className = "rounded-2xl p-4 border bg-blue-50/70 border-blue-200 flex items-center justify-between gap-3";
+                statusIcon.className = "w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0";
+                statusIcon.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+                statusTitle.textContent = "Đã ghi nhận điểm trên thiết bị";
+                statusDesc.textContent = "Chưa gắn link Google Apps Script trong mã nguồn.";
+                return;
+            }
+
+            try {
+                retryBtn.classList.add("hidden");
+                await fetch(EXAM_CONFIG.googleSheetUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(lastSyncPayload)
+                });
+
+                statusBox.className = "rounded-2xl p-4 border bg-emerald-50 border-emerald-200 flex items-center justify-between gap-3";
+                statusIcon.className = "w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0";
+                statusIcon.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>`;
+                statusTitle.textContent = "Đã gửi điểm về Google Sheets thành công!";
+                statusDesc.textContent = `Đã lưu kết quả của ${s.name} (${s.className}).`;
+            } catch (err) {
+                statusBox.className = "rounded-2xl p-4 border bg-rose-50 border-rose-200 flex items-center justify-between gap-3";
+                statusIcon.className = "w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0";
+                statusIcon.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                statusTitle.textContent = "Lỗi kết nối khi gửi điểm";
+                statusDesc.textContent = "Kiểm tra Wi-Fi/4G và bấm 'Gửi lại'.";
+                retryBtn.classList.remove("hidden");
+            }
+        }
+
+        document.getElementById("retry-sync-btn").addEventListener("click", () => {
+            syncToGoogleSheets();
+        });
+    </script>
+</body>
+</html>
