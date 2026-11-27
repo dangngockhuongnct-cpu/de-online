@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Vật lí 12 - Chương 2: Khí lí tưởng - Đề thi Online Vật lí</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-light: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #22c55e;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --warning-border: #f59e0b;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 14px 72px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+    }
+    .timer-pill.warn-5 {
+      background: #fef3c7;
+      color: #b45309;
+      border-color: #f59e0b;
+    }
+    .timer-pill.warn-1 {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #ef4444;
+      animation: pulseRed 0.85s infinite;
+    }
+    .time-bar-track {
+      max-width: 860px;
+      margin: 8px auto 0;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .time-bar-fill {
+      height: 100%;
+      background: #2563eb;
+      transition: width 0.4s linear, background 0.3s ease;
+    }
+
+    .floating-toast {
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 680px;
+      z-index: 55;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.5;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .floating-toast.toast-warn { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; }
+    .floating-toast.toast-danger { background: #fee2e2; border: 2px solid #ef4444; color: #991b1b; }
+    .toast-close {
+      background: rgba(15, 23, 42, 0.1);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-weight: 800;
+      cursor: pointer;
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      width: 100%;
+    }
+    .btn-submit {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      width: 100%;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; color: #1e293b; }
+    .form-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .pal-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pal-btn.answered { border-color: #2563eb; background: #dbeafe; color: #1e40af; }
+    .pal-btn.partial { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+    .pal-btn.graded-right { border-color: #16a34a; background: #dcfce7; color: #166534; }
+    .pal-btn.graded-partial { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+    .pal-btn.graded-wrong { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+
+    .section-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      background: #dbeafe;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin: 18px 0 12px;
+    }
+    .section-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #1e40af;
+      margin-top: 2px;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .q-text {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin: 10px 0 14px;
+      line-height: 1.65;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Giao diện Đúng/Sai chùm 4 ý chuẩn GDPT 2018 */
+    .tf-cluster-list { display: flex; flex-direction: column; gap: 10px; }
+    .tf-stmt-row {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .tf-stmt-row.stmt-correct { border-color: #22c55e; background: #f0fdf4; }
+    .tf-stmt-row.stmt-wrong { border-color: #ef4444; background: #fef2f2; }
+    .tf-stmt-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tf-stmt-text {
+      flex: 1 1 240px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #0f172a;
+    }
+    .tf-stmt-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tf-mini-btn {
+      min-width: 74px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .tf-mini-btn:disabled { cursor: default; }
+    .tf-mini-btn.opt-selected {
+      border-color: #2563eb !important;
+      background: #2563eb !important;
+      color: #ffffff !important;
+    }
+    .tf-mini-btn.opt-correct {
+      border-color: #16a34a !important;
+      background: #16a34a !important;
+      color: #ffffff !important;
+    }
+    .tf-mini-btn.opt-wrong {
+      border-color: #dc2626 !important;
+      background: #fee2e2 !important;
+      color: #991b1b !important;
+      text-decoration: line-through;
+    }
+    .tf-stmt-exp {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 50px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #3b82f6; background: #f8fafc; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.tf-btn { justify-content: center; font-size: 17px; font-weight: 800; min-height: 54px; }
+
+    .opt-btn.opt-selected {
+      border-color: #2563eb !important;
+      background: #eff6ff !important;
+      color: #1e3a8a !important;
+      font-weight: 700;
+    }
+    .opt-btn.opt-correct {
+      border-color: var(--success-border) !important;
+      background: var(--success-bg) !important;
+      color: #14532d !important;
+      font-weight: 700;
+    }
+    .opt-btn.opt-wrong {
+      border-color: var(--danger-border) !important;
+      background: var(--danger-bg) !important;
+      color: #7f1d1d !important;
+    }
+    .opt-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tag-selected { background: #2563eb; color: #ffffff; }
+    .tag-correct { background: #16a34a; color: #ffffff; }
+    .tag-wrong { background: #dc2626; color: #ffffff; }
+
+    /* Giao diện Phần III Trả lời ngắn chống lỗi bàn phím iPhone */
+    .short-input-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 6px;
+    }
+    .short-field {
+      flex: 1 1 170px;
+      max-width: 240px;
+      min-height: 52px;
+      padding: 10px 14px;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #0f172a;
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .short-field:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); }
+    .short-field.has-val { border-color: #2563eb; background: #eff6ff; }
+    .short-field.box-correct { border-color: #16a34a !important; background: #dcfce7 !important; color: #14532d !important; }
+    .short-field.box-wrong { border-color: #dc2626 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+
+    .short-helper-btn {
+      min-width: 48px;
+      height: 52px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .short-helper-btn:active { background: #dbeafe; border-color: #2563eb; }
+    .short-hint {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .summary-tile {
+      background: #f8fafc;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .fb-info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .fb-warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+    .fb-success { background: #f0fdf4; border: 1.5px solid #86efac; color: #14532d; }
+    .fb-danger { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+
+    .alert-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .alert-warn { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; }
+    .alert-danger { background: #fee2e2; border: 2px solid #ef4444; color: #991b1b; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 450px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+    .history-table th, .history-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .history-table th { background: #f8fafc; font-weight: 700; }
+
+    .math-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 2px; }
+    .math-frac-num { border-bottom: 1.5px solid currentColor; padding: 0 3px; line-height: 1.15; }
+    .math-frac-den { padding: 0 3px; line-height: 1.15; }
+    .math-sqrt { display: inline-flex; align-items: stretch; }
+    .math-sqrt-stem { font-weight: 700; margin-right: 1px; }
+    .math-sqrt-body { border-top: 1.5px solid currentColor; padding: 0 2px; }
+    .math-overline { text-decoration: overline; }
+    .math-vec { position: relative; display: inline-block; }
+    .math-vec::before { content: "→"; position: absolute; top: -0.65em; left: 0; right: 0; text-align: center; font-size: 0.75em; }
+
+    @keyframes pulseRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    @media (max-width: 520px) {
+      .card, .q-card { padding: 14px; border-radius: 14px; }
+      .tf-stmt-btns { width: 100%; }
+      .tf-mini-btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="js-blocked-warning" style="background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;padding:16px;margin:12px;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;">
+    <strong style="font-size:16px;display:block;margin-bottom:6px;">⚠️ Trình xem hiện tại đang khóa nút bấm (JavaScript)</strong>
+    <div style="font-size:14px;">
+      • <b>Nếu dùng Android (Zalo / Tệp):</b> Bấm dấu <b>3 chấm (⋮)</b> ở góc trên bên phải → chọn <b>"Mở bằng Chrome"</b>.<br>
+      • <b>Nếu dùng iPhone (Zalo / Tệp):</b> Bấm nút <b>Chia sẻ (↑)</b> → mở bằng app miễn phí <b>Documents (by Readdle)</b>, hoặc mở đường link web giáo viên gửi.
+    </div>
+  </div>
+
+  <div id="sticky-header" class="sticky-header" style="display:none;">
+    <div class="header-inner">
+      <div>
+        <div style="font-weight:800;font-size:14px;color:#0f172a;" id="hdr-student">Học sinh</div>
+        <div style="font-size:12.5px;color:#475569;" id="hdr-answered">Đã làm: 0/0 câu</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="exam-timer-pill" class="timer-pill">⏱️ <span id="exam-timer-text">15:00</span></div>
+        <button type="button" id="hdr-submit-btn" class="btn btn-submit" style="min-height:40px;padding:8px 14px;font-size:14px;" onclick="openSubmitConfirmModal()">📥 NỘP BÀI</button>
+      </div>
+    </div>
+    <div class="time-bar-track"><div id="exam-time-bar" class="time-bar-fill" style="width:100%;"></div></div>
+  </div>
+
+  <div id="floating-toast" class="floating-toast toast-warn">
+    <div id="floating-toast-text"></div>
+    <button type="button" class="toast-close" onclick="hideFloatingToast()">✕</button>
+  </div>
+
+  <div class="container" id="app-root">
+    <div class="card" style="text-align:center;color:#475569;">Đang khởi tạo đề thi online...</div>
+  </div>
+
+  <div id="submit-modal" class="modal-backdrop" style="display:none;">
+    <div class="modal-box">
+      <h3 style="margin:0 0 10px;font-size:19px;color:#0f172a;">📥 Xác nhận nộp bài kiểm tra</h3>
+      <div id="submit-modal-body" style="font-size:15px;color:#334155;line-height:1.6;margin-bottom:18px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeSubmitConfirmModal()">Quay lại làm tiếp</button>
+        <button type="button" class="btn btn-submit" onclick="finalizeAndGradeExam(false)">✔️ Xác nhận Nộp bài</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" id="question-bank-data">[{"id": "Q01", "type": "mcq", "level": "biết", "question": "Chuyển động Brown là chuyển động", "options": ["hỗn loạn, không ngừng của các hạt nhẹ lơ lửng trong chất lỏng hoặc chất khí.", "thẳng đều của các phân tử chất khí khi không có ngoại lực tác dụng.", "tuần hoàn của các phân tử khí xung quanh một vị trí cân bằng cố định.", "rơi tự do của các hạt bụi mịn trong không khí yên tĩnh."], "correct": 0, "explanation": "Chuyển động Brown là chuyển động hỗn loạn, không ngừng của các hạt nhẹ (hạt phấn hoa, hạt khói) trong chất lỏng hoặc chất khí do va chạm không cân bằng từ các phân tử môi trường."}, {"id": "Q02", "type": "mcq", "level": "biết", "question": "Theo mô hình động học phân tử chất khí, khoảng cách trung bình giữa các phân tử khí ở điều kiện tiêu chuẩn như thế nào so với kích thước của mỗi phân tử?", "options": ["Nhỏ hơn rất nhiều so với kích thước phân tử.", "Rất lớn so với kích thước của chúng.", "Xấp xỉ bằng đường kính của mỗi phân tử.", "Bằng không vì các phân tử luôn tiếp xúc sát nhau."], "correct": 1, "explanation": "Ở thể khí, các phân tử ở xa nhau, khoảng cách trung bình giữa chúng rất lớn so với kích thước phân tử nên lực liên kết rất yếu."}, {"id": "Q03", "type": "mcq", "level": "biết", "question": "Trong mô hình khí lí tưởng, các phân tử khí tương tác với nhau khi nào?", "options": ["Tại mọi thời điểm thông qua lực hút tĩnh điện tầm xa.", "Chỉ khi nhiệt độ của khối khí giảm xuống dưới $0^\\circ$C.", "Chỉ khi chúng va chạm với nhau và va chạm với thành bình.", "Không bao giờ tương tác kể cả khi va chạm trực diện."], "correct": 2, "explanation": "Khí lí tưởng coi các phân tử là chất điểm, bỏ qua tương tác khi chưa va chạm, chỉ tương tác đàn hồi khi va chạm với nhau và với thành bình."}, {"id": "Q04", "type": "mcq", "level": "biết", "question": "Đặc điểm nào sau đây thuộc về chất ở thể khí?", "options": ["Có hình dạng riêng và thể tích riêng xác định.", "Có thể tích riêng xác định nhưng không có hình dạng riêng.", "Có hình dạng riêng nhưng dễ dàng thay đổi thể tích.", "Không có hình dạng riêng, không có thể tích riêng và dễ nén."], "correct": 3, "explanation": "Chất khí luôn chiếm toàn bộ thể tích bình chứa và có thể nén được dễ dàng."}, {"id": "Q05", "type": "mcq", "level": "biết", "question": "Quá trình đẳng nhiệt là quá trình biến đổi trạng thái của một khối lượng khí xác định trong đó", "options": ["nhiệt độ được giữ không đổi.", "áp suất được giữ không đổi.", "thể tích được giữ không đổi.", "khối lượng riêng được giữ không đổi."], "correct": 0, "explanation": "Theo định nghĩa quá trình đẳng nhiệt, thông số nhiệt độ $T$ không đổi."}, {"id": "Q06", "type": "mcq", "level": "biết", "question": "Xét một khối lượng khí lí tưởng xác định biến đổi đẳng nhiệt từ trạng thái $(p_1, V_1)$ sang trạng thái $(p_2, V_2)$. Hệ thức đúng của định luật Boyle là", "options": ["$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$.", "$p_1 V_1 = p_2 V_2$.", "$p_1 + V_1 = p_2 + V_2$.", "$\\frac{p_1}{p_2} = \\frac{V_1}{V_2}$."], "correct": 1, "explanation": "Trong quá trình đẳng nhiệt của một lượng khí xác định, áp suất tỉ lệ nghịch với thể tích: $pV = \\text{hằng số} \\Rightarrow p_1 V_1 = p_2 V_2$."}, {"id": "Q07", "type": "mcq", "level": "biết", "question": "Trong hệ tọa độ $(p, V)$, đường đẳng nhiệt của một khối lượng khí lí tưởng xác định có dạng là", "options": ["một đường thẳng đi qua gốc tọa độ.", "một đường thẳng song song với trục áp suất $Op$.", "một đường hypebol.", "một cung parabol có đỉnh tại gốc tọa độ."], "correct": 2, "explanation": "Do $p = \\frac{\\text{hằng số}}{V}$ nên đồ thị $p(V)$ là một nhánh của đường hypebol."}, {"id": "Q08", "type": "mcq", "level": "biết", "question": "Quá trình biến đổi trạng thái của một khối lượng khí xác định khi áp suất không đổi được gọi là", "options": ["quá trình đẳng nhiệt.", "quá trình đẳng tích.", "quá trình đoạn nhiệt.", "quá trình đẳng áp."], "correct": 3, "explanation": "Quá trình đẳng áp là quá trình biến đổi trạng thái của một lượng khí xác định giữ nguyên áp suất $p$."}, {"id": "Q09", "type": "mcq", "level": "biết", "question": "Hệ thức nào sau đây biểu diễn đúng định luật Charles cho một khối lượng khí lí tưởng xác định biến đổi đẳng áp giữa hai trạng thái $(V_1, T_1)$ và $(V_2, T_2)$?", "options": ["$\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$.", "$V_1 T_1 = V_2 T_2$.", "$\\frac{V_1}{V_2} = \\frac{T_2}{T_1}$.", "$V_1 - T_1 = V_2 - T_2$."], "correct": 0, "explanation": "Định luật Charles: ở áp suất không đổi, thể tích của một khối lượng khí xác định tỉ lệ thuận với nhiệt độ tuyệt đối ($\\frac{V}{T} = \\text{hằng số}$)."}, {"id": "Q10", "type": "mcq", "level": "biết", "question": "Trong hệ tọa độ $(V, T)$ với $T$ là nhiệt độ tuyệt đối, đường đẳng áp của một lượng khí lí tưởng xác định là", "options": ["đường thẳng vuông góc với trục $OT$.", "đường thẳng kéo dài đi qua gốc tọa độ.", "đường hypebol tiệm cận với hai trục tọa độ.", "đường tròn có tâm nằm tại gốc tọa độ."], "correct": 1, "explanation": "Từ $V = \\text{hằng số} \\cdot T$, đồ thị $V(T)$ là đường thẳng có đường kéo dài đi qua gốc tọa độ $O$."}, {"id": "Q11", "type": "mcq", "level": "biết", "question": "Phương trình trạng thái của một khối lượng khí lí tưởng xác định biến đổi từ trạng thái $(p_1, V_1, T_1)$ sang trạng thái $(p_2, V_2, T_2)$ là", "options": ["$\\frac{p_1 T_1}{V_1} = \\frac{p_2 T_2}{V_2}$.", "$\\frac{V_1 T_1}{p_1} = \\frac{V_2 T_2}{p_2}$.", "$\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$.", "$p_1 V_1 T_1 = p_2 V_2 T_2$."], "correct": 2, "explanation": "Phương trình trạng thái khí lí tưởng cho lượng khí xác định là $\\frac{pV}{T} = \\text{hằng số}$."}, {"id": "Q12", "type": "mcq", "level": "biết", "question": "Phương trình Clapeyron liên hệ giữa áp suất $p$, thể tích $V$, số mol $n$, hằng số khí lí tưởng $R$ và nhiệt độ tuyệt đối $T$ của một khối khí lí tưởng là", "options": ["$pT = nRV$.", "$pV = \\frac{nR}{T}$.", "$Vn = pRT$.", "$pV = nRT$."], "correct": 3, "explanation": "Phương trình Clapeyron có dạng $pV = nRT$ với $R \\approx 8,31$ J/(mol.K)."}, {"id": "Q13", "type": "mcq", "level": "biết", "question": "Trong quá trình biến đổi đẳng tích của một khối lượng khí lí tưởng xác định, đại lượng nào sau đây tỉ lệ thuận với nhiệt độ tuyệt đối $T$?", "options": ["Áp suất $p$ của khối khí.", "Thể tích $V$ của khối khí.", "Khối lượng riêng $\\rho$ của khối khí.", "Mật độ phân tử $\\mu$ của khối khí."], "correct": 0, "explanation": "Khi $V$ không đổi, từ $\\frac{pV}{T} = \\text{hằng số}$ suy ra $\\frac{p}{T} = \\text{hằng số}$, nên $p$ tỉ lệ thuận với $T$."}, {"id": "Q14", "type": "mcq", "level": "biết", "question": "Gọi $\\mu$ là mật độ phân tử khí, $m$ là khối lượng mỗi phân tử và $\\overline{v^2}$ là trung bình của bình phương tốc độ chuyển động nhiệt của các phân tử. Áp suất khí tác dụng lên thành bình được tính bằng công thức", "options": ["$p = \\frac{1}{2} \\mu m \\overline{v^2}$.", "$p = \\frac{1}{3} \\mu m \\overline{v^2}$.", "$p = \\frac{2}{3} \\mu m \\overline{v^2}$.", "$p = \\frac{3}{2} \\mu m \\overline{v^2}$."], "correct": 1, "explanation": "Công thức áp suất chất khí theo mô hình động học phân tử là $p = \\frac{1}{3} \\mu m \\overline{v^2}$."}, {"id": "Q15", "type": "mcq", "level": "biết", "question": "Động năng tịnh tiến trung bình $\\overline{E_d}$ của phân tử khí lí tưởng ở nhiệt độ tuyệt đối $T$ được xác định bởi hệ thức nào sau đây (với $k$ là hằng số Boltzmann)?", "options": ["$\\overline{E_d} = \\frac{1}{2} k T$.", "$\\overline{E_d} = k T$.", "$\\overline{E_d} = \\frac{3}{2} k T$.", "$\\overline{E_d} = 3 k T$."], "correct": 2, "explanation": "Động năng tịnh tiến trung bình của phân tử khí tỉ lệ thuận với nhiệt độ tuyệt đối: $\\overline{E_d} = \\frac{3}{2} k T$."}, {"id": "Q16", "type": "mcq", "level": "biết", "question": "Giá trị của hằng số Boltzmann $k$ trong hệ SI xấp xỉ bằng", "options": ["$8,31$ J/(mol.K).", "$6,02 \\cdot 10^{23}$ mol$^{-1}$.", "$9,81 \\cdot 10^{-19}$ J/K.", "$1,38 \\cdot 10^{-23}$ J/K."], "correct": 3, "explanation": "Hằng số Boltzmann $k = \\frac{R}{N_A} \\approx \\frac{8,31}{6,02 \\cdot 10^{23}} \\approx 1,38 \\cdot 10^{-23}$ J/K."}, {"id": "Q17", "type": "mcq", "level": "biết", "question": "Hai bình riêng biệt chứa hai chất khí lí tưởng khác nhau là khí Helium và khí Nitrogen ở cùng một nhiệt độ. Động năng tịnh tiến trung bình của phân tử khí Helium so với phân tử khí Nitrogen là", "options": ["bằng nhau.", "lớn gấp $7$ lần.", "nhỏ hơn $7$ lần.", "lớn gấp $\\sqrt{7}$ lần."], "correct": 0, "explanation": "Vì $\\overline{E_d} = \\frac{3}{2} k T$ chỉ phụ thuộc vào nhiệt độ $T$, không phụ thuộc vào bản chất chất khí nên hai khí ở cùng nhiệt độ có $\\overline{E_d}$ bằng nhau."}, {"id": "Q18", "type": "mcq", "level": "biết", "question": "Áp suất của chất khí lên thành bình chứa gây ra bởi nguyên nhân nào sau đây?", "options": ["Lực đẩy tĩnh điện giữa các phân tử khí với thành bình.", "Các phân tử khí chuyển động hỗn loạn va chạm vào thành bình.", "Trọng lực của toàn bộ khối khí đè lên tất cả các mặt của bình.", "Sự giãn nở kích thước của từng phân tử khí khi nhiệt độ tăng."], "correct": 1, "explanation": "Mỗi phân tử va chạm đàn hồi vào thành bình truyền một xung lượng; vô số va chạm liên tục tạo nên áp suất khí lên thành bình."}, {"id": "Q19", "type": "mcq", "level": "hiểu", "question": "Khi đun nóng một bình kín chứa khí lí tưởng (thể tích bình coi như không đổi), áp suất khí trong bình tăng lên chủ yếu là do", "options": ["số lượng phân tử khí trong bình tự sinh sôi thêm.", "kích thước của mỗi phân tử khí nở to ra đáng kể.", "các phân tử khí chuyển động nhanh hơn, va chạm vào thành bình mạnh và thường xuyên hơn.", "lực hút giữa các phân tử khí tăng lên đột ngột."], "correct": 2, "explanation": "Đun nóng làm $T$ tăng nên tốc độ chuyển động nhiệt của phân tử tăng; mật độ phân tử không đổi nhưng tần suất và xung lượng mỗi lần va chạm thành bình tăng."}, {"id": "Q20", "type": "mcq", "level": "hiểu", "question": "Nén đẳng nhiệt một khối khí lí tưởng xác định để thể tích của nó giảm từ $6$ lít xuống còn $2$ lít. Áp suất của khối khí sẽ", "options": ["giảm đi $3$ lần.", "tăng thêm $4$ lần.", "giảm đi $4$ lần.", "tăng lên $3$ lần."], "correct": 3, "explanation": "Áp dụng định luật Boyle: $p_2 = p_1 \\frac{V_1}{V_2} = p_1 \\frac{6}{2} = 3 p_1$, áp suất tăng lên $3$ lần."}, {"id": "Q21", "type": "mcq", "level": "hiểu", "question": "Một lượng khí lí tưởng xác định ở áp suất $1,2$ atm có thể tích $5$ lít. Cho khối khí giãn đẳng nhiệt đến khi áp suất còn $0,8$ atm thì thể tích của khối khí lúc này bằng", "options": ["$7,5$ lít.", "$3,33$ lít.", "$4,8$ lít.", "$6,0$ lít."], "correct": 0, "explanation": "Theo định luật Boyle: $p_1 V_1 = p_2 V_2 \\Rightarrow V_2 = \\frac{1,2 \\cdot 5}{0,8} = 7,5$ lít."}, {"id": "Q22", "type": "mcq", "level": "hiểu", "question": "Trên cùng một hệ tọa độ $(p, V)$, vẽ hai đường đẳng nhiệt của cùng một lượng khí lí tưởng xác định ứng với hai nhiệt độ $T_1$ và $T_2$. Biết đường đẳng nhiệt ứng với $T_2$ nằm phía trên (xa gốc tọa độ hơn) so với đường đẳng nhiệt ứng với $T_1$. Kết luận nào sau đây đúng?", "options": ["$T_1$ lớn hơn $T_2$.", "$T_2$ lớn hơn $T_1$.", "$T_1$ bằng $T_2$.", "Không đủ dữ kiện để so sánh $T_1$ và $T_2$."], "correct": 1, "explanation": "Xét cùng một giá trị thể tích $V_0$, đường nằm phía trên có áp suất $p_2$ lớn hơn $p_1$. Vì $pV = nRT$ nên $T_2$ lớn hơn $T_1$."}, {"id": "Q23", "type": "mcq", "level": "hiểu", "question": "Nung nóng đẳng áp một khối khí lí tưởng xác định từ nhiệt độ $27^\\circ$C lên đến $177^\\circ$C thì thể tích của khối khí", "options": ["tăng lên $6,55$ lần.", "giảm đi $1,5$ lần.", "tăng lên $1,5$ lần.", "tăng lên $2,0$ lần."], "correct": 2, "explanation": "Đổi sang nhiệt độ tuyệt đối: $T_1 = 27 + 273 = 300$ K; $T_2 = 177 + 273 = 450$ K. Theo định luật Charles: $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{450}{300} = 1,5$."}, {"id": "Q24", "type": "mcq", "level": "hiểu", "question": "Một khối khí lí tưởng xác định ở nhiệt độ $27^\\circ$C có thể tích $4$ lít. Làm lạnh đẳng áp khối khí cho đến khi thể tích còn $3$ lít thì nhiệt độ của khối khí lúc này là", "options": ["$20,25^\\circ$C.", "$225^\\circ$C.", "$-73^\\circ$C.", "$-48^\\circ$C."], "correct": 3, "explanation": "Ta có $T_1 = 300$ K. Áp dụng $\\frac{V_1}{T_1} = \\frac{V_2}{T_2} \\Rightarrow T_2 = 300 \\cdot \\frac{3}{4} = 225$ K $\\Rightarrow t_2 = 225 - 273 = -48^\\circ$C."}, {"id": "Q25", "type": "mcq", "level": "hiểu", "question": "Trong hệ tọa độ $(V, T)$, hai đường đẳng áp của cùng một lượng khí lí tưởng ứng với hai áp suất $p_1$ và $p_2$ đều là các đường thẳng đi qua gốc tọa độ. Nếu đường đẳng áp ứng với $p_1$ nằm phía trên (có độ dốc lớn hơn) đường đẳng áp ứng với $p_2$ thì", "options": ["$p_1$ nhỏ hơn $p_2$.", "$p_1$ lớn hơn $p_2$.", "$p_1$ bằng $p_2$.", "$p_1$ bằng hai lần $p_2$."], "correct": 0, "explanation": "Từ $V = \\frac{nR}{p} T$, hệ số góc tỉ lệ nghịch với $p$. Đường có độ dốc lớn hơn ứng với áp suất nhỏ hơn nên $p_1$ nhỏ hơn $p_2$."}, {"id": "Q26", "type": "mcq", "level": "hiểu", "question": "Một lượng khí lí tưởng xác định chuyển từ trạng thái 1 có áp suất $1$ atm, thể tích $6$ lít, nhiệt độ $300$ K sang trạng thái 2 có áp suất $2$ atm và nhiệt độ $400$ K. Thể tích của lượng khí ở trạng thái 2 là", "options": ["$3$ lít.", "$4$ lít.", "$8$ lít.", "$9$ lít."], "correct": 1, "explanation": "Áp dụng phương trình trạng thái: $V_2 = \\frac{p_1 V_1 T_2}{T_1 p_2} = \\frac{1 \\cdot 6 \\cdot 400}{300 \\cdot 2} = 4$ lít."}, {"id": "Q27", "type": "mcq", "level": "hiểu", "question": "Một bình kín có thể tích không đổi chứa khí lí tưởng. Nếu nung nóng để nhiệt độ tuyệt đối của khí trong bình tăng gấp đôi thì áp suất của khí trong bình sẽ", "options": ["giảm đi một nửa.", "không thay đổi.", "tăng gấp đôi.", "tăng gấp bốn lần."], "correct": 2, "explanation": "Trong quá trình đẳng tích, $\\frac{p_2}{p_1} = \\frac{T_2}{T_1} = 2$, nên áp suất tăng gấp đôi."}, {"id": "Q28", "type": "mcq", "level": "hiểu", "question": "Một bình kín có dung tích $8,31$ lít chứa $0,5$ mol khí lí tưởng ở nhiệt độ $27^\\circ$C. Lấy $R = 8,31$ J/(mol.K). Áp suất của khí trong bình bằng", "options": ["$1,35 \\cdot 10^4$ Pa.", "$1,5 \\cdot 10^2$ Pa.", "$3,0 \\cdot 10^5$ Pa.", "$1,5 \\cdot 10^5$ Pa."], "correct": 3, "explanation": "Đổi $V = 8,31 \\cdot 10^{-3}$ m$^3$, $T = 300$ K. Áp suất $p = \\frac{nRT}{V} = \\frac{0,5 \\cdot 8,31 \\cdot 300}{8,31 \\cdot 10^{-3}} = 1,5 \\cdot 10^5$ Pa."}, {"id": "Q29", "type": "mcq", "level": "hiểu", "question": "Nén một khối khí lí tưởng xác định trong xilanh sao cho áp suất tăng lên $2$ lần đồng thời nhiệt độ tuyệt đối của khí tăng lên $1,5$ lần. Thể tích của khối khí lúc sau so với lúc đầu", "options": ["bằng $0,75$ lần thể tích ban đầu.", "bằng $1,33$ lần thể tích ban đầu.", "bằng $3,0$ lần thể tích ban đầu.", "bằng $0,5$ lần thể tích ban đầu."], "correct": 0, "explanation": "Từ $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow \\frac{V_2}{V_1} = \\frac{p_1}{p_2} \\cdot \\frac{T_2}{T_1} = \\frac{1}{2} \\cdot 1,5 = 0,75$."}, {"id": "Q30", "type": "mcq", "level": "hiểu", "question": "Khi nhiệt độ tuyệt đối của một khối khí lí tưởng tăng từ $200$ K lên $800$ K thì động năng tịnh tiến trung bình của mỗi phân tử khí sẽ", "options": ["tăng lên $2$ lần.", "tăng lên $4$ lần.", "giảm đi $4$ lần.", "tăng lên $16$ lần."], "correct": 1, "explanation": "Vì $\\overline{E_d} = \\frac{3}{2} k T$ tỉ lệ thuận với $T$, khi $T$ tăng $4$ lần thì $\\overline{E_d}$ tăng $4$ lần."}, {"id": "Q31", "type": "mcq", "level": "hiểu", "question": "Gọi $v_{\\text{rms}} = \\sqrt{\\overline{v^2}}$ là tốc độ căn quân phương của các phân tử khí lí tưởng. Khi nhiệt độ tuyệt đối của khối khí tăng lên $4$ lần thì $v_{\\text{rms}}$ thay đổi như thế nào?", "options": ["Tăng lên $4$ lần.", "Giảm đi $2$ lần.", "Tăng lên $2$ lần.", "Tăng lên $16$ lần."], "correct": 2, "explanation": "Từ $\\frac{1}{2} m \\overline{v^2} = \\frac{3}{2} k T \\Rightarrow \\sqrt{\\overline{v^2}} = \\sqrt{\\frac{3kT}{m}}$, tỉ lệ thuận với $\\sqrt{T}$ nên tăng $\\sqrt{4} = 2$ lần."}, {"id": "Q32", "type": "mcq", "level": "hiểu", "question": "Ở cùng một nhiệt độ, tốc độ căn quân phương của phân tử khí Hydrogen ($M_1 = 2$ g/mol) so với phân tử khí Oxygen ($M_2 = 32$ g/mol)", "options": ["nhỏ hơn $4$ lần.", "lớn gấp $16$ lần.", "bằng nhau.", "lớn gấp $4$ lần."], "correct": 3, "explanation": "Ở cùng nhiệt độ, $\\frac{v_1}{v_2} = \\sqrt{\\frac{M_2}{M_1}} = \\sqrt{\\frac{32}{2}} = 4$."}, {"id": "Q33", "type": "mcq", "level": "hiểu", "question": "Một khối khí lí tưởng có mật độ phân tử $\\mu = 2,5 \\cdot 10^{25}$ phân tử/m$^3$, động năng tịnh tiến trung bình của mỗi phân tử là $\\overline{E_d} = 6 \\cdot 10^{-21}$ J. Áp suất của khối khí này bằng", "options": ["$1,5 \\cdot 10^5$ Pa.", "$0,5 \\cdot 10^5$ Pa.", "$1,0 \\cdot 10^5$ Pa.", "$3,0 \\cdot 10^5$ Pa."], "correct": 2, "explanation": "Áp dụng công thức $p = \\frac{2}{3} \\mu \\overline{E_d} = \\frac{2}{3} \\cdot 2,5 \\cdot 10^{25} \\cdot 6 \\cdot 10^{-21} = 10^5$ Pa."}, {"id": "Q34", "type": "mcq", "level": "hiểu", "question": "Một bọt khí nổi từ đáy một hồ nước sâu $10$ m lên tới sát mặt nước. Coi nhiệt độ nước hồ không đổi theo độ sâu, áp suất khí quyển là $p_0 = 10^5$ Pa, khối lượng riêng của nước là $\\rho = 1000$ kg/m$^3$ và $g = 10$ m/s$^2$. Thể tích bọt khí khi tới sát mặt nước so với khi ở đáy hồ", "options": ["tăng gấp $1,1$ lần.", "giảm đi $2$ lần.", "tăng gấp $10$ lần.", "tăng gấp $2$ lần."], "correct": 3, "explanation": "Áp suất ở đáy hồ $p_1 = p_0 + \\rho g h = 10^5 + 1000 \\cdot 10 \\cdot 10 = 2 \\cdot 10^5$ Pa; ở mặt nước $p_2 = 10^5$ Pa. Đẳng nhiệt nên $V_2/V_1 = p_1/p_2 = 2$."}, {"id": "Q35", "type": "mcq", "level": "hiểu", "question": "Khi dùng bơm tay để bơm không khí vào một quả bóng cao su đang xẹp, ta thấy cả thể tích và áp suất của không khí trong bóng đều tăng lên. Nguyên nhân nào khiến hiện tượng này không mâu thuẫn với định luật Boyle?", "options": ["Lượng khí (khối lượng khí) trong bóng tăng dần nên không phải là một khối lượng khí xác định.", "Định luật Boyle chỉ đúng cho chất lỏng mà không áp dụng cho không khí.", "Áp suất khí quyển bên ngoài quả bóng giảm mạnh trong lúc bơm.", "Không khí trong bóng biến thành khí thực nên áp suất luôn tỉ lệ thuận với thể tích."], "correct": 0, "explanation": "Định luật Boyle chỉ áp dụng cho một khối lượng khí xác định (số mol $n$ không đổi), còn khi bơm thì số phân tử khí trong bóng tăng liên tục."}, {"id": "Q36", "type": "mcq", "level": "hiểu", "question": "Một bình chứa khí oxygen y tế có dung tích $10$ lít ở áp suất $150$ atm và nhiệt độ $27^\\circ$C. Nếu mở van cho khí thoát ra từ từ ở nhiệt độ không đổi $27^\\circ$C đến khi áp suất trong bình bằng áp suất khí quyển $1$ atm thì tổng thể tích của toàn bộ lượng khí đó ở điều kiện áp suất $1$ atm là", "options": ["$150$ lít.", "$1500$ lít.", "$15$ lít.", "$3000$ lít."], "correct": 1, "explanation": "Áp dụng định luật Boyle cho toàn bộ lượng khí: $V_2 = \\frac{p_1 V_1}{p_2} = \\frac{150 \\cdot 10}{1} = 1500$ lít."}, {"id": "Q37", "type": "tf", "level": "biết", "question": "Xét các nội dung cơ bản của mô hình động học phân tử chất khí và khái niệm khí lí tưởng:", "statements": [{"text": "Chất khí được cấu tạo từ các phân tử riêng biệt có kích thước rất nhỏ so với khoảng cách trung bình giữa chúng.", "correct": true, "explanation": "Đặc điểm cấu tạo phân tử chất khí."}, {"text": "Khi nhiệt độ của một khối khí giảm xuống, các phân tử khí chuyển động nhiệt nhanh hơn.", "correct": false, "explanation": "Nhiệt độ giảm thì chuyển động nhiệt của phân tử chậm lại."}, {"text": "Trong mô hình khí lí tưởng, các phân tử được coi là chất điểm và chỉ tương tác với nhau khi va chạm.", "correct": true, "explanation": "Giả thiết cơ bản của khí lí tưởng."}, {"text": "Lực liên kết giữa các phân tử ở thể khí mạnh hơn rất nhiều so với ở thể rắn và thể lỏng.", "correct": false, "explanation": "Lực liên kết ở thể khí rất yếu so với thể rắn và thể lỏng."}], "explanation": "Nắm vững các luận điểm cơ bản của thuyết động học phân tử chất khí và mô hình khí lí tưởng."}, {"id": "Q38", "type": "tf", "level": "biết", "question": "Cho một khối lượng khí lí tưởng xác định thực hiện quá trình biến đổi đẳng nhiệt:", "statements": [{"text": "Trong quá trình đẳng nhiệt, áp suất của khối khí tỉ lệ thuận với thể tích của nó.", "correct": false, "explanation": "Áp suất tỉ lệ nghịch với thể tích theo định luật Boyle."}, {"text": "Tích của áp suất và thể tích ($pV$) của khối khí luôn có giá trị không đổi trong suốt quá trình.", "correct": true, "explanation": "Hệ thức $p_1 V_1 = p_2 V_2 = \\text{hằng số}$."}, {"text": "Trong hệ tọa độ $(p, V)$, đường đẳng nhiệt là một đoạn thẳng đi qua gốc tọa độ.", "correct": false, "explanation": "Đường đẳng nhiệt trong hệ $(p, V)$ là đường hypebol."}, {"text": "Nếu nén đẳng nhiệt để thể tích giảm đi một nửa thì áp suất của khối khí tăng gấp đôi.", "correct": true, "explanation": "Từ $pV = \\text{const}$, $V$ giảm $2$ lần thì $p$ tăng $2$ lần."}], "explanation": "Vận dụng nội dung, biểu thức và đồ thị của định luật Boyle."}, {"id": "Q39", "type": "tf", "level": "biết", "question": "Xét quá trình biến đổi đẳng áp của một khối lượng khí lí tưởng xác định tuân theo định luật Charles:", "statements": [{"text": "Ở áp suất không đổi, thể tích của khối khí tỉ lệ thuận với nhiệt độ tuyệt đối $T$ (tính theo Kelvin).", "correct": true, "explanation": "Nội dung định luật Charles."}, {"text": "Hệ thức liên hệ giữa hai trạng thái của khối khí là $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$.", "correct": true, "explanation": "Biểu thức toán học của định luật Charles."}, {"text": "Khi biểu diễn quá trình đẳng áp trong hệ tọa độ $(V, t)$ với $t$ tính theo độ Celsius ($^\\circ$C), đường đẳng áp đi qua gốc tọa độ $t = 0^\\circ$C.", "correct": false, "explanation": "Đường đẳng áp cắt trục $Ot$ tại điểm $-273^\\circ$C, chỉ đi qua gốc tọa độ trong hệ $(V, T)$."}, {"text": "Khi nhiệt độ của khối khí tăng từ $10^\\circ$C lên $20^\\circ$C ở áp suất không đổi thì thể tích của khối khí tăng gấp đôi.", "correct": false, "explanation": "Thể tích tỉ lệ thuận với nhiệt độ tuyệt đối $T = t + 273$, từ $283$ K lên $293$ K không tăng gấp đôi."}], "explanation": "Phân biệt rõ nhiệt độ tuyệt đối $T$ (K) và nhiệt độ Celsius $t$ ($^\\circ$C) trong định luật Charles."}, {"id": "Q40", "type": "tf", "level": "biết", "question": "Xét mối liên hệ giữa các đại lượng vi mô của phân tử khí và các thông số vĩ mô của khối khí lí tưởng:", "statements": [{"text": "Động năng tịnh tiến trung bình của phân tử khí tỉ lệ thuận với bình phương nhiệt độ tuyệt đối $T$.", "correct": false, "explanation": "$\\overline{E_d} = \\frac{3}{2} k T$ tỉ lệ thuận bậc nhất với $T$."}, {"text": "Ở cùng một nhiệt độ, phân tử của chất khí có khối lượng mol lớn hơn sẽ có động năng tịnh tiến trung bình lớn hơn.", "correct": false, "explanation": "Động năng tịnh tiến trung bình chỉ phụ thuộc vào $T$, bằng nhau cho mọi khí ở cùng nhiệt độ."}, {"text": "Nhiệt độ tuyệt đối $T$ là thước đo trực tiếp động năng tịnh tiến trung bình của các phân tử khí.", "correct": true, "explanation": "Ý nghĩa vật lí của nhiệt độ tuyệt đối theo thuyết động học phân tử."}, {"text": "Áp suất của chất khí tỉ lệ thuận với mật độ phân tử $\\mu$ và động năng tịnh tiến trung bình $\\overline{E_d}$ của phân tử.", "correct": true, "explanation": "Từ $p = \\frac{2}{3} \\mu \\overline{E_d}$."}], "explanation": "Nắm vững các công thức $p = \\frac{2}{3} \\mu \\overline{E_d}$ và $\\overline{E_d} = \\frac{3}{2} k T$."}, {"id": "Q41", "type": "tf", "level": "hiểu", "question": "Một học sinh dùng xilanh có pit-tông kín để nén từ từ một lượng không khí ở nhiệt độ phòng không đổi $27^\\circ$C. Ban đầu khí trong xilanh có thể tích $V_1 = 40$ cm$^3$ và áp suất $p_1 = 1,0 \\cdot 10^5$ Pa:", "statements": [{"text": "Quá trình nén chậm không khí trong xilanh giữ nhiệt độ không đổi có thể coi gần đúng là quá trình đẳng nhiệt.", "correct": true, "explanation": "Nén chậm cho phép khí trao đổi nhiệt kịp với môi trường để giữ $T$ không đổi."}, {"text": "Khi đẩy pit-tông để thể tích khí giảm xuống còn $20$ cm$^3$, áp suất khí trong xilanh giảm xuống còn $0,5 \\cdot 10^5$ Pa.", "correct": false, "explanation": "Thể tích giảm một nửa thì áp suất phải tăng gấp đôi lên $2,0 \\cdot 10^5$ Pa."}, {"text": "Trong quá trình nén đẳng nhiệt này, động năng tịnh tiến trung bình của các phân tử khí tăng lên gấp đôi.", "correct": false, "explanation": "Vì nhiệt độ $T$ không đổi nên động năng tịnh tiến trung bình $\\overline{E_d} = \\frac{3}{2} k T$ không đổi."}, {"text": "Khi thể tích khí giảm xuống còn $16$ cm$^3$ thì áp suất khí trong xilanh đạt giá trị $2,5 \\cdot 10^5$ Pa.", "correct": true, "explanation": "$p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1,0 \\cdot 10^5 \\cdot 40}{16} = 2,5 \\cdot 10^5$ Pa."}], "explanation": "Áp dụng định luật Boyle và mối liên hệ động năng phân tử với nhiệt độ."}, {"id": "Q42", "type": "tf", "level": "hiểu", "question": "Một xilanh đặt nằm ngang có pit-tông nhẹ chuyển động không ma sát, giam một khối khí lí tưởng ở trạng thái 1 có thể tích $V_1 = 3$ lít, nhiệt độ $t_1 = 27^\\circ$C và áp suất bằng áp suất khí quyển $p_0 = 10^5$ Pa. Đun nóng từ từ khối khí để pit-tông dịch chuyển tự do cho tới trạng thái 2 có nhiệt độ $t_2 = 127^\\circ$C:", "statements": [{"text": "Vì pit-tông chuyển động tự do không ma sát nên thể tích khối khí trong xilanh luôn không đổi.", "correct": false, "explanation": "Pit-tông dịch chuyển tự do cân bằng với áp suất khí quyển nên áp suất khí không đổi — quá trình đẳng áp, thể tích tăng."}, {"text": "Nhiệt độ tuyệt đối của khối khí ở trạng thái 1 và trạng thái 2 lần lượt là $300$ K và $400$ K.", "correct": true, "explanation": "$T_1 = 27 + 273 = 300$ K; $T_2 = 127 + 273 = 400$ K."}, {"text": "Thể tích của khối khí ở trạng thái 2 bằng $4$ lít.", "correct": true, "explanation": "Đẳng áp: $V_2 = V_1 \\frac{T_2}{T_1} = 3 \\cdot \\frac{400}{300} = 4$ lít."}, {"text": "Khi thể tích tăng từ $3$ lít lên $4$ lít thì mật độ phân tử khí trong xilanh tăng lên $1,33$ lần.", "correct": false, "explanation": "Số phân tử $N$ không đổi, thể tích $V$ tăng thì mật độ phân tử $\\mu = \\frac{N}{V}$ giảm đi."}], "explanation": "Nhận diện quá trình đẳng áp qua pit-tông tự do và tính toán theo định luật Charles."}, {"id": "Q43", "type": "tf", "level": "hiểu", "question": "Một khối khí lí tưởng xác định biến đổi qua hai giai đoạn: từ trạng thái 1 ($p_1 = 1$ atm, $V_1 = 6$ lít, $T_1 = 300$ K) biến đổi đẳng nhiệt sang trạng thái 2 có thể tích $V_2 = 3$ lít; sau đó từ trạng thái 2 biến đổi đẳng tích sang trạng thái 3 có áp suất $p_3 = 3$ atm:", "statements": [{"text": "Áp suất của khối khí ở trạng thái 2 bằng $2$ atm.", "correct": true, "explanation": "Giai đoạn $1 \\rightarrow 2$ đẳng nhiệt: $p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1 \\cdot 6}{3} = 2$ atm."}, {"text": "Nhiệt độ tuyệt đối của khối khí ở trạng thái 3 bằng $450$ K.", "correct": true, "explanation": "Giai đoạn $2 \\rightarrow 3$ đẳng tích: $T_3 = T_2 \\frac{p_3}{p_2} = 300 \\cdot \\frac{3}{2} = 450$ K."}, {"text": "Công thức phương trình trạng thái $\\frac{p_1 V_1}{T_1} = \\frac{p_3 V_3}{T_3}$ nghiệm đúng cho cặp trạng thái 1 và 3.", "correct": true, "explanation": "Kiểm tra: $\\frac{1 \\cdot 6}{300} = 0,02$ và $\\frac{3 \\cdot 3}{450} = 0,02$."}, {"text": "Ở trạng thái 3, động năng tịnh tiến trung bình của mỗi phân tử khí bằng với ở trạng thái 1.", "correct": false, "explanation": "Do $T_3 = 450$ K lớn hơn $T_1 = 300$ K nên động năng trung bình ở trạng thái 3 lớn gấp $1,5$ lần."}], "explanation": "Kết hợp các đẳng quá trình và phương trình trạng thái khí lí tưởng."}, {"id": "Q44", "type": "tf", "level": "hiểu", "question": "Một bình kín bằng thép dung tích không đổi $V = 10$ lít chứa khí lí tưởng ở nhiệt độ $27^\\circ$C và áp suất $1,2 \\cdot 10^5$ Pa. Đun nóng bình để nhiệt độ khí bên trong đạt tới $327^\\circ$C (bỏ qua sự nở vì nhiệt của bình):", "statements": [{"text": "Trong quá trình đun nóng bình kín này, khối lượng riêng của khí trong bình tăng gấp đôi.", "correct": false, "explanation": "Khối lượng khí $m$ và thể tích bình $V$ đều không đổi nên khối lượng riêng $\\rho = m/V$ không đổi."}, {"text": "Áp suất của khí trong bình ở nhiệt độ $327^\\circ$C bằng $2,4 \\cdot 10^5$ Pa.", "correct": true, "explanation": "$T_1 = 300$ K, $T_2 = 600$ K; đẳng tích nên $p_2 = p_1 \\frac{T_2}{T_1} = 1,2 \\cdot 10^5 \\cdot \\frac{600}{300} = 2,4 \\cdot 10^5$ Pa."}, {"text": "Tốc độ căn quân phương của các phân tử khí ở $327^\\circ$C tăng gấp $2$ lần so với ở $27^\\circ$C.", "correct": false, "explanation": "Nhiệt độ tuyệt đối $T$ tăng $2$ lần thì tốc độ căn quân phương chỉ tăng $\\sqrt{2}$ lần."}, {"text": "Nếu bình chỉ chịu được áp suất tối đa là $2,0 \\cdot 10^5$ Pa thì bình vẫn an toàn hoàn toàn ở $327^\\circ$C.", "correct": false, "explanation": "Áp suất khí đạt $2,4 \\cdot 10^5$ Pa vượt quá giới hạn chịu đựng $2,0 \\cdot 10^5$ Pa nên bình có nguy cơ nổ."}], "explanation": "Vận dụng quá trình đẳng tích và công thức tốc độ căn quân phương."}, {"id": "Q45", "type": "short", "level": "biết", "question": "Một khối khí lí tưởng có nhiệt độ đo được trên nhiệt giai Celsius là $37^\\circ$C. Lấy $T(\\text{K}) = t(^\\circ\\text{C}) + 273$. Nhiệt độ tuyệt đối của khối khí này là bao nhiêu K?", "correct": "310", "explanation": "$T = 37 + 273 = 310$ K."}, {"id": "Q46", "type": "short", "level": "biết", "question": "Một khối khí lí tưởng xác định thực hiện quá trình đẳng nhiệt. Ở trạng thái 1 khí có áp suất $2$ atm và thể tích $6$ lít; ở trạng thái 2 khí có thể tích $4$ lít. Tính áp suất của khối khí ở trạng thái 2 theo đơn vị atm.", "correct": "3", "explanation": "Áp dụng định luật Boyle: $p_2 = \\frac{p_1 V_1}{V_2} = \\frac{2 \\cdot 6}{4} = 3$ atm."}, {"id": "Q47", "type": "short", "level": "biết", "question": "Một khối khí lí tưởng xác định thực hiện quá trình đẳng áp. Ở nhiệt độ tuyệt đối $300$ K khí có thể tích $2,4$ lít. Khi nhiệt độ tuyệt đối tăng lên $400$ K thì thể tích của khối khí là bao nhiêu lít?", "correct": "3,2", "explanation": "Áp dụng định luật Charles: $V_2 = \\frac{V_1 T_2}{T_1} = \\frac{2,4 \\cdot 400}{300} = 3,2$ lít."}, {"id": "Q48", "type": "short", "level": "biết", "question": "Một lượng khí lí tưởng xác định ở trạng thái 1 có áp suất $1,5$ atm, thể tích $4$ lít và nhiệt độ tuyệt đối $300$ K. Khi biến đổi sang trạng thái 2 có áp suất $3$ atm và thể tích $3$ lít thì nhiệt độ tuyệt đối của lượng khí này là bao nhiêu K?", "correct": "450", "explanation": "Áp dụng phương trình trạng thái: $T_2 = \\frac{p_2 V_2 T_1}{p_1 V_1} = \\frac{3 \\cdot 3 \\cdot 300}{1,5 \\cdot 4} = 450$ K."}, {"id": "Q49", "type": "short", "level": "biết", "question": "Tính động năng tịnh tiến trung bình của mỗi phân tử khí lí tưởng ở nhiệt độ $27^\\circ$C theo đơn vị $10^{-21}$ J (lấy $k = 1,38 \\cdot 10^{-23}$ J/K, $T(\\text{K}) = t(^\\circ\\text{C}) + 273$, làm tròn kết quả đến chữ số hàng phần trăm).", "correct": "6,21", "explanation": "$T = 300$ K $\\Rightarrow \\overline{E_d} = \\frac{3}{2} k T = 1,5 \\cdot 1,38 \\cdot 10^{-23} \\cdot 300 = 6,21 \\cdot 10^{-21}$ J."}, {"id": "Q50", "type": "short", "level": "biết", "question": "Một khối khí lí tưởng có mật độ phân tử $\\mu = 3 \\cdot 10^{25}$ phân tử/m$^3$, khối lượng mỗi phân tử là $m = 5 \\cdot 10^{-26}$ kg và trung bình bình phương tốc độ chuyển động nhiệt của phân tử là $\\overline{v^2} = 2 \\cdot 10^5$ m$^2$/s$^2$. Tính áp suất của khối khí theo đơn vị kPa.", "correct": "100", "explanation": "$p = \\frac{1}{3} \\mu m \\overline{v^2} = \\frac{1}{3} \\cdot 3 \\cdot 10^{25} \\cdot 5 \\cdot 10^{-26} \\cdot 2 \\cdot 10^5 = 10^5$ Pa $= 100$ kPa."}, {"id": "Q51", "type": "short", "level": "hiểu", "question": "Dùng một bơm tay để bơm không khí ở áp suất $1$ atm vào một quả bóng có dung tích không đổi $2,5$ lít. Mỗi lần đẩy pit-tông đưa được $0,125$ lít không khí ở áp suất $1$ atm vào bóng. Biết ban đầu trong bóng đã có sẵn không khí ở áp suất $1$ atm và nhiệt độ không đổi trong suốt quá trình bơm. Sau $20$ lần bơm, áp suất không khí trong bóng bằng bao nhiêu atm?", "correct": "2", "explanation": "Tổng thể tích khí quy về áp suất $1$ atm là $V_1 = 2,5 + 20 \\cdot 0,125 = 5$ lít. Nén đẳng nhiệt vào bóng $V_2 = 2,5$ lít $\\Rightarrow p_2 = \\frac{1 \\cdot 5}{2,5} = 2$ atm."}, {"id": "Q52", "type": "short", "level": "hiểu", "question": "Một khối khí lí tưởng xác định thực hiện quá trình đẳng áp. Khi nhiệt độ của khối khí giảm đi $60$ K thì thể tích của khối khí giảm đi $20\\%$ so với thể tích ban đầu. Tính nhiệt độ tuyệt đối ban đầu của khối khí theo đơn vị K.", "correct": "300", "explanation": "Đẳng áp nên $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} \\Rightarrow 0,8 = \\frac{T_1 - 60}{T_1} \\Rightarrow 0,2 T_1 = 60 \\Rightarrow T_1 = 300$ K."}, {"id": "Q53", "type": "short", "level": "hiểu", "question": "Một bình kín có thể tích không đổi chứa khí lí tưởng ở nhiệt độ $27^\\circ$C và áp suất $1,2$ atm. Người ta làm lạnh bình kín đó để áp suất khí trong bình giảm xuống còn $0,9$ atm. Lấy $T(\\text{K}) = t(^\\circ\\text{C}) + 273$. Nhiệt độ của khí trong bình sau khi làm lạnh là bao nhiêu $^\\circ$C?", "correct": "-48", "explanation": "Đẳng tích: $T_2 = T_1 \\frac{p_2}{p_1} = 300 \\cdot \\frac{0,9}{1,2} = 225$ K $\\Rightarrow t_2 = 225 - 273 = -48^\\circ$C."}, {"id": "Q54", "type": "short", "level": "hiểu", "question": "Một bình kín chứa $32$ g khí Oxygen (khối lượng mol $M = 32$ g/mol) ở nhiệt độ $27^\\circ$C và áp suất $2 \\cdot 10^5$ Pa. Lấy $R = 8,31$ J/(mol.K) và $T(\\text{K}) = t(^\\circ\\text{C}) + 273$. Tính thể tích của bình chứa theo đơn vị lít (làm tròn kết quả đến chữ số hàng phần mười).", "correct": "12,5", "explanation": "Số mol $n = \\frac{32}{32} = 1$ mol, $T = 300$ K. Từ $pV = nRT \\Rightarrow V = \\frac{1 \\cdot 8,31 \\cdot 300}{2 \\cdot 10^5} = 0,012465$ m$^3 = 12,465$ lít $\\approx 12,5$ lít."}, {"id": "Q55", "type": "short", "level": "hiểu", "question": "Tính tốc độ căn quân phương ($\\sqrt{\\overline{v^2}}$) của các phân tử khí Helium (khối lượng mol $M = 4$ g/mol) ở nhiệt độ $27^\\circ$C theo đơn vị m/s (lấy $R = 8,31$ J/(mol.K), $T(\\text{K}) = t(^\\circ\\text{C}) + 273$, làm tròn kết quả đến hàng đơn vị).", "correct": "1367", "explanation": "$\\sqrt{\\overline{v^2}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 \\cdot 8,31 \\cdot 300}{4 \\cdot 10^{-3}}} = \\sqrt{1869750} \\approx 1367$ m/s."}, {"id": "Q56", "type": "short", "level": "hiểu", "question": "Một ống thủy tinh tiết diện đều đặt thẳng đứng, đầu hở ở trên, đầu kín ở dưới. Bên trong ống có một cột thủy ngân dài $h = 15$ cm giam một cột không khí dài $l_1 = 20$ cm. Biết áp suất khí quyển là $p_0 = 75$ cmHg. Khi lật ngược ống thủy tinh thẳng đứng để đầu hở quay xuống dưới (coi thủy ngân không chảy ra ngoài và nhiệt độ không đổi), chiều dài cột không khí trong ống bằng bao nhiêu cm?", "correct": "30", "explanation": "Lúc đầu $p_1 = 75 + 15 = 90$ cmHg; lúc sau $p_2 = 75 - 15 = 60$ cmHg. Đẳng nhiệt nên $l_2 = \\frac{p_1 l_1}{p_2} = \\frac{90 \\cdot 20}{60} = 30$ cm."}]</script>
+
+  <script>
+    (function () {
+      var w = document.getElementById("js-blocked-warning");
+      if (w) w.remove();
+    })();
+
+    window.onerror = function (msg, url, line) {
+      var box = document.getElementById("app-root");
+      if (box) {
+        box.innerHTML = '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;"><b>Lỗi khởi tạo trang:</b> ' +
+          String(msg) + ' (Dòng ' + line + ')</div>';
+      }
+    };
+
+    const LESSON_ID = "VL12_Chuong02";
+    const LESSON_TITLE = "Vật lí 12 - Chương 2: Khí lí tưởng";
+    const EXAM_DURATION_MINUTES = Number("45") || 15;
+    const TOTAL_EXAM_SECONDS = Math.max(60, Math.round(EXAM_DURATION_MINUTES * 60));
+    const SHOW_EXPLANATION_AFTER_SUBMIT = String("false").toLowerCase().trim() !== "false";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWwsnOvIhuYJf3bFgVRVIJUlIFTnYJM3Yyn4H8quvsbtGLCsbemv6Z1d4sqt6QOVLRBg/exec";
+    const IS_WEBHOOK_READY = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(GOOGLE_SHEET_WEBHOOK_URL);
+
+    const PROFILE_KEY = "nct_physics_student_profile";
+    const HISTORY_KEY = "nct_history_v2_" + LESSON_ID;
+    const DRAFT_KEY = "nct_draft_v2_" + LESSON_ID;
+
+    // 1. Lớp bọc bộ nhớ 3 tầng an toàn tuyệt đối (localStorage -> window.name -> RAM)
+    window._memStorage = window._memStorage || {};
+    function _readWindowNameStore() {
+      try {
+        if (window.name && window.name.indexOf("__NCT_STORE__:") === 0) {
+          return JSON.parse(window.name.slice(14)) || {};
+        }
+      } catch (e) {}
+      return {};
+    }
+    function _writeWindowNameStore(obj) {
+      try {
+        window.name = "__NCT_STORE__:" + JSON.stringify(obj);
+      } catch (e) {}
+    }
+    const safeStorage = {
+      getItem: function (key) {
+        try {
+          var v = window.localStorage.getItem(key);
+          if (v !== null) return v;
+        } catch (e) {}
+        var wn = _readWindowNameStore();
+        if (Object.prototype.hasOwnProperty.call(wn, key)) return wn[key];
+        return Object.prototype.hasOwnProperty.call(window._memStorage, key) ? window._memStorage[key] : null;
+      },
+      setItem: function (key, value) {
+        var strVal = String(value);
+        window._memStorage[key] = strVal;
+        var wn = _readWindowNameStore();
+        wn[key] = strVal;
+        _writeWindowNameStore(wn);
+        try {
+          window.localStorage.setItem(key, strVal);
+        } catch (e) {}
+      },
+      removeItem: function (key) {
+        delete window._memStorage[key];
+        var wn = _readWindowNameStore();
+        delete wn[key];
+        _writeWindowNameStore(wn);
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+    };
+
+    // 2. Âm thanh, Pháo hoa & Toast nổi
+    function safePlayTone(freq, duration, type) {
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!window._audioCtx) window._audioCtx = new AudioCtx();
+        if (window._audioCtx.state === "suspended") window._audioCtx.resume();
+        var osc = window._audioCtx.createOscillator();
+        var gain = window._audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq || 520, window._audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, window._audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, window._audioCtx.currentTime + (duration || 0.2));
+        osc.connect(gain);
+        gain.connect(window._audioCtx.destination);
+        osc.start();
+        osc.stop(window._audioCtx.currentTime + (duration || 0.2));
+      } catch (e) {}
+    }
+
+    function safeConfetti(opts) {
+      try {
+        if (typeof window.confetti === "function") window.confetti(opts);
+      } catch (e) {}
+    }
+
+    var _toastTimer = null;
+    function showFloatingToast(level, msg, durationMs) {
+      var box = document.getElementById("floating-toast");
+      var txt = document.getElementById("floating-toast-text");
+      if (!box || !txt) return;
+      box.className = "floating-toast " + (level === "danger" ? "toast-danger" : "toast-warn");
+      txt.innerHTML = msg;
+      box.style.display = "flex";
+      if (_toastTimer) clearTimeout(_toastTimer);
+      if (durationMs && durationMs > 0) {
+        _toastTimer = setTimeout(hideFloatingToast, durationMs);
+      }
+    }
+
+    function hideFloatingToast() {
+      var box = document.getElementById("floating-toast");
+      if (box) box.style.display = "none";
+    }
+
+    // 3. Giải mã JSON ngân hàng câu hỏi (hỗ trợ cả JSON thuần và Base64, chống lỗi ký tự \)
+    function parseStrictBoolean(val) {
+      if (typeof val === "boolean") return val;
+      if (typeof val === "number") return val === 1;
+      if (typeof val === "string") {
+        var low = val.trim().toLowerCase();
+        if (low === "true" || low === "đúng" || low === "dung" || low === "đ" || low === "d" || low === "1" || low === "yes") return true;
+        if (low === "false" || low === "sai" || low === "s" || low === "0" || low === "no") return false;
+      }
+      return false;
+    }
+
+    function decodeBase64Utf8(b64) {
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8").decode(bytes);
+      return decodeURIComponent(escape(bin));
+    }
+
+    function safeParseQuestionBank() {
+      var rawEl = document.getElementById("question-bank-data");
+      if (!rawEl) throw new Error("Không tìm thấy dữ liệu ngân hàng câu hỏi.");
+      var raw = (rawEl.textContent || "").trim();
+      raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      if (raw.indexOf("B64:") === 0) {
+        raw = decodeBase64Utf8(raw.slice(4).trim());
+      }
+
+      var parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err1) {
+        var repaired = raw.replace(/\\(?!["\\/bfnrtu])/g, "\\\\");
+        parsed = JSON.parse(repaired);
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("Ngân hàng câu hỏi rỗng hoặc sai định dạng.");
+      }
+
+      var seenIds = {};
+      return parsed.map(function (item, idx) {
+        var t = String(item.type || "mcq").toLowerCase().trim();
+        if (t === "trac_nghiem" || t === "multiple_choice") t = "mcq";
+        if (t === "dung_sai" || t === "true_false" || t === "tf_cluster") t = "tf";
+        if (t === "tra_loi_ngan" || t === "short_answer") t = "short";
+
+        var baseId = String(item.id || ("Q" + String(idx + 1).padStart(2, "0"))).trim();
+        var uid = baseId;
+        var dup = 1;
+        while (seenIds[uid]) {
+          dup++;
+          uid = baseId + "_" + dup;
+        }
+        seenIds[uid] = true;
+
+        var obj = {
+          id: uid,
+          type: t,
+          level: String(item.level || "biết").trim(),
+          question: String(item.question || ""),
+          explanation: String(item.explanation || "")
+        };
+
+        if (t === "mcq") {
+          var c = item.correct;
+          if (typeof c === "string") {
+            var mapIdx = { A: 0, B: 1, C: 2, D: 3 };
+            var upper = c.trim().toUpperCase().charAt(0);
+            c = Object.prototype.hasOwnProperty.call(mapIdx, upper) ? mapIdx[upper] : (parseInt(c, 10) || 0);
+          } else {
+            c = Number(c) || 0;
+          }
+          obj.options = Array.isArray(item.options) ? item.options.map(function (o) {
+            return String(o == null ? "" : o).replace(/^[A-Da-d][\.\)]\s*/, "");
+          }) : [];
+          obj.correct = Math.max(0, Math.min(Math.max(0, obj.options.length - 1), c));
+        } else if (t === "tf") {
+          var rawStmts = Array.isArray(item.statements) ? item.statements : (Array.isArray(item.items) ? item.items : null);
+          if (rawStmts && rawStmts.length > 0) {
+            obj.isCluster = true;
+            obj.statements = rawStmts.map(function (st) {
+              return {
+                text: String(st.text || st.statement || st.content || "").replace(/^[a-dA-D][\.\)]\s*/, ""),
+                correct: parseStrictBoolean(st.correct),
+                explanation: String(st.explanation || "")
+              };
+            });
+          } else {
+            obj.isCluster = false;
+            obj.correct = parseStrictBoolean(item.correct);
+          }
+        } else if (t === "short") {
+          obj.correct = String(item.correct == null ? "" : item.correct).trim();
+        }
+        return obj;
+      });
+    }
+
+    // 4. Thuật toán Fisher-Yates & Rút trích 50% cố định cấu trúc từng phần (chống lệch cấu trúc giữa các HS)
+    function fisherYatesShuffle(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function getLevelBucket(q) {
+      var lv = (q.level || "").toLowerCase();
+      if (lv.indexOf("vận dụng") !== -1 || lv.indexOf("van dung") !== -1 || lv === "vd") return "vd";
+      if (lv.indexOf("hiểu") !== -1 || lv.indexOf("hieu") !== -1) return "hieu";
+      return "biet";
+    }
+
+    function computePerTypeQuotas(bank) {
+      var types = ["mcq", "tf", "short"];
+      var counts = {};
+      var quotas = {};
+      var totalBank = bank.length;
+      var targetTotal = Math.max(1, Math.round(totalBank * 0.5));
+      var sumBase = 0;
+
+      types.forEach(function (t) {
+        var c = bank.filter(function (q) { return q.type === t; }).length;
+        counts[t] = c;
+        if (c === 0) {
+          quotas[t] = 0;
+        } else if (c === 1) {
+          quotas[t] = 1;
+        } else {
+          quotas[t] = Math.floor(c * 0.5);
+        }
+        sumBase += quotas[t];
+      });
+
+      var need = targetTotal - sumBase;
+      if (need > 0) {
+        var oddTypes = types.filter(function (t) { return counts[t] > quotas[t] && (counts[t] % 2 === 1); });
+        oddTypes.sort(function (a, b) { return counts[b] - counts[a]; });
+        for (var i = 0; i < oddTypes.length && need > 0; i++) {
+          quotas[oddTypes[i]]++;
+          need--;
+        }
+      }
+      return quotas;
+    }
+
+    function sampleProportionalByLevel(items, quota) {
+      if (quota <= 0 || items.length === 0) return [];
+      if (quota >= items.length) return fisherYatesShuffle(items);
+
+      var pools = {
+        biet: fisherYatesShuffle(items.filter(function (q) { return getLevelBucket(q) === "biet"; })),
+        hieu: fisherYatesShuffle(items.filter(function (q) { return getLevelBucket(q) === "hieu"; })),
+        vd: fisherYatesShuffle(items.filter(function (q) { return getLevelBucket(q) === "vd"; }))
+      };
+
+      var picked = [];
+      var leftovers = [];
+      var keys = ["biet", "hieu", "vd"];
+
+      keys.forEach(function (k) {
+        if (pools[k].length === 0) return;
+        var take = Math.floor((pools[k].length / items.length) * quota);
+        picked = picked.concat(pools[k].slice(0, take));
+        leftovers = leftovers.concat(pools[k].slice(take));
+      });
+
+      leftovers = fisherYatesShuffle(leftovers);
+      while (picked.length < quota && leftovers.length > 0) {
+        picked.push(leftovers.shift());
+      }
+      return fisherYatesShuffle(picked);
+    }
+
+    function buildRandomExamSession(bank) {
+      var quotas = computePerTypeQuotas(bank);
+      var types = ["mcq", "tf", "short"];
+      var session = [];
+
+      types.forEach(function (t) {
+        var typeItems = bank.filter(function (q) { return q.type === t; });
+        if (typeItems.length === 0 || quotas[t] <= 0) return;
+        var chosen = sampleProportionalByLevel(typeItems, quotas[t]);
+        session = session.concat(chosen);
+      });
+
+      return session.map(function (q) {
+        var cloned = JSON.parse(JSON.stringify(q));
+        if (cloned.type === "mcq" && Array.isArray(cloned.options) && cloned.options.length > 0) {
+          var tagged = cloned.options.map(function (txt, idx) {
+            return { text: txt, isCorrect: idx === cloned.correct };
+          });
+          var mixed = fisherYatesShuffle(tagged);
+          cloned.options = mixed.map(function (m) { return m.text; });
+          cloned.correct = mixed.findIndex(function (m) { return m.isCorrect; });
+          if (cloned.correct < 0) cloned.correct = 0;
+        }
+        return cloned;
+      });
+    }
+
+    // 5. Chuẩn hóa LaTeX an toàn HTML (<, > không nuốt chữ) & hiển thị ngoại tuyến đầy đủ
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fallbackLatexToHtml(expr) {
+      if (!expr) return "";
+      var h = escapeHtml(String(expr).trim());
+      var symbolMap = {
+        "\\\\pi\\b": "π", "\\\\omega\\b": "ω", "\\\\Omega\\b": "Ω",
+        "\\\\alpha\\b": "α", "\\\\beta\\b": "β", "\\\\gamma\\b": "γ",
+        "\\\\Delta\\b": "Δ", "\\\\delta\\b": "δ", "\\\\varphi\\b": "φ",
+        "\\\\phi\\b": "ϕ", "\\\\Phi\\b": "Φ", "\\\\lambda\\b": "λ",
+        "\\\\Lambda\\b": "Λ", "\\\\mu\\b": "μ", "\\\\nu\\b": "ν",
+        "\\\\varepsilon\\b": "ε", "\\\\epsilon\\b": "ϵ", "\\\\rho\\b": "ρ",
+        "\\\\sigma\\b": "σ", "\\\\tau\\b": "τ", "\\\\theta\\b": "θ",
+        "\\\\Theta\\b": "Θ", "\\\\eta\\b": "η", "\\\\zeta\\b": "ζ",
+        "\\\\psi\\b": "ψ", "\\\\Psi\\b": "Ψ",
+        "\\\\Rightarrow\\b": "⇒", "\\\\Leftrightarrow\\b": "⇔",
+        "\\\\rightarrow\\b": "→", "\\\\leftarrow\\b": "←",
+        "\\\\cdot\\b": "·", "\\\\times\\b": "×", "\\\\pm\\b": "±", "\\\\mp\\b": "∓",
+        "\\\\le\\b": "≤", "\\\\leq\\b": "≤", "\\\\ge\\b": "≥", "\\\\geq\\b": "≥",
+        "\\\\ne\\b": "≠", "\\\\neq\\b": "≠", "\\\\approx\\b": "≈", "\\\\equiv\\b": "≡",
+        "\\\\propto\\b": "∝", "\\\\perp\\b": "⊥", "\\\\parallel\\b": "∥",
+        "\\\\infty\\b": "∞", "\\\\circ\\b": "°", "\\\\degree\\b": "°",
+        "\\\\partial\\b": "∂", "\\\\int\\b": "∫",
+        "\\\\sin\\b": "sin", "\\\\cos\\b": "cos", "\\\\tan\\b": "tan", "\\\\cot\\b": "cot",
+        "\\\\ln\\b": "ln", "\\\\lg\\b": "lg", "\\\\log\\b": "log"
+      };
+      for (var k in symbolMap) {
+        if (Object.prototype.hasOwnProperty.call(symbolMap, k)) {
+          h = h.replace(new RegExp(k, "g"), symbolMap[k]);
+        }
+      }
+      h = h.replace(/\\(?:left|right|mathrm|text|mathbf|mathit|displaystyle)\b/g, "");
+      h = h.replace(/\\[,;!]|\\quad\b|\\qquad\b/g, " ");
+
+      var prev;
+      var guard = 0;
+      do {
+        prev = h;
+        guard++;
+        h = h.replace(/\^\{\s*([^{}]*)\s*\}/g, "<sup>$1</sup>");
+        h = h.replace(/_\{\s*([^{}]*)\s*\}/g, "<sub>$1</sub>");
+        h = h.replace(/\\(?:vec|overrightarrow)\{\s*([^{}]*)\s*\}/g, '<span class="math-vec">$1</span>');
+        h = h.replace(/\\(?:overline|bar)\{\s*([^{}]*)\s*\}/g, '<span class="math-overline">$1</span>');
+        h = h.replace(/\\sqrt\[\s*([^\[\]]*)\s*\]\{\s*([^{}]*)\s*\}/g, '<sup>$1</sup><span class="math-sqrt"><span class="math-sqrt-stem">√</span><span class="math-sqrt-body">$2</span></span>');
+        h = h.replace(/\\sqrt\{\s*([^{}]*)\s*\}/g, '<span class="math-sqrt"><span class="math-sqrt-stem">√</span><span class="math-sqrt-body">$1</span></span>');
+        h = h.replace(/\\frac\{\s*([^{}]*)\s*\}\{\s*([^{}]*)\s*\}/g, '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>');
+      } while (h !== prev && guard < 15);
+
+      h = h.replace(/\^([0-9a-zA-Z+\-])/g, "<sup>$1</sup>");
+      h = h.replace(/_([0-9a-zA-Z+\-])/g, "<sub>$1</sub>");
+      h = h.replace(/[{}]/g, "");
+      return h;
+    }
+
+    function renderSingleMathToken(mathExpr) {
+      var clean = String(mathExpr || "").trim();
+      if (!clean) return "";
+      if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(clean, {
+            throwOnError: false,
+            displayMode: false,
+            strict: false
+          });
+        } catch (e) {}
+      }
+      var encoded = encodeURIComponent(clean);
+      return '<span class="math-tex math-fallback" data-latex="' + encoded + '">' + fallbackLatexToHtml(clean) + '</span>';
+    }
+
+    function normalizeMath(str) {
+      if (typeof str !== "string" || !str) return "";
+      var s = str;
+      // Phục hồi các lệnh LaTeX bị JSON ăn mất dấu \ mà vẫn giữ nguyên xuống dòng thật
+      s = s.replace(/\x08/g, "\\b")
+           .replace(/\x0c/g, "\\f")
+           .replace(/\t(?=(?:heta|au|imes|an|ext|o)\b)/g, "\\t")
+           .replace(/\r(?=(?:ho|ight|ightarrow)\b)/g, "\\r")
+           .replace(/\n(?=(?:eq|u|abla)\b)/g, "\\n");
+      s = s.replace(/\\text\{\s*([^{}]*?)\s*\}/g, " $1 ");
+      s = s.replace(/\$\$/g, "$");
+
+      var prev;
+      do {
+        prev = s;
+        s = s.replace(/\{([^{}$]*)\$([^{}$]+)\$([^{}$]*)\}/g, "{$1$2$3}");
+      } while (s !== prev);
+
+      var parts = s.split("$");
+      if (parts.length === 1) {
+        return escapeHtml(s).replace(/\n/g, "<br>");
+      }
+
+      var out = "";
+      var pairCount = Math.floor((parts.length - 1) / 2);
+      for (var p = 0; p < pairCount; p++) {
+        out += escapeHtml(parts[p * 2]).replace(/\n/g, "<br>");
+        out += renderSingleMathToken(parts[p * 2 + 1]);
+      }
+      var remainderStart = pairCount * 2;
+      var remainderText = parts.slice(remainderStart).join("$");
+      out += escapeHtml(remainderText).replace(/\n/g, "<br>");
+      return out;
+    }
+
+    var _isRenderingMath = false;
+    function renderMath(element) {
+      var target = element || document.body;
+      if (!target || _isRenderingMath) return;
+      _isRenderingMath = true;
+      try {
+        if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+          var fallbacks = target.querySelectorAll(".math-fallback[data-latex]");
+          fallbacks.forEach(function (el) {
+            try {
+              var expr = decodeURIComponent(el.getAttribute("data-latex") || "");
+              if (expr) {
+                var span = document.createElement("span");
+                span.innerHTML = window.katex.renderToString(expr, { throwOnError: false, displayMode: false, strict: false });
+                el.replaceWith(span);
+              }
+            } catch (e) {}
+          });
+        }
+      } finally {
+        _isRenderingMath = false;
+      }
+    }
+
+    // 6. Quản lý hồ sơ, lịch sử theo từng học sinh & lưu nháp chống F5
+    function formatStudentName(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").split(" ").map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      }).join(" ");
+    }
+
+    function getStudentProfile() {
+      try {
+        var raw = safeStorage.getItem(PROFILE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getStudentKey(profile) {
+      if (!profile) return "";
+      return (profile.name + "|" + profile.className).toLowerCase();
+    }
+
+    function saveStudentProfile(name, cls) {
+      var p = { name: formatStudentName(name), className: String(cls || "").trim().toUpperCase() };
+      safeStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+      return p;
+    }
+
+    function getLessonHistoryForStudent(profile) {
+      try {
+        var raw = safeStorage.getItem(HISTORY_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return [];
+        if (!profile) return arr;
+        var sk = getStudentKey(profile);
+        return arr.filter(function (item) {
+          return !item.studentKey || item.studentKey === sk;
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function appendLessonHistory(entry, profile) {
+      var arr = [];
+      try {
+        var raw = safeStorage.getItem(HISTORY_KEY);
+        arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) arr = [];
+      } catch (e) { arr = []; }
+      var rec = JSON.parse(JSON.stringify(entry));
+      rec.studentKey = getStudentKey(profile);
+      arr.push(rec);
+      safeStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+      return getLessonHistoryForStudent(profile);
+    }
+
+    function saveExamDraft() {
+      if (state.screen !== "exam") return;
+      var profile = getStudentProfile();
+      try {
+        safeStorage.setItem(DRAFT_KEY, JSON.stringify({
+          studentKey: getStudentKey(profile),
+          questions: state.questions,
+          answers: state.answers,
+          startTime: state.startTime,
+          endTimestamp: state.endTimestamp,
+          tabSwitches: state.tabSwitches,
+          warn5Shown: state.warn5Shown,
+          warn1Shown: state.warn1Shown
+        }));
+      } catch (e) {}
+    }
+
+    function loadExamDraft(profile) {
+      try {
+        var raw = safeStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        var d = JSON.parse(raw);
+        if (!d || !Array.isArray(d.questions) || d.questions.length === 0) return null;
+        if (profile && d.studentKey && d.studentKey !== getStudentKey(profile)) return null;
+        return d;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearExamDraft() {
+      safeStorage.removeItem(DRAFT_KEY);
+    }
+
+    // 7. Trạng thái phiên thi online (định danh đáp án tuyệt đối bằng q.id)
+    var questionBank = [];
+    var state = {
+      screen: "welcome", // welcome | exam | graded
+      questions: [],
+      answers: {}, // map q.id -> answer (mcq: number|null, tf cluster: Array<boolean|null>, tf single: boolean|null, short: string)
+      startTime: 0,
+      endTimestamp: 0,
+      remainingSec: TOTAL_EXAM_SECONDS,
+      timerId: null,
+      warn5Shown: false,
+      warn1Shown: false,
+      tabSwitches: 0,
+      autoSubmitted: false,
+      resultSummary: null,
+      syncStatus: "pending"
+    };
+
+    function clearExamTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function formatMMSS(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var m = Math.floor(s / 60);
+      var r = s % 60;
+      return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+    }
+
+    function initEmptyAnswers(questions) {
+      var map = {};
+      questions.forEach(function (q) {
+        if (q.type === "short") {
+          map[q.id] = "";
+        } else if (q.type === "tf" && q.isCluster) {
+          map[q.id] = q.statements.map(function () { return null; });
+        } else {
+          map[q.id] = null;
+        }
+      });
+      return map;
+    }
+
+    function renderWelcome() {
+      clearExamTimer();
+      hideFloatingToast();
+      document.getElementById("sticky-header").style.display = "none";
+      var root = document.getElementById("app-root");
+      var profile = getStudentProfile();
+      var history = getLessonHistoryForStudent(profile);
+      var draft = profile ? loadExamDraft(profile) : null;
+      var quotas = computePerTypeQuotas(questionBank);
+      var examCount = (quotas.mcq || 0) + (quotas.tf || 0) + (quotas.short || 0);
+
+      var partDesc = [];
+      if (quotas.mcq > 0) partDesc.push(quotas.mcq + " câu Trắc nghiệm");
+      if (quotas.tf > 0) partDesc.push(quotas.tf + " câu Đúng/Sai");
+      if (quotas.short > 0) partDesc.push(quotas.short + " câu Trả lời ngắn");
+
+      var html = '<div class="card">';
+      html += '<div style="text-align:center;margin-bottom:16px;">';
+      html += '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">';
+      html += '<span class="badge badge-blue">📝 ĐỀ THI ONLINE CHUẨN GDPT 2018</span>';
+      if (IS_WEBHOOK_READY) {
+        html += '<span class="badge badge-green">🔗 Đã kết nối bảng điểm GV</span>';
+      } else {
+        html += '<span class="badge badge-red">⚠️ CHƯA GẮN LINK BẢNG ĐIỂM GV</span>';
+      }
+      html += '</div>';
+      html += '<h1 style="font-size:21px;margin:8px 0 6px;color:#0f172a;">' + escapeHtml(LESSON_TITLE) + '</h1>';
+      html += '<p style="margin:0;color:#475569;font-size:14px;">Rút ngẫu nhiên cố định <b>' + examCount + ' / ' + questionBank.length + ' câu</b> (' + partDesc.join(" • ") + ')<br>Thời gian làm bài: <b>' + EXAM_DURATION_MINUTES + ' phút</b> • Thang điểm 10</p>';
+      html += '</div>';
+
+      html += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:14px;color:#334155;margin-bottom:16px;">';
+      html += '<b>📌 Quy định phòng thi trực tuyến:</b><br>';
+      html += '• Đồng hồ chạy theo <b>thời gian thực</b> (cảnh báo nổi khi còn 5 phút và 1 phút cuối; hết giờ tự động thu bài).<br>';
+      html += '• Bài làm được <b>tự động lưu nháp</b> liên tục (lỡ tải lại trang không bị mất bài).<br>';
+      html += '• Hệ thống tự động ghi nhận số lần rời màn hình làm bài và gửi kết quả trực tiếp về giáo viên.';
+      html += '</div>';
+
+      if (!profile) {
+        html += '<div class="form-group"><label class="form-label" for="inp-name">Họ và Tên học sinh *</label>';
+        html += '<input class="form-input" id="inp-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name"></div>';
+        html += '<div class="form-group"><label class="form-label" for="inp-class">Lớp *</label>';
+        html += '<input class="form-input" id="inp-class" type="text" placeholder="Ví dụ: 12A1"></div>';
+        html += '<div id="form-error" style="color:#b91c1c;font-size:14px;font-weight:600;margin-bottom:10px;display:none;"></div>';
+        html += '<button type="button" class="btn btn-primary" onclick="handleSaveProfile()">💾 LƯU THÔNG TIN & VÀO THI</button>';
+      } else {
+        html += '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:16px;text-align:center;margin-bottom:14px;">';
+        html += '<div style="font-size:15px;color:#1e3a8a;">Xin chào, <b style="font-size:17px;">' + escapeHtml(profile.name) + '</b> — Lớp <b>' + escapeHtml(profile.className) + '</b></div>';
+        html += '<div style="font-size:13px;color:#3b82f6;margin-top:4px;">Lần làm thứ <b>' + (history.length + 1) + '</b> trên thiết bị này</div>';
+        html += '</div>';
+
+        if (draft && draft.endTimestamp > Date.now()) {
+          var remLeft = Math.max(1, Math.ceil((draft.endTimestamp - Date.now()) / 1000));
+          html += '<div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px;color:#92400e;">';
+          html += '<b>⏳ Phát hiện bài làm đang dang dở</b> (còn lại <b>' + formatMMSS(remLeft) + '</b>). Bấm nút bên dưới để làm tiếp mà không mất đáp án đã chọn!';
+          html += '</div>';
+          html += '<button type="button" class="btn btn-warn" style="margin-bottom:10px;" onclick="resumeExamFromDraft()">▶️ TIẾP TỤC BÀI ĐANG LÀM DỞ</button>';
+          html += '<button type="button" class="btn btn-outline" style="width:100%;" onclick="startExam(true)">🆕 Bỏ nháp & Tạo đề mới</button>';
+        } else {
+          if (draft) clearExamDraft();
+          html += '<button type="button" class="btn btn-primary" onclick="startExam(false)">🚀 BẮT ĐẦU LÀM BÀI</button>';
+        }
+
+        html += '<div style="text-align:center;margin-top:10px;">';
+        html += '<button type="button" class="btn btn-ghost" onclick="toggleSwitchConfirm(true)">Đổi học sinh khác</button>';
+        html += '<div id="switch-confirm-box" style="display:none;margin-top:8px;padding:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;font-size:13px;">';
+        html += 'Bạn muốn xóa tên học sinh hiện tại để nhập người mới? ';
+        html += '<button type="button" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;margin-left:6px;" onclick="confirmSwitchStudent()">Đồng ý đổi</button> ';
+        html += '<button type="button" style="background:#e2e8f0;color:#334155;border:none;border-radius:6px;padding:4px 10px;font-weight:600;cursor:pointer;" onclick="toggleSwitchConfirm(false)">Hủy</button>';
+        html += '</div></div>';
+      }
+
+      if (history.length > 0) {
+        html += '<div style="margin-top:18px;border-top:1px solid #e2e8f0;padding-top:14px;">';
+        html += '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">📊 Lịch sử các lần đã làm của bạn:</div>';
+        html += '<table class="history-table"><thead><tr><th>Lần</th><th>Điểm /10</th><th>Chi tiết</th><th>Thời gian</th></tr></thead><tbody>';
+        history.forEach(function (h, i) {
+          var s10 = h.score10 != null ? h.score10 : Number(((h.percentage || 0) / 10).toFixed(2));
+          html += '<tr><td>Lần ' + (i + 1) + '</td><td><b>' + s10 + '</b></td><td style="font-size:12px;">' + escapeHtml(h.partBreakdown || (h.percentage + "%")) + '</td><td>' + h.durationSeconds + 's</td></tr>';
+        });
+        html += '</tbody></table></div>';
+      }
+
+      html += '</div>';
+      root.innerHTML = html;
+    }
+
+    function handleSaveProfile() {
+      var nameVal = (document.getElementById("inp-name").value || "").trim();
+      var classVal = (document.getElementById("inp-class").value || "").trim();
+      var errEl = document.getElementById("form-error");
+      if (nameVal.split(/\s+/).length < 2) {
+        errEl.textContent = "⚠️ Vui lòng nhập đầy đủ Họ và Tên (ít nhất 2 từ).";
+        errEl.style.display = "block";
+        return;
+      }
+      if (!classVal) {
+        errEl.textContent = "⚠️ Vui lòng nhập tên Lớp (ví dụ: 12A1).";
+        errEl.style.display = "block";
+        return;
+      }
+      saveStudentProfile(nameVal, classVal);
+      renderWelcome();
+    }
+
+    function toggleSwitchConfirm(show) {
+      var box = document.getElementById("switch-confirm-box");
+      if (box) box.style.display = show ? "block" : "none";
+    }
+
+    function confirmSwitchStudent() {
+      clearExamDraft();
+      safeStorage.removeItem(PROFILE_KEY);
+      renderWelcome();
+    }
+
+    function resumeExamFromDraft() {
+      var profile = getStudentProfile();
+      var d = loadExamDraft(profile);
+      if (!d) {
+        startExam(false);
+        return;
+      }
+      state.questions = d.questions;
+      state.answers = d.answers || initEmptyAnswers(d.questions);
+      state.startTime = d.startTime || Date.now();
+      state.endTimestamp = d.endTimestamp || (Date.now() + TOTAL_EXAM_SECONDS * 1000);
+      state.remainingSec = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+      state.tabSwitches = d.tabSwitches || 0;
+      state.warn5Shown = Boolean(d.warn5Shown);
+      state.warn1Shown = Boolean(d.warn1Shown);
+      state.autoSubmitted = false;
+      state.resultSummary = null;
+      state.syncStatus = "pending";
+      state.screen = "exam";
+
+      document.getElementById("sticky-header").style.display = "block";
+      document.getElementById("hdr-submit-btn").style.display = "inline-flex";
+      updateTimerDisplay();
+      startExamCountdown();
+      renderExamPage();
+    }
+
+    function startExam(discardOldDraft) {
+      if (discardOldDraft) clearExamDraft();
+      state.questions = buildRandomExamSession(questionBank);
+      state.answers = initEmptyAnswers(state.questions);
+      state.startTime = Date.now();
+      state.endTimestamp = state.startTime + TOTAL_EXAM_SECONDS * 1000;
+      state.remainingSec = TOTAL_EXAM_SECONDS;
+      state.warn5Shown = false;
+      state.warn1Shown = false;
+      state.tabSwitches = 0;
+      state.autoSubmitted = false;
+      state.resultSummary = null;
+      state.syncStatus = "pending";
+      state.screen = "exam";
+
+      saveExamDraft();
+      document.getElementById("sticky-header").style.display = "block";
+      document.getElementById("hdr-submit-btn").style.display = "inline-flex";
+      updateTimerDisplay();
+      startExamCountdown();
+      renderExamPage();
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    function tickExamTimer() {
+      if (state.screen !== "exam") return;
+      state.remainingSec = Math.max(0, Math.ceil((state.endTimestamp - Date.now()) / 1000));
+      updateTimerDisplay();
+
+      if (state.remainingSec <= 300 && state.remainingSec > 60 && TOTAL_EXAM_SECONDS > 300 && !state.warn5Shown) {
+        state.warn5Shown = true;
+        saveExamDraft();
+        safePlayTone(580, 0.35, "triangle");
+        var m5 = "⚠️ CẢNH BÁO THỜI GIAN: Chỉ còn dưới 5 phút làm bài! Hãy kiểm tra lại các câu chưa trả lời.";
+        showTimeAlertBanner("warn", m5);
+        showFloatingToast("warn", m5, 9000);
+      } else if (state.remainingSec <= 60 && state.remainingSec > 0 && !state.warn1Shown) {
+        state.warn1Shown = true;
+        saveExamDraft();
+        safePlayTone(780, 0.45, "sawtooth");
+        var m1 = "🚨 CẢNH BÁO KHẨN: Chỉ còn dưới 1 phút cuối! Hệ thống sẽ tự động thu bài khi hết giờ.";
+        showTimeAlertBanner("danger", m1);
+        showFloatingToast("danger", m1, 12000);
+      }
+
+      if (state.remainingSec <= 0) {
+        clearExamTimer();
+        closeSubmitConfirmModal();
+        safePlayTone(220, 0.4, "sawtooth");
+        finalizeAndGradeExam(true);
+      }
+    }
+
+    function startExamCountdown() {
+      clearExamTimer();
+      tickExamTimer();
+      state.timerId = setInterval(tickExamTimer, 500);
+    }
+
+    function updateTimerDisplay() {
+      var txt = document.getElementById("exam-timer-text");
+      var pill = document.getElementById("exam-timer-pill");
+      var bar = document.getElementById("exam-time-bar");
+      if (txt) txt.textContent = formatMMSS(state.remainingSec);
+      if (pill) {
+        pill.classList.remove("warn-5", "warn-1");
+        if (state.remainingSec <= 60) pill.classList.add("warn-1");
+        else if (state.remainingSec <= 300) pill.classList.add("warn-5");
+      }
+      if (bar) {
+        var pct = Math.max(0, Math.min(100, (state.remainingSec / TOTAL_EXAM_SECONDS) * 100));
+        bar.style.width = pct + "%";
+        bar.style.background = state.remainingSec <= 60 ? "#dc2626" : state.remainingSec <= 300 ? "#f59e0b" : "#2563eb";
+      }
+    }
+
+    function showTimeAlertBanner(level, msg) {
+      var area = document.getElementById("time-alert-area");
+      if (!area) return;
+      area.innerHTML = '<div class="alert-banner ' + (level === "danger" ? "alert-danger" : "alert-warn") + '">' + msg + '</div>';
+    }
+
+    // Giám sát chuyển tab / thu nhỏ ứng dụng trong lúc làm bài
+    var _lastHiddenAt = 0;
+    document.addEventListener("visibilitychange", function () {
+      if (state.screen !== "exam") return;
+      if (document.hidden) {
+        var now = Date.now();
+        if (now - _lastHiddenAt > 1500) {
+          _lastHiddenAt = now;
+          state.tabSwitches++;
+          saveExamDraft();
+        }
+      } else {
+        tickExamTimer();
+        if (state.tabSwitches > 0 && state.screen === "exam") {
+          showFloatingToast("warn", "⚠️ Hệ thống đã ghi nhận bạn vừa rời màn hình làm bài (Tổng: <b>" + state.tabSwitches + " lần</b>).", 5000);
+        }
+      }
+    });
+
+    // 8. Kiểm tra tiến độ & đồng bộ đáp án (khóa chặt theo q.id)
+    function getQuestionAnswerState(q) {
+      var ans = state.answers[q.id];
+      if (q.type === "short") {
+        return String(ans || "").trim().length > 0 ? "done" : "empty";
+      }
+      if (q.type === "tf" && q.isCluster) {
+        if (!Array.isArray(ans)) return "empty";
+        var filled = ans.filter(function (v) { return v !== null && v !== undefined; }).length;
+        if (filled === 0) return "empty";
+        return filled === q.statements.length ? "done" : "partial";
+      }
+      return (ans !== null && ans !== undefined) ? "done" : "empty";
+    }
+
+    function countAnswered() {
+      var c = 0;
+      state.questions.forEach(function (q) {
+        if (getQuestionAnswerState(q) === "done") c++;
+      });
+      return c;
+    }
+
+    function updateHeaderAndPalette() {
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+      document.getElementById("hdr-student").textContent = profile.name + (profile.className ? " - " + profile.className : "");
+      var doneCount = countAnswered();
+      document.getElementById("hdr-answered").textContent = "Đã hoàn thành: " + doneCount + "/" + state.questions.length + " câu";
+
+      if (state.screen !== "exam") return;
+      state.questions.forEach(function (q, i) {
+        var pBtn = document.getElementById("pal-btn-" + i);
+        if (!pBtn) return;
+        var st = getQuestionAnswerState(q);
+        pBtn.classList.toggle("answered", st === "done");
+        pBtn.classList.toggle("partial", st === "partial");
+      });
+    }
+
+    function chooseMcq(qId, optIdx) {
+      if (state.screen !== "exam") return;
+      state.answers[qId] = optIdx;
+      for (var o = 0; o < 4; o++) {
+        var btn = document.getElementById("q-" + qId + "-opt-" + o);
+        var tag = document.getElementById("q-" + qId + "-tag-" + o);
+        if (btn) btn.classList.toggle("opt-selected", o === optIdx);
+        if (tag) tag.innerHTML = (o === optIdx) ? '<span class="opt-tag tag-selected">Đã chọn</span>' : "";
+      }
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function chooseTfSingle(qId, boolVal) {
+      if (state.screen !== "exam") return;
+      state.answers[qId] = boolVal;
+      [true, false].forEach(function (v) {
+        var key = v ? "t" : "f";
+        var btn = document.getElementById("q-" + qId + "-tf-" + key);
+        var tag = document.getElementById("q-" + qId + "-tftag-" + key);
+        if (btn) btn.classList.toggle("opt-selected", v === boolVal);
+        if (tag) tag.innerHTML = (v === boolVal) ? '<span class="opt-tag tag-selected">Đã chọn</span>' : "";
+      });
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function chooseTfSub(qId, subIdx, boolVal) {
+      if (state.screen !== "exam") return;
+      if (!Array.isArray(state.answers[qId])) state.answers[qId] = [];
+      state.answers[qId][subIdx] = boolVal;
+      [true, false].forEach(function (v) {
+        var key = v ? "t" : "f";
+        var btn = document.getElementById("q-" + qId + "-sub-" + subIdx + "-" + key);
+        if (btn) btn.classList.toggle("opt-selected", v === boolVal);
+      });
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function sanitizeShortText(raw) {
+      var s = String(raw || "").replace(/\s+/g, "").replace(/[^0-9.,\-]/g, "");
+      // Chỉ giữ dấu trừ ở vị trí đầu tiên nếu có
+      var hasMinus = s.indexOf("-") !== -1;
+      s = s.replace(/-/g, "");
+      if (hasMinus) s = "-" + s;
+      // Chỉ giữ 1 dấu phẩy/chấm thập phân
+      var sepSeen = false;
+      var cleaned = "";
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch === "," || ch === ".") {
+          if (!sepSeen) {
+            sepSeen = true;
+            cleaned += ch;
+          }
+        } else {
+          cleaned += ch;
+        }
+      }
+      return cleaned.slice(0, 8);
+    }
+
+    function onShortFieldInput(qId, el) {
+      if (state.screen !== "exam") return;
+      var cleaned = sanitizeShortText(el.value);
+      if (el.value !== cleaned) el.value = cleaned;
+      state.answers[qId] = cleaned;
+      el.classList.toggle("has-val", cleaned.length > 0);
+      saveExamDraft();
+      updateHeaderAndPalette();
+    }
+
+    function insertShortHelper(qId, symbol) {
+      if (state.screen !== "exam") return;
+      var el = document.getElementById("short-inp-" + qId);
+      if (!el) return;
+      var cur = String(el.value || "");
+      if (symbol === "-") {
+        cur = cur.indexOf("-") === 0 ? cur.slice(1) : ("-" + cur);
+      } else if (symbol === ",") {
+        if (cur.indexOf(",") === -1 && cur.indexOf(".") === -1) {
+          cur = (cur === "" || cur === "-") ? (cur + "0,") : (cur + ",");
+        }
+      } else if (symbol === "BS") {
+        cur = cur.slice(0, -1);
+      }
+      el.value = sanitizeShortText(cur);
+      onShortFieldInput(qId, el);
+      try { el.focus(); } catch (e) {}
+    }
+
+    // Failsafe tuyệt đối: quét lại toàn bộ ô nhập Phần III trên DOM trước khi nộp bài để không bao giờ bị báo "Bỏ trống" oan
+    function syncAllShortAnswersFromDOM() {
+      state.questions.forEach(function (q) {
+        if (q.type === "short") {
+          var el = document.getElementById("short-inp-" + q.id);
+          if (el) {
+            state.answers[q.id] = sanitizeShortText(el.value);
+          }
+        }
+      });
+    }
+
+    function scrollToQuestion(qIdx) {
+      var el = document.getElementById("q-card-" + qIdx);
+      if (el) {
+        try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+      }
+    }
+
+    function openSubmitConfirmModal() {
+      if (state.screen !== "exam") return;
+      syncAllShortAnswersFromDOM();
+      var total = state.questions.length;
+      var done = countAnswered();
+      var missing = [];
+      state.questions.forEach(function (q, i) {
+        var st = getQuestionAnswerState(q);
+        if (st === "empty") missing.push("Câu " + (i + 1));
+        else if (st === "partial") missing.push("Câu " + (i + 1) + " (thiếu ý)");
+      });
+
+      var msg = "Bạn đã hoàn thành đủ <b>" + done + " / " + total + "</b> câu hỏi (còn lại: <b>" + formatMMSS(state.remainingSec) + "</b>).<br>";
+      if (missing.length > 0) {
+        msg += '<div style="margin-top:8px;padding:8px 10px;background:#fef3c7;border-radius:8px;color:#92400e;font-size:13.5px;">⚠️ Các câu chưa xong: <b>' + missing.join(", ") + '</b></div>';
+      }
+      msg += '<div style="margin-top:10px;">Bạn có chắc chắn muốn nộp bài ngay không?</div>';
+
+      document.getElementById("submit-modal-body").innerHTML = msg;
+      document.getElementById("submit-modal").style.display = "flex";
+    }
+
+    function closeSubmitConfirmModal() {
+      document.getElementById("submit-modal").style.display = "none";
+    }
+
+    // 9. Chấm điểm chuẩn GDPT 2018 (P1: 0.25đ/câu | P2 chùm 4 ý: 0,1-0,25-0,5-1,0đ | P3: 0.25đ/câu -> Quy thang 10)
+    function normalizeNumberStr(s) {
+      return String(s || "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+    }
+
+    function isShortMatch(userVal, correctVal) {
+      var u = normalizeNumberStr(userVal);
+      var c = normalizeNumberStr(correctVal);
+      if (!u) return false;
+      if (u === c) return true;
+      var nu = parseFloat(u);
+      var nc = parseFloat(c);
+      if (!isNaN(nu) && !isNaN(nc)) {
+        return Math.abs(nu - nc) < 1e-6;
+      }
+      return false;
+    }
+
+    function gradeQuestion(q, ans) {
+      if (q.type === "mcq") {
+        var blankM = (ans === null || ans === undefined);
+        var okM = !blankM && Number(ans) === Number(q.correct);
+        return {
+          earned: okM ? 0.25 : 0,
+          max: 0.25,
+          status: blankM ? "blank" : (okM ? "correct" : "wrong")
+        };
+      }
+      if (q.type === "tf" && q.isCluster) {
+        var stmts = q.statements || [];
+        var userArr = Array.isArray(ans) ? ans : [];
+        var rightSubs = 0;
+        var answeredSubs = 0;
+        stmts.forEach(function (st, sIdx) {
+          var v = userArr[sIdx];
+          if (v !== null && v !== undefined) {
+            answeredSubs++;
+            if (Boolean(v) === Boolean(st.correct)) rightSubs++;
+          }
+        });
+        var earnedTf = 0;
+        if (stmts.length === 4) {
+          var tier = [0, 0.1, 0.25, 0.5, 1.0];
+          earnedTf = tier[rightSubs] || 0;
+        } else if (stmts.length > 0) {
+          earnedTf = Number((rightSubs / stmts.length).toFixed(2));
+        }
+        var statusTf = answeredSubs === 0 ? "blank" : (rightSubs === stmts.length ? "correct" : (rightSubs > 0 ? "partial" : "wrong"));
+        return {
+          earned: earnedTf,
+          max: 1.0,
+          rightSubs: rightSubs,
+          totalSubs: stmts.length,
+          status: statusTf
+        };
+      }
+      if (q.type === "tf") {
+        var blankT = (ans === null || ans === undefined);
+        var okT = !blankT && Boolean(ans) === Boolean(q.correct);
+        return {
+          earned: okT ? 0.25 : 0,
+          max: 0.25,
+          status: blankT ? "blank" : (okT ? "correct" : "wrong")
+        };
+      }
+      // short
+      var blankS = !String(ans || "").trim();
+      var okS = !blankS && isShortMatch(ans, q.correct);
+      return {
+        earned: okS ? 0.25 : 0,
+        max: 0.25,
+        status: blankS ? "blank" : (okS ? "correct" : "wrong")
+      };
+    }
+
+    function finalizeAndGradeExam(isTimeout) {
+      if (state.screen === "graded") return;
+      syncAllShortAnswersFromDOM();
+      clearExamTimer();
+      closeSubmitConfirmModal();
+      hideFloatingToast();
+      clearExamDraft();
+
+      state.screen = "graded";
+      state.autoSubmitted = Boolean(isTimeout);
+
+      var totalEarned = 0;
+      var totalMax = 0;
+      var p1Right = 0, p1Total = 0;
+      var p2Earned = 0, p2Max = 0, p2Total = 0;
+      var p3Right = 0, p3Total = 0;
+      var fullCorrectCount = 0;
+
+      state.questions.forEach(function (q) {
+        var g = gradeQuestion(q, state.answers[q.id]);
+        totalEarned += g.earned;
+        totalMax += g.max;
+        if (g.status === "correct") fullCorrectCount++;
+        if (q.type === "mcq") {
+          p1Total++;
+          if (g.status === "correct") p1Right++;
+        } else if (q.type === "tf") {
+          p2Total++;
+          p2Earned += g.earned;
+          p2Max += g.max;
+        } else if (q.type === "short") {
+          p3Total++;
+          if (g.status === "correct") p3Right++;
+        }
+      });
+
+      var score10 = totalMax > 0 ? Number(((totalEarned / totalMax) * 10).toFixed(2)) : 0;
+      var percentage = totalMax > 0 ? Number(((totalEarned / totalMax) * 100).toFixed(1)) : 0;
+      var score = Math.round(score10 * 100);
+      var maxScore = 1000;
+      var durationSeconds = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+
+      var partsArr = [];
+      if (p1Total > 0) partsArr.push("P1: " + p1Right + "/" + p1Total);
+      if (p2Total > 0) partsArr.push("P2: " + Number(p2Earned.toFixed(2)) + "/" + Number(p2Max.toFixed(2)) + "đ");
+      if (p3Total > 0) partsArr.push("P3: " + p3Right + "/" + p3Total);
+      var partBreakdown = partsArr.join(" | ");
+
+      var payload = {
+        studentName: profile.name,
+        className: profile.className,
+        lessonId: LESSON_ID,
+        score: score,
+        maxScore: maxScore,
+        percentage: percentage,
+        durationSeconds: durationSeconds,
+        score10: score10,
+        partBreakdown: partBreakdown,
+        tabSwitches: state.tabSwitches,
+        submitMode: isTimeout ? "Hết giờ tự thu" : "Tự nộp"
+      };
+      window._lastPayload = payload;
+      var history = appendLessonHistory(payload, profile);
+
+      state.resultSummary = {
+        fullCorrectCount: fullCorrectCount,
+        score10: score10,
+        score: score,
+        maxScore: maxScore,
+        percentage: percentage,
+        partBreakdown: partBreakdown,
+        durationSeconds: durationSeconds,
+        tabSwitches: state.tabSwitches,
+        history: history
+      };
+
+      document.getElementById("hdr-submit-btn").style.display = "none";
+      if (score10 >= 7.0) {
+        safeConfetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+      }
+
+      renderExamPage();
+      submitResultToTeacher(payload);
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    function submitResultToTeacher(payload) {
+      if (!IS_WEBHOOK_READY) {
+        state.syncStatus = "missing_url";
+        updateSyncBadge();
+        return;
+      }
+      state.syncStatus = "sending";
+      updateSyncBadge();
+      var jsonBody = JSON.stringify(payload);
+      try {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: jsonBody
+        }).then(function () {
+          state.syncStatus = "sent";
+          updateSyncBadge();
+        }).catch(function () {
+          var beaconOk = false;
+          try {
+            if (navigator.sendBeacon) {
+              beaconOk = navigator.sendBeacon(GOOGLE_SHEET_WEBHOOK_URL, new Blob([jsonBody], { type: "text/plain;charset=utf-8" }));
+            }
+          } catch (eb) {}
+          state.syncStatus = beaconOk ? "sent" : "error";
+          updateSyncBadge();
+        });
+      } catch (e) {
+        state.syncStatus = "error";
+        updateSyncBadge();
+      }
+    }
+
+    window.addEventListener("online", function () {
+      if (state.screen === "graded" && state.syncStatus === "error" && window._lastPayload) {
+        submitResultToTeacher(window._lastPayload);
+      }
+    });
+
+    function updateSyncBadge() {
+      var el = document.getElementById("sync-status-box");
+      if (!el || !window._lastPayload) return;
+      if (state.syncStatus === "sent") {
+        el.className = "feedback-box fb-success";
+        el.innerHTML = "✅ Đã tự động gửi kết quả (<b>" + window._lastPayload.score10 + " điểm</b> • " + escapeHtml(window._lastPayload.partBreakdown) + ") về bảng Google Sheets của Thầy!";
+      } else if (state.syncStatus === "sending") {
+        el.className = "feedback-box fb-info";
+        el.innerHTML = "⏳ Đang gửi dữ liệu điểm về Google Sheets...";
+      } else if (state.syncStatus === "missing_url") {
+        el.className = "feedback-box fb-danger";
+        el.innerHTML = "⚠️ Tệp đề thi này chưa được gắn link Google Sheets Webhook. Vui lòng chụp màn hình kết quả gửi Thầy!";
+      } else {
+        el.className = "feedback-box fb-warn";
+        el.innerHTML = '⚠️ Chưa có kết nối mạng để gửi điểm. <button type="button" class="btn btn-outline" style="min-height:36px;padding:6px 12px;font-size:13px;margin-left:8px;" onclick="submitResultToTeacher(window._lastPayload)">📤 Gửi lại ngay</button>';
+      }
+    }
+
+    // 10. Render toàn trang làm bài & xem kết quả (CHỈ lặp trên state.questions của phiên thi hiện tại)
+    function renderExamPage() {
+      var isGraded = (state.screen === "graded");
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+      var letters = ["A", "B", "C", "D"];
+      var subLetters = ["a", "b", "c", "d"];
+      var html = "";
+
+      html += '<div id="time-alert-area"></div>';
+
+      if (isGraded && state.resultSummary) {
+        var res = state.resultSummary;
+        html += '<div class="card" style="border:2px solid #22c55e;">';
+        if (state.autoSubmitted) {
+          html += '<div class="alert-banner alert-danger" style="margin-bottom:12px;">⏰ ĐÃ HẾT THỜI GIAN LÀM BÀI! Hệ thống tự động khóa bài và chấm điểm.</div>';
+        }
+        html += '<div style="text-align:center;">';
+        html += '<span class="badge badge-green">🏁 KẾT QUẢ BÀI KIỂM TRA</span>';
+        html += '<h2 style="margin:10px 0 4px;font-size:21px;">' + escapeHtml(profile.name) + ' — Lớp ' + escapeHtml(profile.className) + '</h2>';
+        html += '<div style="font-size:14px;color:#475569;">' + escapeHtml(LESSON_TITLE) + '</div>';
+        html += '</div>';
+
+        html += '<div class="summary-grid">';
+        html += '<div class="summary-tile" style="background:#f0fdf4;border-color:#86efac;"><div style="font-size:11.5px;color:#166534;font-weight:700;">ĐIỂM THANG 10</div><div style="font-size:24px;font-weight:800;color:#15803d;">' + res.score10 + ' / 10</div></div>';
+        html += '<div class="summary-tile" style="background:#eff6ff;border-color:#93c5fd;"><div style="font-size:11.5px;color:#1e40af;font-weight:700;">CHI TIẾT 3 PHẦN</div><div style="font-size:13.5px;font-weight:800;color:#1d4ed8;margin-top:4px;">' + escapeHtml(res.partBreakdown) + '</div></div>';
+        html += '<div class="summary-tile"><div style="font-size:11.5px;color:#475569;font-weight:700;">THỜI GIAN LÀM</div><div style="font-size:19px;font-weight:800;">' + formatMMSS(res.durationSeconds) + '</div></div>';
+        html += '<div class="summary-tile"><div style="font-size:11.5px;color:#475569;font-weight:700;">RỜI MÀN HÌNH</div><div style="font-size:19px;font-weight:800;color:' + (res.tabSwitches > 0 ? "#b45309" : "#15803d") + ';">' + res.tabSwitches + ' lần</div></div>';
+        html += '</div>';
+
+        html += '<div id="sync-status-box" class="feedback-box fb-info">⏳ Đang gửi dữ liệu điểm về Google Sheets...</div>';
+        html += '<div style="margin-top:12px;font-size:13px;color:#475569;text-align:center;">Đang hiển thị đúng <b>' + state.questions.length + '/' + state.questions.length + ' câu</b> trong đề bạn vừa làm (đã rút 50% từ ngân hàng ' + questionBank.length + ' câu).</div>';
+        html += '<div style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="startExam(true)">🔄 LÀM ĐỀ MỚI (BỐC NGẪU NHIÊN 50% CÂU KHÁC)</button></div>';
+
+        html += '<div style="margin-top:16px;"><div style="font-weight:700;font-size:14px;">📊 Lịch sử các lần làm bài này của bạn:</div>';
+        html += '<table class="history-table"><thead><tr><th>Lần</th><th>Điểm /10</th><th>Chi tiết</th><th>Thời gian</th></tr></thead><tbody>';
+        res.history.forEach(function (h, idx) {
+          var s10 = h.score10 != null ? h.score10 : Number(((h.percentage || 0) / 10).toFixed(2));
+          html += '<tr><td>Lần ' + (idx + 1) + '</td><td><b>' + s10 + '</b></td><td style="font-size:12px;">' + escapeHtml(h.partBreakdown || (h.percentage + "%")) + '</td><td>' + h.durationSeconds + 's</td></tr>';
+        });
+        html += '</tbody></table></div>';
+        html += '</div>';
+      }
+
+      html += '<div class="card">';
+      html += '<div style="font-weight:700;font-size:14px;color:#1e293b;">🧭 Bảng điều hướng câu hỏi (Bấm số câu để di chuyển nhanh):</div>';
+      html += '<div class="palette-grid">';
+      state.questions.forEach(function (q, i) {
+        var cls = "pal-btn";
+        if (isGraded) {
+          var g = gradeQuestion(q, state.answers[q.id]);
+          cls += g.status === "correct" ? " graded-right" : (g.status === "partial" ? " graded-partial" : " graded-wrong");
+        } else {
+          var st = getQuestionAnswerState(q);
+          if (st === "done") cls += " answered";
+          else if (st === "partial") cls += " partial";
+        }
+        html += '<button type="button" id="pal-btn-' + i + '" class="' + cls + '" onclick="scrollToQuestion(' + i + ')">' + (i + 1) + '</button>';
+      });
+      html += '</div></div>';
+
+      var lastType = "";
+      var partHeaders = {
+        mcq: { title: "PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN", sub: "Mỗi câu chỉ chọn 01 phương án đúng nhất." },
+        tf: { title: "PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI", sub: "Chọn Đúng hoặc Sai cho từng ý a), b), c), d). Điểm bậc thang GDPT 2018: 1 ý (0,1đ) • 2 ý (0,25đ) • 3 ý (0,5đ) • 4 ý (1,0đ)." },
+        short: { title: "PHẦN III. TRẮC NGHIỆM TRẢ LỜI NGẮN", sub: "Nhập giá trị số (dùng nút [−] và [,] nếu cần). Không ghi đơn vị đo vào ô đáp án." }
+      };
+
+      state.questions.forEach(function (q, i) {
+        if (q.type !== lastType) {
+          lastType = q.type;
+          var ph = partHeaders[q.type] || { title: "CÂU HỎI", sub: "" };
+          html += '<div class="section-title">' + ph.title + (ph.sub ? '<div class="section-sub">' + ph.sub + '</div>' : '') + '</div>';
+        }
+
+        var ans = state.answers[q.id];
+        var lvBucket = getLevelBucket(q);
+        var levelLabel = lvBucket === "vd" ? "Vận dụng" : (lvBucket === "hieu" ? "Hiểu" : "Biết");
+        var gradedBadge = "";
+        var gRes = null;
+
+        if (isGraded) {
+          gRes = gradeQuestion(q, ans);
+          if (q.type === "tf" && q.isCluster) {
+            if (gRes.status === "correct") {
+              gradedBadge = '<span class="badge badge-green">✓ ĐÚNG ' + gRes.rightSubs + '/' + gRes.totalSubs + ' Ý (+' + gRes.earned + 'đ)</span>';
+            } else if (gRes.status === "partial") {
+              gradedBadge = '<span class="badge badge-amber">◐ ĐÚNG ' + gRes.rightSubs + '/' + gRes.totalSubs + ' Ý (+' + gRes.earned + 'đ)</span>';
+            } else if (gRes.status === "blank") {
+              gradedBadge = '<span class="badge badge-red">⚪ BỎ TRỐNG (0đ)</span>';
+            } else {
+              gradedBadge = '<span class="badge badge-red">✗ ĐÚNG 0/' + gRes.totalSubs + ' Ý (0đ)</span>';
+            }
+          } else {
+            gradedBadge = gRes.status === "correct" ? '<span class="badge badge-green">✓ CHÍNH XÁC</span>' :
+                          gRes.status === "blank" ? '<span class="badge badge-red">⚪ BỎ TRỐNG</span>' :
+                          '<span class="badge badge-red">✗ CHƯA ĐÚNG</span>';
+          }
+        }
+
+        html += '<div class="q-card" id="q-card-' + i + '">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">';
+        html += '<div><span class="badge badge-blue">Câu ' + (i + 1) + '</span> <span class="badge badge-slate">Mức: ' + levelLabel + '</span></div>';
+        html += gradedBadge;
+        html += '</div>';
+
+        html += '<div class="q-text">' + normalizeMath(q.question) + '</div>';
+
+        if (q.type === "mcq") {
+          html += '<div class="options-list">';
+          q.options.forEach(function (optText, oIdx) {
+            var btnCls = "opt-btn";
+            var tagHtml = "";
+            if (!isGraded) {
+              if (ans === oIdx) {
+                btnCls += " opt-selected";
+                tagHtml = '<span class="opt-tag tag-selected">Đã chọn</span>';
+              }
+            } else if (SHOW_EXPLANATION_AFTER_SUBMIT) {
+              if (oIdx === q.correct) {
+                btnCls += " opt-correct";
+                tagHtml = '<span class="opt-tag tag-correct">✓ ĐÁP ÁN ĐÚNG</span>';
+              } else if (ans === oIdx) {
+                btnCls += " opt-wrong";
+                tagHtml = '<span class="opt-tag tag-wrong">✗ Bạn chọn</span>';
+              }
+            } else {
+              if (ans === oIdx) {
+                btnCls += (oIdx === q.correct) ? " opt-correct" : " opt-wrong";
+                tagHtml = (oIdx === q.correct) ? '<span class="opt-tag tag-correct">✓ Đúng</span>' : '<span class="opt-tag tag-wrong">✗ Sai</span>';
+              }
+            }
+            html += '<button type="button" id="q-' + q.id + '-opt-' + oIdx + '" class="' + btnCls + '" ' + (isGraded ? "disabled" : "") + ' onclick="chooseMcq(\'' + q.id + '\',' + oIdx + ')">';
+            html += '<span><b>' + (letters[oIdx] || "") + '.</b> ' + normalizeMath(optText) + '</span>';
+            html += '<span id="q-' + q.id + '-tag-' + oIdx + '">' + tagHtml + '</span>';
+            html += '</button>';
+          });
+          html += '</div>';
+        } else if (q.type === "tf" && q.isCluster) {
+          var userArr = Array.isArray(ans) ? ans : [];
+          html += '<div class="tf-cluster-list">';
+          q.statements.forEach(function (st, sIdx) {
+            var uVal = userArr[sIdx];
+            var rowCls = "tf-stmt-row";
+            var isSubOk = (uVal !== null && uVal !== undefined && Boolean(uVal) === Boolean(st.correct));
+            if (isGraded) {
+              rowCls += isSubOk ? " stmt-correct" : " stmt-wrong";
+            }
+
+            html += '<div class="' + rowCls + '">';
+            html += '<div class="tf-stmt-top">';
+            html += '<div class="tf-stmt-text"><b>' + (subLetters[sIdx] || (sIdx + 1)) + ')</b> ' + normalizeMath(st.text) + '</div>';
+            html += '<div class="tf-stmt-btns">';
+            [true, false].forEach(function (v) {
+              var k = v ? "t" : "f";
+              var lbl = v ? "Đúng" : "Sai";
+              var mCls = "tf-mini-btn";
+              if (!isGraded) {
+                if (uVal === v) mCls += " opt-selected";
+              } else if (SHOW_EXPLANATION_AFTER_SUBMIT) {
+                if (v === st.correct) mCls += " opt-correct";
+                else if (uVal === v) mCls += " opt-wrong";
+              } else {
+                if (uVal === v) mCls += (v === st.correct) ? " opt-correct" : " opt-wrong";
+              }
+              html += '<button type="button" id="q-' + q.id + '-sub-' + sIdx + '-' + k + '" class="' + mCls + '" ' + (isGraded ? "disabled" : "") + ' onclick="chooseTfSub(\'' + q.id + '\',' + sIdx + ',' + v + ')">' + lbl + '</button>';
+            });
+            html += '</div></div>';
+
+            if (isGraded && SHOW_EXPLANATION_AFTER_SUBMIT) {
+              var uLabel = (uVal === null || uVal === undefined) ? "Chưa chọn" : (uVal ? "Đúng" : "Sai");
+              var cLabel = st.correct ? "ĐÚNG" : "SAI";
+              html += '<div class="tf-stmt-exp">';
+              html += '<b>Đáp án: ' + cLabel + '</b> (Bạn chọn: ' + uLabel + ')';
+              if (st.explanation) html += ' — ' + normalizeMath(st.explanation);
+              html += '</div>';
+            }
+            html += '</div>';
+          });
+          html += '</div>';
+        } else if (q.type === "tf") {
+          html += '<div class="tf-grid">';
+          [true, false].forEach(function (val) {
+            var key = val ? "t" : "f";
+            var label = val ? "ĐÚNG" : "SAI";
+            var btnCls = "opt-btn tf-btn";
+            var tagHtml = "";
+            if (!isGraded) {
+              if (ans === val) {
+                btnCls += " opt-selected";
+                tagHtml = '<span class="opt-tag tag-selected">Đã chọn</span>';
+              }
+            } else if (SHOW_EXPLANATION_AFTER_SUBMIT) {
+              if (val === q.correct) {
+                btnCls += " opt-correct";
+                tagHtml = '<span class="opt-tag tag-correct">✓ ĐÁP ÁN ĐÚNG</span>';
+              } else if (ans === val) {
+                btnCls += " opt-wrong";
+                tagHtml = '<span class="opt-tag tag-wrong">✗ Bạn chọn</span>';
+              }
+            } else {
+              if (ans === val) {
+                btnCls += (val === q.correct) ? " opt-correct" : " opt-wrong";
+                tagHtml = (val === q.correct) ? '<span class="opt-tag tag-correct">✓ Đúng</span>' : '<span class="opt-tag tag-wrong">✗ Sai</span>';
+              }
+            }
+            html += '<button type="button" id="q-' + q.id + '-tf-' + key + '" class="' + btnCls + '" ' + (isGraded ? "disabled" : "") + ' onclick="chooseTfSingle(\'' + q.id + '\',' + val + ')">';
+            html += '<span>' + label + '</span> <span id="q-' + q.id + '-tftag-' + key + '">' + tagHtml + '</span>';
+            html += '</button>';
+          });
+          html += '</div>';
+        } else if (q.type === "short") {
+          var sVal = String(ans || "");
+          var fCls = "short-field";
+          if (!isGraded) {
+            if (sVal.length > 0) fCls += " has-val";
+          } else {
+            fCls += (gRes && gRes.status === "correct") ? " box-correct" : " box-wrong";
+          }
+          html += '<div class="short-input-wrap">';
+          html += '<input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="8" id="short-inp-' + q.id + '" class="' + fCls + '" placeholder="Nhập số..." value="' + escapeHtml(sVal) + '" ' + (isGraded ? "disabled" : "") + ' oninput="onShortFieldInput(\'' + q.id + '\', this)" onchange="onShortFieldInput(\'' + q.id + '\', this)">';
+          if (!isGraded) {
+            html += '<button type="button" class="short-helper-btn" title="Thêm/bỏ dấu trừ" onclick="insertShortHelper(\'' + q.id + '\', \'-\')">−</button>';
+            html += '<button type="button" class="short-helper-btn" title="Thêm dấu phẩy thập phân" onclick="insertShortHelper(\'' + q.id + '\', \',\')">,</button>';
+            html += '<button type="button" class="short-helper-btn" title="Xóa ký tự cuối" onclick="insertShortHelper(\'' + q.id + '\', \'BS\')">⌫</button>';
+          }
+          html += '</div>';
+          if (!isGraded) {
+            html += '<div class="short-hint">💡 Mẹo điện thoại: Bấm nút <b>[−]</b> để nhập số âm, bấm <b>[,]</b> để nhập số thập phân (chấp nhận cả dấu chấm và dấu phẩy).</div>';
+          }
+          if (isGraded && SHOW_EXPLANATION_AFTER_SUBMIT) {
+            var yourTxt = sVal ? escapeHtml(sVal) : "<i>Bỏ trống</i>";
+            if (gRes && gRes.status !== "correct") {
+              html += '<div class="feedback-box fb-success">Bạn nhập: <b>' + yourTxt + '</b> • ✓ Đáp án chính xác: <b>' + escapeHtml(q.correct) + '</b></div>';
+            }
+          }
+        }
+
+        if (isGraded && SHOW_EXPLANATION_AFTER_SUBMIT && q.explanation) {
+          html += '<div class="feedback-box fb-info"><b>📘 Lời giải chi tiết:</b><br>' + normalizeMath(q.explanation) + '</div>';
+        } else if (isGraded && !SHOW_EXPLANATION_AFTER_SUBMIT && i === 0) {
+          html += '<div class="feedback-box fb-warn">🔒 Giáo viên đang bật chế độ <b>Ẩn đáp án & lời giải chi tiết</b> để bảo mật đề kiểm tra.</div>';
+        }
+
+        html += '</div>';
+      });
+
+      if (!isGraded) {
+        html += '<div class="card" style="text-align:center;">';
+        html += '<button type="button" class="btn btn-submit" style="width:100%;font-size:17px;" onclick="openSubmitConfirmModal()">📥 NỘP BÀI & CHẤM ĐIỂM</button>';
+        html += '</div>';
+      }
+
+      document.getElementById("app-root").innerHTML = html;
+      updateHeaderAndPalette();
+      renderMath(document.getElementById("app-root"));
+    }
+
+    // 11. Nạp bất đồng bộ KaTeX & Confetti sau khi trang đã hiển thị
+    (function loadOptionalEnhancements() {
+      try {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css";
+        document.head.appendChild(link);
+
+        var kScript = document.createElement("script");
+        kScript.src = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js";
+        kScript.async = true;
+        kScript.onload = function () { renderMath(document.body); };
+        document.head.appendChild(kScript);
+
+        var cScript = document.createElement("script");
+        cScript.src = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js";
+        cScript.async = true;
+        document.head.appendChild(cScript);
+      } catch (e) {}
+    })();
+
+    (function bootstrap() {
+      try {
+        questionBank = safeParseQuestionBank();
+        renderWelcome();
+      } catch (err) {
+        document.getElementById("app-root").innerHTML =
+          '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;"><b>Lỗi nạp ngân hàng câu hỏi:</b> ' +
+          escapeHtml(String(err.message || err)) + '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
