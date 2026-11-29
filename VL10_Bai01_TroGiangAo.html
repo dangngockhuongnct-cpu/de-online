@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Vật lí 10 - Bài 1: Làm quen với Vật lí - Trợ giảng ảo Vật lí</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-bg: #f0fdfa;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --success-border: #22c55e;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #ef4444;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --warning-border: #f59e0b;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 14px 14px 84px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .progress-track {
+      max-width: 880px;
+      margin: 8px auto 0;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #0d9488);
+      transition: width 0.35s ease;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-teal { background: #ccfbf1; color: #115e59; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-slate { background: #e2e8f0; color: #334155; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-teal {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.24);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.24);
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-soft {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1.5px solid #bfdbfe;
+    }
+    .btn-warn-soft {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      min-height: 34px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .form-group { margin-bottom: 14px; text-align: left; }
+    .form-label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; color: #1e293b; }
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .mode-card {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .mode-card:hover { border-color: #3b82f6; background: #f8fafc; }
+    .mode-card.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+    }
+    .mode-title { font-weight: 800; font-size: 15.5px; color: #0f172a; margin-bottom: 4px; }
+    .mode-desc { font-size: 13px; color: #475569; line-height: 1.45; }
+
+    /* Bong bóng thầy giảng */
+    .tutor-beat {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+    .tutor-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.2);
+    }
+    .tutor-bubble {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 4px 16px 16px 16px;
+      padding: 14px 16px;
+    }
+    .tutor-bubble-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .tutor-speaker { font-size: 12.5px; font-weight: 800; color: #1e40af; }
+    .tutor-text { font-size: 15.8px; color: #0f172a; line-height: 1.65; }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .speak-btn.speaking {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .help-drawer {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      font-size: 14.5px;
+      color: #78350f;
+    }
+
+    /* Khu vực trực quan hóa */
+    .visual-box {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+    .visual-nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .vnode-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #99f6e4;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .vnode-btn.active {
+      border-color: #0f766e;
+      background: #ccfbf1;
+      color: #115e59;
+    }
+    .vnode-detail {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #5eead4;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    /* Chốt chặn câu hỏi & phương án */
+    .checkpoint-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+    }
+    .options-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 15.5px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.12s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #3b82f6; background: #f8fafc; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.opt-selected { border-color: #2563eb !important; background: #dbeafe !important; color: #1e3a8a !important; font-weight: 700; }
+    .opt-btn.opt-correct { border-color: #16a34a !important; background: #dcfce7 !important; color: #14532d !important; font-weight: 700; }
+    .opt-btn.opt-wrong { border-color: #dc2626 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+
+    /* Thẻ chốt kiến thức mục */
+    .summary-card {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f0fdf4, #ffffff);
+      border: 2px solid #22c55e;
+    }
+    .summary-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .formula-box {
+      background: #ffffff;
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 10px 0;
+    }
+    .formula-expr {
+      font-size: 19px;
+      font-weight: 800;
+      color: #1e3a8a;
+      text-align: center;
+      padding: 6px 0;
+    }
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .var-table th, .var-table td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .var-table th { background: #f1f5f9; font-weight: 700; color: #1e293b; }
+
+    .trap-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+      font-size: 14px;
+    }
+
+    /* Ví dụ mẫu mở từng lớp */
+    .step-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 15px;
+      color: #1e293b;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .step-btn.opened { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+    .step-body {
+      padding: 12px 14px;
+      border: 1.5px solid #bfdbfe;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      background: #ffffff;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    /* Giao diện Đúng/Sai 4 ý và Trả lời ngắn */
+    .tf-cluster-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .tf-stmt-row {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .tf-stmt-row.stmt-correct { border-color: #22c55e; background: #f0fdf4; }
+    .tf-stmt-row.stmt-wrong { border-color: #ef4444; background: #fef2f2; }
+    .tf-stmt-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tf-stmt-text { flex: 1 1 240px; font-size: 15px; }
+    .tf-stmt-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .tf-mini-btn {
+      min-width: 72px;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tf-mini-btn.opt-selected { border-color: #2563eb !important; background: #2563eb !important; color: #ffffff !important; }
+    .tf-mini-btn.opt-correct { border-color: #16a34a !important; background: #16a34a !important; color: #ffffff !important; }
+    .tf-mini-btn.opt-wrong { border-color: #dc2626 !important; background: #fee2e2 !important; color: #991b1b !important; text-decoration: line-through; }
+
+    .short-input-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .short-field {
+      flex: 1 1 160px;
+      max-width: 230px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      font-size: 19px;
+      font-weight: 800;
+      font-family: inherit;
+    }
+    .short-field.box-correct { border-color: #16a34a !important; background: #dcfce7 !important; color: #14532d !important; }
+    .short-field.box-wrong { border-color: #dc2626 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+    .short-helper-btn {
+      min-width: 44px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .fb-info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+    .fb-warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+    .fb-success { background: #f0fdf4; border: 1.5px solid #86efac; color: #14532d; }
+    .fb-danger { background: #fef2f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+
+    .locked-card {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      color: #64748b;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .section-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+      text-align: center;
+    }
+    .summary-tile {
+      background: #f8fafc;
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Modal Sổ tay & In PDF */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f8fafc;
+    }
+
+    /* Fallback công thức toán ngoại tuyến */
+    .math-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 2px; }
+    .math-frac-num { border-bottom: 1.5px solid currentColor; padding: 0 3px; line-height: 1.15; }
+    .math-frac-den { padding: 0 3px; line-height: 1.15; }
+    .math-sqrt { display: inline-flex; align-items: stretch; }
+    .math-sqrt-stem { font-weight: 700; margin-right: 1px; }
+    .math-sqrt-body { border-top: 1.5px solid currentColor; padding: 0 2px; }
+    .math-overline { text-decoration: overline; }
+    .math-vec { position: relative; display: inline-block; }
+    .math-vec::before { content: "→"; position: absolute; top: -0.65em; left: 0; right: 0; text-align: center; font-size: 0.75em; }
+
+    /* Bố cục bản in Vector A4 xuất PDF sạch đẹp */
+    #print-sheet { display: none; }
+    .print-sec-block {
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    @media (max-width: 560px) {
+      .mode-grid { grid-template-columns: 1fr; }
+      .card { padding: 15px; }
+      .tutor-avatar { width: 34px; height: 34px; font-size: 16px; }
+      .tf-stmt-btns { width: 100%; }
+      .tf-mini-btn { flex: 1; }
+    }
+
+    @media print {
+      @page { size: A4; margin: 14mm 15mm; }
+      body { background: #ffffff !important; color: #000000 !important; font-size: 12.5pt !important; line-height: 1.5 !important; }
+      #sticky-header, #app-root, #notebook-modal, #js-blocked-warning { display: none !important; }
+      #print-sheet { display: block !important; }
+      .print-sec-block, .formula-box, .var-table { page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div id="js-blocked-warning" style="background:#fef2f2;border:2px solid #dc2626;color:#7f1d1d;padding:16px;margin:12px;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;">
+    <strong style="font-size:16px;display:block;margin-bottom:6px;">⚠️ Trình xem hiện tại đang khóa nút bấm (JavaScript)</strong>
+    <div style="font-size:14px;">
+      • <b>Android (Zalo / Tệp):</b> Bấm dấu <b>3 chấm (⋮)</b> góc trên phải → chọn <b>"Mở bằng Chrome"</b>.<br>
+      • <b>iPhone (Zalo / Tệp):</b> Mở đường link web giáo viên gửi bằng <b>Safari</b>, hoặc bấm Chia sẻ (↑) → mở bằng <b>Documents</b>.
+    </div>
+  </div>
+
+  <div id="sticky-header" class="sticky-header" style="display:none;">
+    <div class="header-inner">
+      <div>
+        <div style="font-weight:800;font-size:14px;color:#0f172a;" id="hdr-student">Học sinh</div>
+        <div style="font-size:12px;color:#475569;" id="hdr-progress-text">Tiến độ: 0%</div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="hdr-speed-btn" class="btn btn-soft btn-sm" onclick="cycleSpeechRate()" title="Đổi tốc độ giọng đọc">🔊 1.0x</button>
+        <button type="button" id="hdr-notebook-btn" class="btn btn-teal btn-sm" onclick="openNotebookModal()">📓 Sổ tay (0/0)</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportLessonPdf()">📄 Xuất PDF</button>
+      </div>
+    </div>
+    <div class="progress-track"><div id="hdr-progress-bar" class="progress-fill" style="width:0%;"></div></div>
+  </div>
+
+  <div class="container" id="app-root">
+    <div class="card" style="text-align:center;color:#475569;">Đang khởi tạo Trợ giảng ảo Vật lí...</div>
+  </div>
+
+  <!-- Modal Sổ tay kiến thức tích lũy -->
+  <div id="notebook-modal" class="modal-backdrop" onclick="if(event.target===this) closeNotebookModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size:16.5px;color:#0f172a;">📓 Sổ tay kiến thức trọng tâm tích lũy</strong>
+          <div id="nb-subtitle" style="font-size:12.5px;color:#475569;"></div>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" onclick="closeNotebookModal()">✕ Đóng</button>
+      </div>
+      <div class="modal-body" id="nb-content"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeNotebookModal()">Học tiếp</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportLessonPdf()">📄 Xuất file PDF để học</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung bản in PDF khổ A4 (chỉ hiển thị khi in/xuất PDF) -->
+  <div id="print-sheet"></div>
+
+  <script type="application/json" id="lesson-data-json">{
+  "schoolName": "TRƯỜNG THPT NGUYỄN CHÍ THANH - TÂY NINH",
+  "teacherName": "Thầy Đặng Ngọc Khương (Trợ giảng ảo)",
+  "textbook": "SGK Vật lí 10 — Kết nối tri thức với cuộc sống (Chương I: Mở đầu)",
+  "estimatedMinutes": 18,
+  "objectives": [
+    "Nêu được đối tượng nghiên cứu và mục tiêu của môn Vật lí; liệt kê được các lĩnh vực nghiên cứu chính.",
+    "Phân tích được sự ảnh hưởng của Vật lí đối với đời sống, kĩ thuật và 4 cuộc Cách mạng công nghiệp.",
+    "Phân biệt được 3 giai đoạn phát triển chính của Vật lí học; nêu được mối quan hệ giữa phương pháp thực nghiệm và phương pháp lí thuyết.",
+    "Trình bày được 5 bước của phương pháp thực nghiệm và phân loại được 3 loại mô hình vật lí thường gặp."
+  ],
+  "warmup": {
+    "localTag": "Thực tế Tây Ninh",
+    "scenario": "Cuối tuần, em cùng gia đình đi tuyến cáp treo lên đỉnh Núi Bà Đen (Tây Ninh). Ngồi trong cabin lơ lửng giữa mây trời, em mở điện thoại thông minh chụp ảnh, bật định vị GPS xem độ cao và nhắn tin gửi về cho bạn qua mạng 5G.",
+    "question": "Đằng sau hai trải nghiệm quen thuộc ấy (hệ thống cáp treo và chiếc điện thoại thông minh), Vật lí học đóng vai trò trực tiếp ở những khâu nào?",
+    "options": [
+      "Chỉ liên quan đến phần dây cáp thép chịu lực của cabin, còn điện thoại thuộc về Tin học.",
+      "Đóng vai trò nền tảng cho cả hai: cơ học và điện từ học vận hành cáp treo; bán dẫn, quang học và sóng điện từ tạo nên điện thoại thông minh.",
+      "Chỉ liên quan đến màn hình phát sáng của điện thoại, còn động cơ cáp treo là của ngành Cơ khí thuần túy.",
+      "Vật lí chỉ nghiên cứu các hiện tượng tự nhiên ngoài trời như sấm sét, mưa gió chứ không nghiên cứu thiết bị nhân tạo."
+    ],
+    "correct": 1,
+    "reveal": "Chính xác! Từ động cơ điện kéo cabin cáp treo vượt dốc Núi Bà Đen (Cơ học & Điện từ học) đến vi mạch bán dẫn, màn hình cảm ứng điện dung và sóng vô tuyến 5G trên chiếc điện thoại thông minh đều là thành quả ứng dụng trực tiếp của Vật lí học."
+  },
+  "visual": {
+    "type": "interactive_nodes",
+    "title": "Bản đồ Toàn cảnh Vật lí học (SGK Kết nối tri thức)",
+    "instruction": "Bấm lần lượt vào 4 thẻ bên dưới sơ đồ để khám phá bức tranh toàn cảnh của Bài 1 trước khi đi sâu vào từng mục.",
+    "svgMarkup": "<svg viewBox=\"0 0 720 260\" width=\"100%\" style=\"max-width:680px;height:auto;font-family:sans-serif;\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <linearGradient id=\"hubGrad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#1d4ed8\"/>\n      <stop offset=\"100%\" stop-color=\"#0f766e\"/>\n    </linearGradient>\n  </defs>\n  <line x1=\"360\" y1=\"130\" x2=\"155\" y2=\"55\" stroke=\"#0d9488\" stroke-width=\"3\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"360\" y1=\"130\" x2=\"565\" y2=\"55\" stroke=\"#2563eb\" stroke-width=\"3\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"360\" y1=\"130\" x2=\"155\" y2=\"205\" stroke=\"#d97706\" stroke-width=\"3\" stroke-dasharray=\"5,4\"/>\n  <line x1=\"360\" y1=\"130\" x2=\"565\" y2=\"205\" stroke=\"#16a34a\" stroke-width=\"3\" stroke-dasharray=\"5,4\"/>\n  <rect x=\"255\" y=\"92\" width=\"210\" height=\"76\" rx=\"18\" fill=\"url(#hubGrad)\"/>\n  <text x=\"360\" y=\"125\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"16\" font-weight=\"800\">VẬT LÍ HỌC (LỚP 10)</text>\n  <text x=\"360\" y=\"148\" text-anchor=\"middle\" fill=\"#dbeafe\" font-size=\"12\" font-weight=\"600\">Kết nối tri thức với cuộc sống</text>\n  <rect x=\"25\" y=\"20\" width=\"250\" height=\"66\" rx=\"12\" fill=\"#ffffff\" stroke=\"#0d9488\" stroke-width=\"2.5\"/>\n  <text x=\"150\" y=\"47\" text-anchor=\"middle\" fill=\"#115e59\" font-size=\"13.5\" font-weight=\"800\">I. Đối tượng &amp; Mục tiêu</text>\n  <text x=\"150\" y=\"68\" text-anchor=\"middle\" fill=\"#334155\" font-size=\"12\">Chất, trường &amp; năng lượng (Vi mô → Vĩ mô)</text>\n  <rect x=\"445\" y=\"20\" width=\"250\" height=\"66\" rx=\"12\" fill=\"#ffffff\" stroke=\"#2563eb\" stroke-width=\"2.5\"/>\n  <text x=\"570\" y=\"47\" text-anchor=\"middle\" fill=\"#1e40af\" font-size=\"13.5\" font-weight=\"800\">II. 3 Giai đoạn phát triển</text>\n  <text x=\"570\" y=\"68\" text-anchor=\"middle\" fill=\"#334155\" font-size=\"12\">Tiền vật lí → Cổ điển → Hiện đại</text>\n  <rect x=\"25\" y=\"174\" width=\"250\" height=\"66\" rx=\"12\" fill=\"#ffffff\" stroke=\"#d97706\" stroke-width=\"2.5\"/>\n  <text x=\"150\" y=\"201\" text-anchor=\"middle\" fill=\"#92400e\" font-size=\"13.5\" font-weight=\"800\">III. Vai trò &amp; 4 Cuộc CMCN</text>\n  <text x=\"150\" y=\"222\" text-anchor=\"middle\" fill=\"#334155\" font-size=\"12\">Hơi nước → Điện → Bán dẫn → Lượng tử/AI</text>\n  <rect x=\"445\" y=\"174\" width=\"250\" height=\"66\" rx=\"12\" fill=\"#ffffff\" stroke=\"#16a34a\" stroke-width=\"2.5\"/>\n  <text x=\"570\" y=\"201\" text-anchor=\"middle\" fill=\"#166534\" font-size=\"13.5\" font-weight=\"800\">IV. Phương pháp &amp; Mô hình</text>\n  <text x=\"570\" y=\"222\" text-anchor=\"middle\" fill=\"#334155\" font-size=\"12\">5 bước thực nghiệm + 3 loại mô hình</text>\n</svg>",
+    "nodes": [
+      {
+        "icon": "🔭",
+        "label": "1. Đối tượng & Mục tiêu",
+        "detail": "Vật lí nghiên cứu các dạng vận động của vật chất (gồm cả chất và trường) cùng năng lượng ở mọi cấp độ từ hạt vi mô đến vũ trụ vĩ mô, nhằm tìm ra các quy luật tổng quát nhất chi phối tự nhiên."
+      },
+      {
+        "icon": "⏳",
+        "label": "2. Lịch sử 3 Giai đoạn",
+        "detail": "Đi từ Tiền vật lí (suy luận chủ quan cổ đại) sang Vật lí cổ điển (thí nghiệm định lượng từ thế kỉ XVII) và bứt phá thành Vật lí hiện đại (Thuyết tương đối & Cơ học lượng tử từ cuối thế kỉ XIX)."
+      },
+      {
+        "icon": "⚙️",
+        "label": "3. 4 Cuộc CMCN",
+        "detail": "Mỗi cuộc Cách mạng công nghiệp đều bùng nổ từ một đột phá Vật lí: Động cơ hơi nước (lần 1) → Cảm ứng điện từ (lần 2) → Bán dẫn & Laser (lần 3) → Vật lí lượng tử & Vật liệu nano (lần 4)."
+      },
+      {
+        "icon": "🧪",
+        "label": "4. Phương pháp & Mô hình",
+        "detail": "Kết hợp chặt chẽ giữa Phương pháp thực nghiệm (5 bước chuẩn) và Phương pháp lí thuyết, đồng thời sử dụng 3 loại mô hình vật lí (vật chất, lí thuyết, toán học) để giải quyết vấn đề."
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "code": "I",
+      "title": "Đối tượng nghiên cứu của Vật lí và mục tiêu của môn Vật lí",
+      "beats": [
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Chào em! Chúng ta bắt đầu với câu hỏi cốt lõi nhất: Vật lí học nghiên cứu cái gì? Theo SGK Kết nối tri thức, đối tượng nghiên cứu của Vật lí gồm các dạng vận động của vật chất (gồm cả chất và trường) và năng lượng. Phạm vi nghiên cứu trải rộng từ thế giới vi mô (hạt cơ bản, hạt nhân, nguyên tử, phân tử) đến thế giới vĩ mô (vật thể hằng ngày, Trái Đất, các hành tinh, thiên hà và vũ trụ).",
+          "helpTitle": "Em chưa hiểu thế giới vi mô và vĩ mô khác nhau thế nào",
+          "helpEveryday": "Hãy tưởng tượng em nhìn một giọt nước trên lá cây: mắt thường thấy cả giọt nước chuyển động lăn tròn — đó là cấp độ vĩ mô. Nhưng nếu có kính hiển vi siêu mạnh phóng to hàng trăm triệu lần để thấy các phân tử nước và các nguyên tử bên trong — đó chính là thế giới vi mô.",
+          "helpSymbols": [
+            {
+              "symbol": "Chất",
+              "name": "Dạng vật chất có khối lượng nghỉ",
+              "unit": "Ví dụ: không khí, nước, thanh sắt, hạt electron"
+            },
+            {
+              "symbol": "Trường",
+              "name": "Dạng vật chất đặc biệt truyền tương tác giữa các vật",
+              "unit": "Ví dụ: trường hấp dẫn quanh Trái Đất, trường điện từ quanh nam châm/dòng điện"
+            }
+          ]
+        },
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Vậy mục tiêu của môn Vật lí là gì? Đó là khám phá ra quy luật tổng quát nhất chi phối sự vận động của vật chất và năng lượng, cũng như tương tác giữa chúng ở mọi cấp độ. Để dễ nghiên cứu, Vật lí được chia thành các lĩnh vực chính: Cơ học, Nhiệt học, Điện học, Từ học, Quang học, Âm học, Vật lí nguyên tử và hạt nhân, Vật lí lượng tử, Thuyết tương đối.",
+          "helpTitle": "Phân biệt Vật lí với Hóa học và Sinh học",
+          "helpEveryday": "Cùng xét một chiếc đèn pin đang sáng: Vật lí quan tâm dòng điện chạy qua dây dẫn, hiệu điện thế pin và ánh sáng phát ra; Hóa học quan tâm phản ứng oxi hóa - khử tạo chất mới bên trong viên pin; Sinh học nghiên cứu mắt người cảm nhận ánh sáng đó như thế nào."
+        }
+      ],
+      "checkpoint": {
+        "question": "Đối tượng nghiên cứu cốt lõi của Vật lí học là gì?",
+        "options": [
+          "Các phản ứng biến đổi chất này thành chất khác.",
+          "Các dạng vận động của vật chất (chất, trường) và năng lượng.",
+          "Cấu tạo tế bào và quá trình trao đổi chất của sinh vật.",
+          "Các quy luật biến đổi của con số và hình khối trừu tượng."
+        ],
+        "correct": 1,
+        "optionFeedbacks": [
+          "Em đang nhầm sang đối tượng nghiên cứu của môn Hóa học (sự biến đổi chất). Vật lí nghiên cứu vận động của vật chất và năng lượng.",
+          "Hoàn toàn chính xác! Vật lí nghiên cứu các dạng vận động của vật chất (gồm cả chất và trường) cùng năng lượng ở mọi cấp độ.",
+          "Đây là đối tượng nghiên cứu của môn Sinh học, chưa phải Vật lí học.",
+          "Đây là đối tượng của Toán học — công cụ ngôn ngữ hỗ trợ cho Vật lí."
+        ]
+      },
+      "summary": {
+        "title": "Chốt kiến thức Mục I: Đối tượng & Mục tiêu môn Vật lí",
+        "keyPoints": [
+          "Đối tượng nghiên cứu: Các dạng vận động của vật chất (chất, trường) và năng lượng.",
+          "Phạm vi nghiên cứu: Từ thế giới vi mô (hạt nhân, nguyên tử) đến thế giới vĩ mô (vật thể, hành tinh, vũ trụ).",
+          "Mục tiêu: Khám phá ra quy luật tổng quát nhất chi phối sự vận động của vật chất và năng lượng, cũng như tương tác giữa chúng ở mọi cấp độ.",
+          "Các lĩnh vực chính: Cơ, Nhiệt, Điện, Từ, Quang, Âm, Vật lí nguyên tử - hạt nhân, Vật lí lượng tử, Thuyết tương đối."
+        ],
+        "formulas": [],
+        "commonTrap": "Nhiều bạn chỉ nhớ Vật lí nghiên cứu các vật thể nhìn thấy được mà bỏ sót 'trường' (trường hấp dẫn, trường điện từ) và thế giới hạt vi mô."
+      }
+    },
+    {
+      "id": "S2",
+      "code": "II",
+      "title": "Quá trình phát triển của Vật lí",
+      "beats": [
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Lịch sử phát triển của Vật lí trải qua 3 giai đoạn lớn. Giai đoạn 1 gọi là Tiền vật lí (từ khoảng $350$ TCN đến thế kỉ XVI): các nhà triết học như Aristotle tìm hiểu thế giới tự nhiên chủ yếu dựa vào quan sát và suy luận chủ quan, chưa biết dùng thí nghiệm để kiểm chứng.",
+          "helpTitle": "Vì sao suy luận của Aristotle lại sai?",
+          "helpEveryday": "Aristotle thấy hòn đá rơi nhanh hơn chiếc lá nên suy luận chủ quan rằng 'vật nặng luôn rơi nhanh hơn vật nhẹ'. Vì không làm thí nghiệm loại bỏ sức cản không khí, kết luận sai này đã tồn tại suốt gần 2000 năm."
+        },
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Giai đoạn 2 là Vật lí cổ điển (từ thế kỉ XVII đến cuối thế kỉ XIX): mở đầu bằng bước ngoặt vĩ đại của Galileo khi ông lần đầu tiên dùng thí nghiệm định lượng để kiểm tra giả thuyết (thí nghiệm thả rơi tại tháp nghiêng Pisa). Tiếp nối là Isaac Newton xây dựng Cơ học cổ điển và định luật vạn vật hấp dẫn, Faraday và Maxwell hoàn thiện Điện từ học cùng các định luật Nhiệt động lực học."
+        },
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Giai đoạn 3 là Vật lí hiện đại (từ cuối thế kỉ XIX đến nay): ra đời khi Vật lí cổ điển bế tắc trước các hiện tượng ở thế giới hạt vi mô và chuyển động với tốc độ cực lớn. Hai trụ cột lớn của giai đoạn này là Thuyết tương đối (Einstein) và Cơ học lượng tử (Planck, Bohr...), mở ra kỉ nguyên vật lí hạt nhân, chất bán dẫn, laser và vũ trụ học."
+        }
+      ],
+      "checkpoint": {
+        "question": "Bước ngoặt quan trọng nhất đánh dấu sự chuyển mình từ giai đoạn Tiền vật lí sang Vật lí cổ điển ở thế kỉ XVII là gì?",
+        "options": [
+          "Con người bắt đầu dùng thí nghiệm định lượng để kiểm tra giả thuyết thay vì chỉ suy luận chủ quan.",
+          "Sự ra đời của thuyết tương đối hẹp và cơ học lượng tử giải thích thế giới hạt vi mô.",
+          "Việc chế tạo thành công máy tính điện tử và mạng Internet toàn cầu.",
+          "Các nhà triết học cổ đại lần đầu tiên đặt tên cho môn Vật lí."
+        ],
+        "correct": 0,
+        "optionFeedbacks": [
+          "Chuẩn xác! Chính Galileo đã mở đầu kỉ nguyên Vật lí cổ điển bằng phương pháp thực nghiệm kiểm chứng định lượng.",
+          "Thuyết tương đối và cơ học lượng tử là dấu mốc của Vật lí hiện đại (từ cuối thế kỉ XIX), không phải Vật lí cổ điển.",
+          "Máy tính điện tử và Internet thuộc giai đoạn Vật lí hiện đại gắn với cuộc CMCN lần thứ ba.",
+          "Đặt tên và suy luận triết học thuộc giai đoạn Tiền vật lí cổ đại."
+        ]
+      },
+      "summary": {
+        "title": "Chốt kiến thức Mục II: 3 Giai đoạn phát triển của Vật lí",
+        "keyPoints": [
+          "1. Tiền vật lí (350 TCN – TK XVI): Tìm hiểu tự nhiên dựa trên quan sát và suy luận chủ quan (tiêu biểu: Aristotle).",
+          "2. Vật lí cổ điển (TK XVII – cuối TK XIX): Dùng thí nghiệm kiểm tra giả thuyết; hình thành cơ học Newton, nhiệt động lực học, điện từ học Faraday - Maxwell.",
+          "3. Vật lí hiện đại (Cuối TK XIX – nay): Nghiên cứu thế giới vi mô và chuyển động tốc độ rất lớn; trụ cột là Thuyết tương đối và Cơ học lượng tử."
+        ],
+        "formulas": [],
+        "commonTrap": "Hay nhầm lẫn các phát minh của Newton, Faraday, Maxwell vào Vật lí hiện đại — thực chất đây là những đỉnh cao của Vật lí cổ điển."
+      }
+    },
+    {
+      "id": "S3",
+      "code": "III",
+      "title": "Vai trò của Vật lí đối với khoa học, kĩ thuật và công nghệ",
+      "beats": [
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Vật lí được xem là cơ sở của nhiều ngành khoa học tự nhiên (Hóa học, Sinh học, Thiên văn học, Địa lí) và là động lực thúc đẩy trực tiếp cả 4 cuộc Cách mạng công nghiệp (CMCN). Cụ thể: CMCN lần thứ nhất (thế kỉ XVIII) bùng nổ nhờ nghiên cứu nhiệt động lực học chế tạo động cơ hơi nước; CMCN lần thứ hai (cuối thế kỉ XIX) bùng nổ nhờ khám phá hiện tượng cảm ứng điện từ chế tạo máy phát điện, mở ra kỉ nguyên điện khí hóa."
+        },
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Tiếp nối là CMCN lần thứ ba (những năm 1970) dựa trên thành tựu Vật lí bán dẫn, vi mạch và laser để tạo nên máy tính điện tử, tự động hóa và Internet; và CMCN lần thứ tư (đầu thế kỉ XXI) dựa trên Vật lí lượng tử, vật liệu nano, quang tử kết hợp công nghệ số tạo ra trí tuệ nhân tạo (AI) và Internet vạn vật (IoT). Tuy nhiên, việc ứng dụng thành tựu Vật lí không đúng mục đích có thể gây ô nhiễm môi trường, biến đổi khí hậu hoặc hủy diệt sự sống.",
+          "helpTitle": "Giải mã 4 linh kiện Vật lí trong chiếc điện thoại của em",
+          "helpEveryday": "1) Màn hình cảm ứng hoạt động nhờ điện dung (Điện học); 2) Chip xử lý làm từ vật liệu bán dẫn Silicon (Vật lí chất rắn/lượng tử); 3) Camera dùng hệ thấu kính hội tụ và cảm biến quang điện (Quang học); 4) Wifi/5G truyền tin bằng sóng điện từ (Điện từ học)."
+        }
+      ],
+      "checkpoint": {
+        "question": "Thành tựu Vật lí nào giữ vai trò nền tảng trực tiếp dẫn đến cuộc Cách mạng công nghiệp lần thứ hai?",
+        "options": [
+          "Nghiên cứu nhiệt động lực học chế tạo động cơ hơi nước.",
+          "Khám phá hiện tượng cảm ứng điện từ và chế tạo máy phát điện.",
+          "Phát triển vật liệu bán dẫn chế tạo vi mạch máy tính.",
+          "Phát triển vật liệu nano và công nghệ lượng tử phục vụ AI."
+        ],
+        "correct": 1,
+        "optionFeedbacks": [
+          "Động cơ hơi nước là thành tựu cốt lõi của cuộc CMCN lần thứ nhất (thế kỉ XVIII).",
+          "Chính xác! Hiện tượng cảm ứng điện từ (Faraday) mở ra kỉ nguyên điện khí hóa của cuộc CMCN lần thứ hai.",
+          "Vật liệu bán dẫn và vi mạch máy tính là nền tảng của cuộc CMCN lần thứ ba.",
+          "Vật liệu nano và công nghệ lượng tử gắn với cuộc CMCN lần thứ tư."
+        ]
+      },
+      "summary": {
+        "title": "Chốt kiến thức Mục III: Vai trò của Vật lí & 4 Cuộc CMCN",
+        "keyPoints": [
+          "CMCN lần 1 (TK XVIII): Nhiệt động lực học → Động cơ hơi nước (cơ giới hóa sản xuất).",
+          "CMCN lần 2 (Cuối TK XIX): Cảm ứng điện từ → Máy phát điện, động cơ điện (điện khí hóa).",
+          "CMCN lần 3 (Thập niên 1970): Vật lí bán dẫn, laser → Máy tính điện tử, tự động hóa, Internet.",
+          "CMCN lần 4 (Đầu TK XXI): Vật lí lượng tử, vật liệu nano → Trí tuệ nhân tạo (AI), Internet vạn vật (IoT).",
+          "Sử dụng thành tựu Vật lí phải gắn liền với trách nhiệm bảo vệ môi trường và phát triển bền vững."
+        ],
+        "formulas": [],
+        "commonTrap": "Đừng nhầm công nghệ thông tin, máy tính cá nhân (CMCN 3) với trí tuệ nhân tạo AI và vạn vật kết nối IoT (CMCN 4)."
+      }
+    },
+    {
+      "id": "S4",
+      "code": "IV",
+      "title": "Phương pháp nghiên cứu Vật lí",
+      "beats": [
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Để tìm ra chân lí khoa học, các nhà vật lí sử dụng hai phương pháp bổ trợ chặt chẽ cho nhau: Phương pháp thực nghiệm (dùng thí nghiệm để phát hiện kết quả mới hoặc kiểm chứng giả thuyết) và Phương pháp lí thuyết (dùng ngôn ngữ toán học và suy luận logic để xây dựng lí thuyết mới). Hai phương pháp này luôn tương hỗ lẫn nhau: kết quả thực nghiệm đòi hỏi lí thuyết giải thích, còn dự đoán của lí thuyết cần thực nghiệm kiểm chứng."
+        },
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Trong chương trình phổ thông, em cần nắm chắc quy trình 5 bước của Phương pháp thực nghiệm: Bước 1: Xác định vấn đề cần nghiên cứu → Bước 2: Quan sát, thu thập thông tin → Bước 3: Đưa ra dự đoán (giả thuyết) → Bước 4: Thí nghiệm kiểm tra dự đoán → Bước 5: Rút ra kết luận (nếu thí nghiệm bác bỏ dự đoán thì quay lại Bước 3 điều chỉnh giả thuyết)."
+        },
+        {
+          "speaker": "Thầy Đặng Ngọc Khương",
+          "text": "Ngoài ra, để đơn giản hóa các đối tượng phức tạp mà vẫn giữ được bản chất vật lí, người ta dùng Mô hình vật lí. Có 3 loại mô hình vật lí thường gặp: Mô hình vật chất (quả địa cầu, mô hình hệ Mặt Trời), Mô hình lí thuyết (chất điểm, tia sáng, khí lí tưởng) và Mô hình toán học (các phương trình, công thức, đồ thị biểu diễn quy luật vật lí).",
+          "helpTitle": "Phân biệt nhanh 3 loại mô hình vật lí",
+          "helpEveryday": "1) Mô hình vật chất: Cầm nắm, nhìn tận mắt được (ví dụ: mô hình động cơ đốt trong thu nhỏ trong phòng thí nghiệm). 2) Mô hình lí thuyết: Khái niệm trừu tượng hóa (coi ô tô chạy từ Tây Ninh đi TP.HCM như một 'chất điểm' không kích thước). 3) Mô hình toán học: Công thức $s = v \\cdot t$ hoặc đồ thị tọa độ - thời gian."
+        }
+      ],
+      "checkpoint": {
+        "question": "Trong quy trình 5 bước của phương pháp thực nghiệm, ngay sau bước 'Đưa ra dự đoán (giả thuyết)', nhà nghiên cứu phải thực hiện bước nào?",
+        "options": [
+          "Công bố ngay dự đoán đó thành định luật vật lí.",
+          "Thiết kế và tiến hành thí nghiệm kiểm tra dự đoán.",
+          "Bỏ qua quan sát thực tế và chuyển sang viết sách giáo khoa.",
+          "Thay đổi số liệu đo đạc cho khớp với dự đoán ban đầu."
+        ],
+        "correct": 1,
+        "optionFeedbacks": [
+          "Chưa đúng! Một giả thuyết chưa qua thí nghiệm kiểm chứng tuyệt đối chưa thể coi là định luật.",
+          "Chính xác! Thí nghiệm kiểm tra dự đoán là bước then chốt để xác nhận hoặc bác bỏ giả thuyết.",
+          "Sai quy trình khoa học; thực nghiệm bắt buộc phải kiểm chứng bằng thí nghiệm.",
+          "Tuyệt đối cấm sửa số liệu trong khoa học — nếu thí nghiệm không khớp giả thuyết, ta phải điều chỉnh giả thuyết."
+        ]
+      },
+      "summary": {
+        "title": "Chốt kiến thức Mục IV: Phương pháp nghiên cứu & Mô hình vật lí",
+        "keyPoints": [
+          "Hai phương pháp nghiên cứu (Thực nghiệm & Lí thuyết) luôn bổ trợ, tương hỗ cho nhau.",
+          "5 bước của Phương pháp thực nghiệm: (1) Xác định vấn đề → (2) Quan sát, thu thập thông tin → (3) Đưa ra dự đoán → (4) Thí nghiệm kiểm tra dự đoán → (5) Rút ra kết luận.",
+          "3 loại Mô hình vật lí: Mô hình vật chất (vật thu nhỏ/phóng to), Mô hình lí thuyết (chất điểm, tia sáng...), Mô hình toán học (công thức, phương trình, đồ thị)."
+        ],
+        "formulas": [],
+        "commonTrap": "Nhầm lẫn 'chất điểm' hay 'tia sáng' là mô hình vật chất — thực chất chúng là mô hình lí thuyết vì không tồn tại vật thể thật có kích thước bằng 0."
+      }
+    }
+  ],
+  "workedExample": {
+    "problem": "Vào thế kỉ XVII, để kiểm chứng nhận định của Aristotle cho rằng 'vật nặng luôn rơi nhanh hơn vật nhẹ', Galileo và các nhà khoa học sau này đã tiến hành thả đồng thời một viên bi sắt nặng và một chiếc lông chim nhẹ trong một ống thủy tinh dài đã rút hết không khí. Hãy phân tích thí nghiệm này theo đúng 5 bước của phương pháp thực nghiệm.",
+    "steps": [
+      {
+        "title": "Bước 1 & 2: Xác định vấn đề và Quan sát thực tế",
+        "content": "• Vấn đề cần nghiên cứu: Yếu tố nào quyết định vật rơi nhanh hay chậm khi buông tay?\n• Quan sát: Trong không khí bình thường, hòn đá rơi chạm đất trước chiếc lông chim, nhưng hai tờ giấy giống hệt nhau — một tờ để phẳng và một tờ vo tròn — lại rơi nhanh chậm khác nhau dù cùng khối lượng."
+      },
+      {
+        "title": "Bước 3: Đưa ra dự đoán (Giả thuyết khoa học)",
+        "content": "• Giả thuyết: Sự rơi nhanh hay chậm khác nhau trong không khí là do lực cản của không khí gây ra. Nếu loại bỏ hoàn toàn không khí, mọi vật nặng nhẹ khác nhau sẽ rơi nhanh như nhau."
+      },
+      {
+        "title": "Bước 4: Thiết kế và tiến hành thí nghiệm kiểm tra",
+        "content": "• Thí nghiệm: Đặt một viên bi sắt và một chiếc lông chim vào ống thủy tinh kín, dùng bơm hút chân không rút hết không khí ra ngoài rồi lật ngược ống cho hai vật cùng bắt đầu rơi."
+      },
+      {
+        "title": "Bước 5: Rút ra kết luận & Bài học phương pháp",
+        "content": "• Kết quả & Kết luận: Viên bi sắt và chiếc lông chim rơi song song và chạm đáy ống cùng một lúc → Giả thuyết được chứng minh là đúng, bác bỏ suy luận chủ quan kéo dài gần 2000 năm của Aristotle."
+      }
+    ],
+    "practice": {
+      "type": "mcq",
+      "question": "Khi tính toán thời gian di chuyển của một cabin cáp treo Núi Bà Đen (dài khoảng $3$ m) trên toàn bộ tuyến cáp dài $3000$ m, kĩ sư coi cabin như một điểm mang toàn bộ khối lượng của nó (gọi là chất điểm). Kĩ sư đã sử dụng loại mô hình vật lí nào?",
+      "options": [
+        "Mô hình vật chất.",
+        "Mô hình lí thuyết.",
+        "Mô hình toán học.",
+        "Mô hình thí nghiệm chân không."
+      ],
+      "correct": 1,
+      "hint": "Khái niệm 'chất điểm' là một sự trừu tượng hóa bỏ qua kích thước thật của vật.",
+      "explanation": "Coi cabin là một 'chất điểm' (bỏ qua kích thước thật so với quãng đường dài) là sử dụng Mô hình lí thuyết."
+    }
+  },
+  "finalQuiz": [
+    {
+      "id": "FQ1",
+      "type": "mcq",
+      "question": "Phát biểu nào sau đây nêu đúng phạm vi và đối tượng nghiên cứu của Vật lí học?",
+      "options": [
+        "Nghiên cứu các dạng vận động của vật chất (chất, trường) và năng lượng từ cấp độ vi mô đến vĩ mô.",
+        "Chỉ nghiên cứu chuyển động cơ học của các vật thể lớn nhìn thấy được bằng mắt thường.",
+        "Nghiên cứu thành phần hóa học và phản ứng tạo thành chất mới trong tự nhiên.",
+        "Chỉ nghiên cứu các hạt hạ nguyên tử trong phòng thí nghiệm hạt nhân."
+      ],
+      "correct": 0,
+      "explanation": "Đối tượng nghiên cứu của Vật lí là các dạng vận động của vật chất (gồm cả chất và trường) và năng lượng, trải rộng từ thế giới vi mô đến vĩ mô."
+    },
+    {
+      "id": "FQ2",
+      "type": "mcq",
+      "question": "Điểm khác biệt cốt lõi về phương pháp nghiên cứu giúp Vật lí cổ điển (từ thế kỉ XVII) vượt qua giai đoạn Tiền vật lí là gì?",
+      "options": [
+        "Sử dụng thí nghiệm để kiểm tra tính đúng đắn của các giả thuyết và suy luận.",
+        "Chỉ dựa vào trực giác và suy luận triết học để giải thích tự nhiên.",
+        "Chỉ nghiên cứu các chuyển động có tốc độ xấp xỉ tốc độ ánh sáng.",
+        "Loại bỏ hoàn toàn vai trò của toán học khỏi việc mô tả hiện tượng."
+      ],
+      "correct": 0,
+      "explanation": "Từ thế kỉ XVII, với sự tiên phong của Galileo, các nhà vật lí bắt đầu dùng thí nghiệm định lượng để kiểm tra giả thuyết thay vì suy luận chủ quan."
+    },
+    {
+      "id": "FQ3",
+      "type": "tf",
+      "question": "Xét các nhận định sau về vai trò và phương pháp nghiên cứu của Vật lí học trong SGK Vật lí 10 (Kết nối tri thức):",
+      "statements": [
+        {
+          "text": "Vật lí học được xem là cơ sở của nhiều ngành khoa học tự nhiên và là động lực thúc đẩy cả 4 cuộc Cách mạng công nghiệp.",
+          "correct": true,
+          "explanation": "Đúng. Từ động cơ hơi nước (CMCN 1), điện khí hóa (CMCN 2), bán dẫn - máy tính (CMCN 3) đến vật liệu nano - lượng tử (CMCN 4) đều bắt nguồn từ các thành tựu Vật lí."
+        },
+        {
+          "text": "Phương pháp thực nghiệm và phương pháp lí thuyết là hai con đường hoàn toàn tách rời, không cần bổ trợ cho nhau.",
+          "correct": false,
+          "explanation": "Sai. Hai phương pháp này luôn tương hỗ lẫn nhau: thực nghiệm kiểm chứng lí thuyết và gợi mở lí thuyết mới; lí thuyết định hướng cho thực nghiệm."
+        },
+        {
+          "text": "Nếu kết quả thí nghiệm ở Bước 4 mâu thuẫn với dự đoán ban đầu, nhà khoa học phải quay lại điều chỉnh giả thuyết chứ không được sửa số liệu.",
+          "correct": true,
+          "explanation": "Đúng. Tính trung thực khách quan của thực nghiệm là tiêu chuẩn tối cao; khi thí nghiệm bác bỏ giả thuyết thì cần đề xuất giả thuyết mới."
+        },
+        {
+          "text": "Việc viết công thức quãng đường đi được $s = v \\cdot t$ thuộc loại mô hình vật chất trong nghiên cứu Vật lí.",
+          "correct": false,
+          "explanation": "Sai. Công thức, phương trình và đồ thị thuộc loại Mô hình toán học, không phải Mô hình vật chất."
+        }
+      ],
+      "explanation": "Ghi nhớ: Vật lí là nền tảng của 4 cuộc CMCN; thực nghiệm và lí thuyết luôn bổ trợ nhau; công thức toán học là mô hình toán học."
+    },
+    {
+      "id": "FQ4",
+      "type": "short",
+      "question": "Theo SGK Vật lí 10 (Kết nối tri thức với cuộc sống), quy trình chuẩn của phương pháp thực nghiệm gồm bao nhiêu bước chính? (Nhập một số nguyên)",
+      "correct": "5",
+      "explanation": "Quy trình phương pháp thực nghiệm gồm 5 bước: (1) Xác định vấn đề cần nghiên cứu → (2) Quan sát, thu thập thông tin → (3) Đưa ra dự đoán → (4) Thí nghiệm kiểm tra dự đoán → (5) Rút ra kết luận."
+    }
+  ]
+}</script>
+  <script id="custom-sim-hook">/* No custom canvas sim */</script>
+
+  <script>
+    (function () {
+      var w = document.getElementById("js-blocked-warning");
+      if (w) w.remove();
+    })();
+
+    window.onerror = function (msg, url, line) {
+      var box = document.getElementById("app-root");
+      if (box) {
+        box.innerHTML = '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;"><b>Lỗi khởi tạo bài giảng:</b> ' +
+          String(msg) + ' (Dòng ' + line + ')</div>';
+      }
+    };
+
+    const LESSON_ID = "VL10_Bai01";
+    const LESSON_TITLE = "Vật lí 10 - Bài 1: Làm quen với Vật lí";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWwsnOvIhuYJf3bFgVRVIJUlIFTnYJM3Yyn4H8quvsbtGLCsbemv6Z1d4sqt6QOVLRBg/exec";
+    const IS_WEBHOOK_READY = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(GOOGLE_SHEET_WEBHOOK_URL);
+
+    const PROFILE_KEY = "nct_physics_student_profile";
+    const PROGRESS_KEY = "nct_tutor_v1_" + LESSON_ID;
+
+    // 1. Bộ nhớ 3 tầng an toàn tuyệt đối
+    window._memStorage = window._memStorage || {};
+    function _readWindowNameStore() {
+      try {
+        if (window.name && window.name.indexOf("__NCT_STORE__:") === 0) {
+          return JSON.parse(window.name.slice(14)) || {};
+        }
+      } catch (e) {}
+      return {};
+    }
+    function _writeWindowNameStore(obj) {
+      try { window.name = "__NCT_STORE__:" + JSON.stringify(obj); } catch (e) {}
+    }
+    const safeStorage = {
+      getItem: function (key) {
+        try {
+          var v = window.localStorage.getItem(key);
+          if (v !== null) return v;
+        } catch (e) {}
+        var wn = _readWindowNameStore();
+        if (Object.prototype.hasOwnProperty.call(wn, key)) return wn[key];
+        return Object.prototype.hasOwnProperty.call(window._memStorage, key) ? window._memStorage[key] : null;
+      },
+      setItem: function (key, value) {
+        var strVal = String(value);
+        window._memStorage[key] = strVal;
+        var wn = _readWindowNameStore();
+        wn[key] = strVal;
+        _writeWindowNameStore(wn);
+        try { window.localStorage.setItem(key, strVal); } catch (e) {}
+      },
+      removeItem: function (key) {
+        delete window._memStorage[key];
+        var wn = _readWindowNameStore();
+        delete wn[key];
+        _writeWindowNameStore(wn);
+        try { window.localStorage.removeItem(key); } catch (e) {}
+      }
+    };
+
+    // 2. Xử lý HTML & LaTeX an toàn đa nền tảng (KaTeX + Fallback ngoại tuyến)
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fallbackLatexToHtml(expr) {
+      if (!expr) return "";
+      var h = escapeHtml(String(expr).trim());
+      var symbolMap = {
+        "\\\\pi\\b": "π", "\\\\omega\\b": "ω", "\\\\Omega\\b": "Ω",
+        "\\\\alpha\\b": "α", "\\\\beta\\b": "β", "\\\\gamma\\b": "γ",
+        "\\\\Delta\\b": "Δ", "\\\\delta\\b": "δ", "\\\\varphi\\b": "φ",
+        "\\\\phi\\b": "ϕ", "\\\\Phi\\b": "Φ", "\\\\lambda\\b": "λ",
+        "\\\\mu\\b": "μ", "\\\\nu\\b": "ν", "\\\\varepsilon\\b": "ε",
+        "\\\\rho\\b": "ρ", "\\\\sigma\\b": "σ", "\\\\tau\\b": "τ",
+        "\\\\theta\\b": "θ", "\\\\eta\\b": "η",
+        "\\\\Rightarrow\\b": "⇒", "\\\\Leftrightarrow\\b": "⇔",
+        "\\\\rightarrow\\b": "→", "\\\\leftarrow\\b": "←",
+        "\\\\cdot\\b": "·", "\\\\times\\b": "×", "\\\\pm\\b": "±",
+        "\\\\le\\b": "≤", "\\\\leq\\b": "≤", "\\\\ge\\b": "≥", "\\\\geq\\b": "≥",
+        "\\\\ne\\b": "≠", "\\\\neq\\b": "≠", "\\\\approx\\b": "≈",
+        "\\\\infty\\b": "∞", "\\\\circ\\b": "°", "\\\\degree\\b": "°",
+        "\\\\sin\\b": "sin", "\\\\cos\\b": "cos", "\\\\tan\\b": "tan"
+      };
+      for (var k in symbolMap) {
+        if (Object.prototype.hasOwnProperty.call(symbolMap, k)) {
+          h = h.replace(new RegExp(k, "g"), symbolMap[k]);
+        }
+      }
+      h = h.replace(/\\(?:left|right|mathrm|text|mathbf|mathit|displaystyle)\b/g, "");
+      h = h.replace(/\\[,;!]|\\quad\b|\\qquad\b/g, " ");
+      var prev, guard = 0;
+      do {
+        prev = h;
+        guard++;
+        h = h.replace(/\^\{\s*([^{}]*)\s*\}/g, "<sup>$1</sup>");
+        h = h.replace(/_\{\s*([^{}]*)\s*\}/g, "<sub>$1</sub>");
+        h = h.replace(/\\(?:vec|overrightarrow)\{\s*([^{}]*)\s*\}/g, '<span class="math-vec">$1</span>');
+        h = h.replace(/\\(?:overline|bar)\{\s*([^{}]*)\s*\}/g, '<span class="math-overline">$1</span>');
+        h = h.replace(/\\sqrt\{\s*([^{}]*)\s*\}/g, '<span class="math-sqrt"><span class="math-sqrt-stem">√</span><span class="math-sqrt-body">$1</span></span>');
+        h = h.replace(/\\frac\{\s*([^{}]*)\s*\}\{\s*([^{}]*)\s*\}/g, '<span class="math-frac"><span class="math-frac-num">$1</span><span class="math-frac-den">$2</span></span>');
+      } while (h !== prev && guard < 15);
+      h = h.replace(/\^([0-9a-zA-Z+\-])/g, "<sup>$1</sup>");
+      h = h.replace(/_([0-9a-zA-Z+\-])/g, "<sub>$1</sub>");
+      h = h.replace(/[{}]/g, "");
+      return h;
+    }
+
+    function renderSingleMathToken(mathExpr) {
+      var clean = String(mathExpr || "").trim();
+      if (!clean) return "";
+      if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+        try {
+          return window.katex.renderToString(clean, { throwOnError: false, displayMode: false, strict: false });
+        } catch (e) {}
+      }
+      return '<span class="math-tex math-fallback" data-latex="' + encodeURIComponent(clean) + '">' + fallbackLatexToHtml(clean) + '</span>';
+    }
+
+    function normalizeMath(str) {
+      if (typeof str !== "string" || !str) return "";
+      var s = str;
+      s = s.replace(/\x08/g, "\\b")
+           .replace(/\x0c/g, "\\f")
+           .replace(/\t(?=(?:heta|au|imes|an|ext|o)\b)/g, "\\t")
+           .replace(/\r(?=(?:ho|ight|ightarrow)\b)/g, "\\r")
+           .replace(/\n(?=(?:eq|u|abla)\b)/g, "\\n");
+      s = s.replace(/\\text\{\s*([^{}]*?)\s*\}/g, " $1 ");
+      s = s.replace(/\$\$/g, "$");
+      var parts = s.split("$");
+      if (parts.length === 1) return escapeHtml(s).replace(/\n/g, "<br>");
+      var out = "";
+      var pairCount = Math.floor((parts.length - 1) / 2);
+      for (var p = 0; p < pairCount; p++) {
+        out += escapeHtml(parts[p * 2]).replace(/\n/g, "<br>");
+        out += renderSingleMathToken(parts[p * 2 + 1]);
+      }
+      out += escapeHtml(parts.slice(pairCount * 2).join("$")).replace(/\n/g, "<br>");
+      return out;
+    }
+
+    var _isRenderingMath = false;
+    function renderMath(element) {
+      var target = element || document.body;
+      if (!target || _isRenderingMath) return;
+      _isRenderingMath = true;
+      try {
+        if (typeof window !== "undefined" && window.katex && typeof window.katex.renderToString === "function") {
+          target.querySelectorAll(".math-fallback[data-latex]").forEach(function (el) {
+            try {
+              var expr = decodeURIComponent(el.getAttribute("data-latex") || "");
+              if (expr) {
+                var span = document.createElement("span");
+                span.innerHTML = window.katex.renderToString(expr, { throwOnError: false, displayMode: false, strict: false });
+                el.replaceWith(span);
+              }
+            } catch (e) {}
+          });
+        }
+      } finally {
+        _isRenderingMath = false;
+      }
+    }
+
+    // 3. Bộ đọc giọng tiếng Việt (SpeechSynthesis + Phiên âm công thức Vật lí)
+    var speechState = {
+      activeKey: null,
+      rates: [0.9, 1.0, 1.15],
+      rateIdx: 1
+    };
+
+    function isInAppBrowser() {
+      var ua = (navigator.userAgent || "").toLowerCase();
+      return ua.indexOf("zalo") !== -1 || ua.indexOf("fbav") !== -1 || ua.indexOf("fban") !== -1;
+    }
+
+    function sanitizeForSpeech(raw) {
+      if (!raw) return "";
+      var s = String(raw);
+      s = s.replace(/<[^>]+>/g, " ");
+      // Phiên âm đơn vị đo Vật lí phổ biến
+      s = s.replace(/m\/s\^?2/gi, " mét trên giây bình phương ");
+      s = s.replace(/m\/s/gi, " mét trên giây ");
+      s = s.replace(/km\/h/gi, " ki-lô-mét trên giờ ");
+      s = s.replace(/kg\/m\^?3/gi, " ki-lô-gam trên mét khối ");
+      s = s.replace(/J\/kg\.?K/gi, " jun trên ki-lô-gam ken-vin ");
+      s = s.replace(/rad\/s/gi, " ra-đi-an trên giây ");
+      // Phiên âm công thức LaTeX
+      s = s.replace(/\\frac\{\s*([^{}]+)\s*\}\{\s*([^{}]+)\s*\}/g, " $1 chia cho $2 ");
+      s = s.replace(/\\sqrt\{\s*([^{}]+)\s*\}/g, " căn bậc hai của $1 ");
+      s = s.replace(/\\Delta\b/g, " đen-ta ");
+      s = s.replace(/\\pi\b/g, " pi ");
+      s = s.replace(/\\omega\b/g, " ô-mê-ga ");
+      s = s.replace(/\\Omega\b/g, " ôm ");
+      s = s.replace(/\\alpha\b/g, " an-pha ");
+      s = s.replace(/\\beta\b/g, " bê-ta ");
+      s = s.replace(/\\gamma\b/g, " gam-ma ");
+      s = s.replace(/\\lambda\b/g, " lam-đa ");
+      s = s.replace(/\\varphi\b|\\phi\b/g, " phi ");
+      s = s.replace(/\\rho\b/g, " rô ");
+      s = s.replace(/\\mu\b/g, " muy ");
+      s = s.replace(/\\times\b|\\cdot\b/g, " nhân ");
+      s = s.replace(/\\pm\b/g, " cộng trừ ");
+      s = s.replace(/\\le\b|\\leq\b/g, " nhỏ hơn hoặc bằng ");
+      s = s.replace(/\\ge\b|\\geq\b/g, " lớn hơn hoặc bằng ");
+      s = s.replace(/\\approx\b/g, " xấp xỉ ");
+      s = s.replace(/\\Rightarrow\b|\\rightarrow\b/g, " suy ra ");
+      s = s.replace(/\^\{?\s*2\s*\}?/g, " bình phương ");
+      s = s.replace(/\^\{?\s*3\s*\}?/g, " lập phương ");
+      s = s.replace(/\^\{?\s*\\circ\s*\}?\s*C/gi, " độ xê ");
+      s = s.replace(/\^\{?\s*\\circ\s*\}?/g, " độ ");
+      s = s.replace(/\\[a-zA-Z]+/g, " ");
+      s = s.replace(/[\$\{\}\\_]/g, " ");
+      s = s.replace(/\s+/g, " ").trim();
+      return s;
+    }
+
+    function stopSpeech() {
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (e) {}
+      speechState.activeKey = null;
+      document.querySelectorAll(".speak-btn.speaking").forEach(function (b) {
+        b.classList.remove("speaking");
+        b.innerHTML = "🔊 Nghe giảng";
+      });
+    }
+
+    function cycleSpeechRate() {
+      speechState.rateIdx = (speechState.rateIdx + 1) % speechState.rates.length;
+      var btn = document.getElementById("hdr-speed-btn");
+      if (btn) btn.textContent = "🔊 " + speechState.rates[speechState.rateIdx] + "x";
+    }
+
+    function toggleSpeakText(key, rawText, btnEl) {
+      if (!window.speechSynthesis) {
+        alert("Trình duyệt hiện tại không hỗ trợ giọng đọc. Em hãy mở trang này bằng Google Chrome hoặc Safari nhé!");
+        return;
+      }
+      if (speechState.activeKey === key) {
+        stopSpeech();
+        return;
+      }
+      stopSpeech();
+      var textToRead = sanitizeForSpeech(rawText);
+      if (!textToRead) return;
+      try {
+        var utter = new SpeechSynthesisUtterance(textToRead);
+        utter.lang = "vi-VN";
+        utter.rate = speechState.rates[speechState.rateIdx] || 1.0;
+        var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        var viVoice = voices.find(function (v) { return (v.lang || "").toLowerCase().indexOf("vi") !== -1; });
+        if (viVoice) utter.voice = viVoice;
+        speechState.activeKey = key;
+        if (btnEl) {
+          btnEl.classList.add("speaking");
+          btnEl.innerHTML = "⏹ Dừng đọc";
+        }
+        utter.onend = function () { stopSpeech(); };
+        utter.onerror = function () { stopSpeech(); };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        stopSpeech();
+      }
+    }
+
+    // 4. Quản lý hồ sơ & trạng thái học tập
+    function formatStudentName(raw) {
+      return String(raw || "").trim().replace(/\s+/g, " ").split(" ").map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      }).join(" ");
+    }
+
+    function getStudentProfile() {
+      try {
+        var raw = safeStorage.getItem(PROFILE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function saveStudentProfile(name, cls) {
+      var p = { name: formatStudentName(name), className: String(cls || "").trim().toUpperCase() };
+      safeStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+      return p;
+    }
+
+    var lessonData = null;
+    var state = {
+      screen: "welcome", // welcome | study
+      mode: "new",       // new | review
+      startTime: 0,
+      warmupChoice: null,
+      activeVisualNode: 0,
+      unlockedUpTo: 0,   // chỉ số mục lớn nhất đang mở (0..sections.length-1)
+      completedSections: {}, // map sectionId -> true
+      firstTryWrongSections: {}, // map sectionId -> section title
+      checkpointChoice: {}, // map sectionId -> idx
+      checkpointWrongTried: {}, // map sectionId -> array of wrong idx
+      openHelps: {}, // map "S1-0" -> true
+      openSteps: {}, // map stepIdx -> true
+      practiceInput: "",
+      practiceChoice: null,
+      practiceChecked: false,
+      quizQuestions: [],
+      quizAnswers: {},
+      quizSubmitted: false,
+      quizResult: null,
+      syncStatus: "pending"
+    };
+
+    function saveProgress() {
+      if (state.screen !== "study") return;
+      try {
+        var p = getStudentProfile();
+        safeStorage.setItem(PROGRESS_KEY, JSON.stringify({
+          studentKey: p ? (p.name + "|" + p.className).toLowerCase() : "",
+          mode: state.mode,
+          startTime: state.startTime,
+          warmupChoice: state.warmupChoice,
+          activeVisualNode: state.activeVisualNode,
+          unlockedUpTo: state.unlockedUpTo,
+          completedSections: state.completedSections,
+          firstTryWrongSections: state.firstTryWrongSections,
+          checkpointChoice: state.checkpointChoice,
+          openSteps: state.openSteps,
+          practiceInput: state.practiceInput,
+          practiceChoice: state.practiceChoice,
+          practiceChecked: state.practiceChecked,
+          quizSubmitted: state.quizSubmitted,
+          quizResult: state.quizResult
+        }));
+      } catch (e) {}
+    }
+
+    function loadProgress(profile) {
+      try {
+        var raw = safeStorage.getItem(PROGRESS_KEY);
+        if (!raw) return null;
+        var d = JSON.parse(raw);
+        if (!d) return null;
+        if (profile && d.studentKey && d.studentKey !== (profile.name + "|" + profile.className).toLowerCase()) return null;
+        return d;
+      } catch (e) { return null; }
+    }
+
+    function fisherYatesShuffle(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function prepareFinalQuiz() {
+      var rawQuiz = Array.isArray(lessonData.finalQuiz) ? lessonData.finalQuiz : [];
+      state.quizQuestions = rawQuiz.map(function (q, idx) {
+        var cloned = JSON.parse(JSON.stringify(q));
+        cloned.id = cloned.id || ("FQ" + (idx + 1));
+        if (cloned.type === "mcq" && Array.isArray(cloned.options)) {
+          var tagged = cloned.options.map(function (txt, i) {
+            return { text: String(txt).replace(/^[A-Da-d][\.\)]\s*/, ""), isCorrect: i === Number(cloned.correct) };
+          });
+          var mixed = fisherYatesShuffle(tagged);
+          cloned.options = mixed.map(function (m) { return m.text; });
+          cloned.correct = Math.max(0, mixed.findIndex(function (m) { return m.isCorrect; }));
+        }
+        return cloned;
+      });
+      state.quizAnswers = {};
+      state.quizQuestions.forEach(function (q) {
+        if (q.type === "short") state.quizAnswers[q.id] = "";
+        else if (q.type === "tf" && Array.isArray(q.statements)) state.quizAnswers[q.id] = q.statements.map(function () { return null; });
+        else state.quizAnswers[q.id] = null;
+      });
+    }
+
+    function countCompletedSections() {
+      var secs = lessonData.sections || [];
+      if (state.mode === "review") return secs.length;
+      return secs.filter(function (s) { return Boolean(state.completedSections[s.id]); }).length;
+    }
+
+    function isAllSectionsCompleted() {
+      var secs = lessonData.sections || [];
+      return countCompletedSections() >= secs.length;
+    }
+
+    function updateStickyHeader() {
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+      var secs = lessonData.sections || [];
+      var doneSecs = countCompletedSections();
+      var totalSteps = secs.length + 2; // warmup + sections + final quiz
+      var curSteps = (state.warmupChoice !== null ? 1 : 0) + doneSecs + (state.quizSubmitted ? 1 : 0);
+      var pct = Math.min(100, Math.round((curSteps / Math.max(1, totalSteps)) * 100));
+
+      document.getElementById("hdr-student").textContent = profile.name + (profile.className ? " - " + profile.className : "");
+      document.getElementById("hdr-progress-text").textContent =
+        (state.mode === "review" ? "Chế độ: Ôn nhanh" : "Chế độ: Học bài mới") + " • Tiến độ: " + pct + "%";
+      document.getElementById("hdr-progress-bar").style.width = pct + "%";
+      document.getElementById("hdr-notebook-btn").textContent = "📓 Sổ tay (" + doneSecs + "/" + secs.length + ")";
+    }
+
+    // 5. Render màn hình mở đầu (Check-in & Chọn chế độ)
+    function renderWelcome() {
+      stopSpeech();
+      document.getElementById("sticky-header").style.display = "none";
+      var root = document.getElementById("app-root");
+      var profile = getStudentProfile();
+      var saved = profile ? loadProgress(profile) : null;
+      var secs = lessonData.sections || [];
+
+      var html = '<div class="card">';
+      html += '<div style="text-align:center;margin-bottom:14px;">';
+      html += '<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">';
+      html += '<span class="badge badge-blue">👨‍🏫 TRỢ GIẢNG ẢO VẬT LÍ — KNTT</span>';
+      html += '<span class="badge badge-teal">📚 ' + secs.length + ' mục kiến thức + PDF + Củng cố</span>';
+      if (IS_WEBHOOK_READY) {
+        html += '<span class="badge badge-green">🔗 Đã kết nối Google Sheets GV</span>';
+      } else {
+        html += '<span class="badge badge-red">⚠️ Chưa gắn link Google Sheets</span>';
+      }
+      html += '</div>';
+      html += '<h1 style="font-size:21px;margin:8px 0 4px;color:#0f172a;">' + escapeHtml(LESSON_TITLE) + '</h1>';
+      html += '<div style="font-size:13.5px;color:#475569;">' + escapeHtml(lessonData.textbook || "SGK Vật lí - Kết nối tri thức với cuộc sống") + ' • Thời lượng dự kiến: <b>' + (lessonData.estimatedMinutes || 15) + ' phút</b></div>';
+      html += '</div>';
+
+      if (isInAppBrowser()) {
+        html += '<div class="feedback-box fb-warn" style="margin-bottom:14px;">🔊 <b>Lưu ý nhỏ:</b> Em đang mở trong trình duyệt xem nhanh của Zalo/Facebook nên nút giọng đọc có thể bị khóa. Hãy bấm dấu <b>⋮</b> góc trên phải → <b>Mở bằng Chrome / Safari</b> để nghe giọng thầy giảng rõ nhất!</div>';
+      }
+
+      if (Array.isArray(lessonData.objectives) && lessonData.objectives.length > 0) {
+        html += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:14px;">';
+        html += '<div style="font-weight:800;font-size:14px;color:#1e3a8a;margin-bottom:6px;">🎯 Học xong bài này, em sẽ làm chủ được:</div>';
+        html += '<ul style="margin:0;padding-left:20px;font-size:14.5px;color:#334155;">';
+        lessonData.objectives.forEach(function (obj) {
+          html += '<li style="margin-bottom:4px;">' + normalizeMath(obj) + '</li>';
+        });
+        html += '</ul></div>';
+      }
+
+      if (!profile) {
+        html += '<div class="form-group"><label class="form-label" for="inp-name">Họ và Tên học sinh *</label>';
+        html += '<input class="form-input" id="inp-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name"></div>';
+        html += '<div class="form-group"><label class="form-label" for="inp-class">Lớp *</label>';
+        html += '<input class="form-input" id="inp-class" type="text" placeholder="Ví dụ: 10A1"></div>';
+        html += '<div id="form-error" style="color:#b91c1c;font-size:14px;font-weight:600;margin-bottom:10px;display:none;"></div>';
+        html += '<button type="button" class="btn btn-primary" style="width:100%;" onclick="handleSaveProfile()">💾 LƯU THÔNG TIN & CHỌN CHẾ ĐỘ HỌC</button>';
+      } else {
+        html += '<div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;padding:12px 16px;text-align:center;margin-bottom:12px;">';
+        html += '<div style="font-size:15px;color:#1e3a8a;">Xin chào, <b style="font-size:17px;">' + escapeHtml(profile.name) + '</b> — Lớp <b>' + escapeHtml(profile.className) + '</b></div>';
+        html += '<button type="button" class="btn btn-ghost" onclick="confirmSwitchStudent()">Đổi học sinh khác</button>';
+        html += '</div>';
+
+        html += '<div style="font-weight:800;font-size:14.5px;color:#1e293b;">🧭 Chọn chế độ đồng hành cùng Trợ giảng ảo:</div>';
+        html += '<div class="mode-grid">';
+        html += '<button type="button" class="mode-card ' + (state.mode === "new" ? "active" : "") + '" onclick="selectStudyMode(\'new\')">';
+        html += '<div class="mode-title">🌱 Học bài mới từ đầu</div>';
+        html += '<div class="mode-desc">Đi chậm từng mục SGK, nghe giảng, tự mở khóa từng thẻ chốt kiến thức và luyện ví dụ từng bước.</div>';
+        html += '</button>';
+        html += '<button type="button" class="mode-card ' + (state.mode === "review" ? "active" : "") + '" onclick="selectStudyMode(\'review\')">';
+        html += '<div class="mode-title">⚡ Ôn nhanh trọng tâm</div>';
+        html += '<div class="mode-desc">Mở sẵn toàn bộ Sổ tay tóm tắt + công thức cả bài, tập trung soát bẫy hay sai và làm bài củng cố.</div>';
+        html += '</button>';
+        html += '</div>';
+
+        if (saved && Object.keys(saved.completedSections || {}).length > 0 && !saved.quizSubmitted) {
+          html += '<button type="button" class="btn btn-teal" style="width:100%;margin-bottom:10px;" onclick="resumeStudy()">▶️ TIẾP TỤC TIẾN ĐỘ ĐANG HỌC DỞ</button>';
+        }
+        html += '<button type="button" class="btn btn-primary" style="width:100%;" onclick="startStudy(false)">🚀 BẮT ĐẦU HỌC NGAY</button>';
+      }
+
+      html += '</div>';
+      root.innerHTML = html;
+      renderMath(root);
+    }
+
+    function handleSaveProfile() {
+      var nameVal = (document.getElementById("inp-name").value || "").trim();
+      var classVal = (document.getElementById("inp-class").value || "").trim();
+      var errEl = document.getElementById("form-error");
+      if (nameVal.split(/\s+/).length < 2) {
+        errEl.textContent = "⚠️ Vui lòng nhập đầy đủ Họ và Tên (ít nhất 2 từ).";
+        errEl.style.display = "block";
+        return;
+      }
+      if (!classVal) {
+        errEl.textContent = "⚠️ Vui lòng nhập tên Lớp (ví dụ: 10A1).";
+        errEl.style.display = "block";
+        return;
+      }
+      saveStudentProfile(nameVal, classVal);
+      renderWelcome();
+    }
+
+    function confirmSwitchStudent() {
+      safeStorage.removeItem(PROFILE_KEY);
+      renderWelcome();
+    }
+
+    function selectStudyMode(m) {
+      state.mode = m;
+      renderWelcome();
+    }
+
+    function startStudy(isResume) {
+      var profile = getStudentProfile();
+      if (!isResume) {
+        state.startTime = Date.now();
+        state.warmupChoice = null;
+        state.activeVisualNode = 0;
+        state.unlockedUpTo = state.mode === "review" ? Math.max(0, (lessonData.sections || []).length - 1) : 0;
+        state.completedSections = {};
+        state.firstTryWrongSections = {};
+        state.checkpointChoice = {};
+        state.checkpointWrongTried = {};
+        state.openHelps = {};
+        state.openSteps = {};
+        state.practiceInput = "";
+        state.practiceChoice = null;
+        state.practiceChecked = false;
+        state.quizSubmitted = false;
+        state.quizResult = null;
+        state.syncStatus = "pending";
+        prepareFinalQuiz();
+        if (state.mode === "review") {
+          (lessonData.sections || []).forEach(function (s) { state.completedSections[s.id] = true; });
+        }
+      } else {
+        var saved = loadProgress(profile);
+        if (saved) {
+          state.mode = saved.mode || "new";
+          state.startTime = saved.startTime || Date.now();
+          state.warmupChoice = saved.warmupChoice;
+          state.activeVisualNode = saved.activeVisualNode || 0;
+          state.unlockedUpTo = saved.unlockedUpTo || 0;
+          state.completedSections = saved.completedSections || {};
+          state.firstTryWrongSections = saved.firstTryWrongSections || {};
+          state.checkpointChoice = saved.checkpointChoice || {};
+          state.openSteps = saved.openSteps || {};
+          state.practiceInput = saved.practiceInput || "";
+          state.practiceChoice = saved.practiceChoice;
+          state.practiceChecked = Boolean(saved.practiceChecked);
+          state.quizSubmitted = Boolean(saved.quizSubmitted);
+          state.quizResult = saved.quizResult || null;
+        }
+        prepareFinalQuiz();
+      }
+      state.screen = "study";
+      document.getElementById("sticky-header").style.display = "block";
+      saveProgress();
+      renderStudyPage();
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    }
+
+    function resumeStudy() { startStudy(true); }
+
+    // 6. Helper dựng Thẻ Tóm tắt kiến thức & Công thức (dùng chung cho trong bài, Sổ tay và bản in PDF)
+    function buildSummaryHtml(sec, includeSpeakBtn) {
+      var sum = sec.summary || {};
+      var html = '<div class="summary-card">';
+      html += '<div class="summary-card-head">';
+      html += '<div style="font-weight:800;font-size:15.5px;color:#14532d;">📌 ' + escapeHtml(sum.title || ("Chốt kiến thức mục " + sec.code + ": " + sec.title)) + '</div>';
+      if (includeSpeakBtn) {
+        var speakParts = [sum.title || sec.title].concat(sum.keyPoints || []);
+        if (Array.isArray(sum.formulas)) {
+          sum.formulas.forEach(function (f) { speakParts.push((f.meaning || "") + " " + (f.latex || "")); });
+        }
+        html += '<button type="button" class="speak-btn" onclick="toggleSpeakText(\'sum-' + sec.id + '\', this.getAttribute(\'data-speak\'), this)" data-speak="' + escapeHtml(speakParts.join(". ")) + '">🔊 Nghe tóm tắt</button>';
+      }
+      html += '</div>';
+
+      if (Array.isArray(sum.keyPoints) && sum.keyPoints.length > 0) {
+        html += '<ul style="margin:4px 0 10px;padding-left:20px;font-size:15px;color:#0f172a;">';
+        sum.keyPoints.forEach(function (kp) {
+          html += '<li style="margin-bottom:5px;">' + normalizeMath(kp) + '</li>';
+        });
+        html += '</ul>';
+      }
+
+      if (Array.isArray(sum.formulas) && sum.formulas.length > 0) {
+        sum.formulas.forEach(function (f) {
+          html += '<div class="formula-box">';
+          if (f.meaning) {
+            html += '<div style="font-size:13.5px;font-weight:700;color:#1e40af;margin-bottom:4px;">📐 ' + normalizeMath(f.meaning) + '</div>';
+          }
+          html += '<div class="formula-expr">' + normalizeMath(f.latex || "") + '</div>';
+          if (Array.isArray(f.variables) && f.variables.length > 0) {
+            html += '<table class="var-table"><thead><tr><th style="width:18%;">Ký hiệu</th><th style="width:44%;">Tên đại lượng</th><th style="width:38%;">Đơn vị chuẩn & Lưu ý</th></tr></thead><tbody>';
+            f.variables.forEach(function (v) {
+              html += '<tr><td><b>' + normalizeMath(v.symbol || "") + '</b></td><td>' + normalizeMath(v.name || "") + '</td><td>' + normalizeMath(v.unit || "") + '</td></tr>';
+            });
+            html += '</tbody></table>';
+          }
+          if (f.note) {
+            html += '<div style="font-size:13.5px;color:#334155;margin-top:8px;">💡 <b>Lưu ý công thức:</b> ' + normalizeMath(f.note) + '</div>';
+          }
+          html += '</div>';
+        });
+      }
+
+      if (sum.commonTrap) {
+        html += '<div class="trap-box">⚠️ <b>Bẫy hay sai cần tránh:</b> ' + normalizeMath(sum.commonTrap) + '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    // 7. Render trang học tập chính (6 lớp sư phạm + 7 bước khép kín)
+    function renderStudyPage() {
+      var root = document.getElementById("app-root");
+      var secs = lessonData.sections || [];
+      var letters = ["A", "B", "C", "D"];
+      var subLetters = ["a", "b", "c", "d"];
+      var html = "";
+
+      // LỚP 2: KHỞI ĐỘNG THỰC TẾ
+      var w = lessonData.warmup;
+      if (w) {
+        html += '<div class="card">';
+        html += '<div class="section-header-bar">';
+        html += '<div><span class="badge badge-amber">⚡ BƯỚC 1: KHỞI ĐỘNG THỰC TẾ</span> ' + (w.localTag ? '<span class="badge badge-teal">' + escapeHtml(w.localTag) + '</span>' : '') + '</div>';
+        html += '<button type="button" class="speak-btn" onclick="toggleSpeakText(\'warmup\', this.getAttribute(\'data-speak\'), this)" data-speak="' + escapeHtml((w.scenario || "") + ". " + (w.question || "")) + '">🔊 Nghe giảng</button>';
+        html += '</div>';
+
+        html += '<div class="tutor-beat"><div class="tutor-avatar">👨‍🏫</div><div class="tutor-bubble">';
+        html += '<div class="tutor-speaker">' + escapeHtml(lessonData.teacherName || "Thầy giáo trợ giảng") + '</div>';
+        html += '<div class="tutor-text">' + normalizeMath(w.scenario || "") + '</div>';
+        html += '<div style="margin-top:10px;font-weight:700;color:#1e3a8a;">❓ ' + normalizeMath(w.question || "") + '</div>';
+        html += '</div></div>';
+
+        html += '<div class="options-list">';
+        (w.options || []).forEach(function (opt, idx) {
+          var cls = "opt-btn";
+          if (state.warmupChoice !== null) {
+            if (idx === Number(w.correct)) cls += " opt-correct";
+            else if (idx === state.warmupChoice) cls += " opt-wrong";
+          }
+          html += '<button type="button" class="' + cls + '" onclick="chooseWarmup(' + idx + ')"><span><b>' + letters[idx] + '.</b> ' + normalizeMath(opt) + '</span></button>';
+        });
+        html += '</div>';
+
+        if (state.warmupChoice !== null) {
+          html += '<div class="feedback-box fb-info"><b>💡 Trợ giảng giải đáp trực giác:</b> ' + normalizeMath(w.reveal || "") + '</div>';
+        }
+        html += '</div>';
+      }
+
+      // LỚP 3: XEM ĐỂ HIỂU (TRỰC QUAN HÓA HIỆN TƯỢNG / SƠ ĐỒ)
+      var vis = lessonData.visual;
+      if (vis && (state.warmupChoice !== null || state.mode === "review")) {
+        html += '<div class="card">';
+        html += '<div class="section-header-bar">';
+        html += '<span class="badge badge-teal">🔬 BƯỚC 2: XEM ĐỂ HIỂU BẢN CHẤT</span>';
+        html += '<span style="font-size:13px;color:#0f766e;font-weight:700;">' + escapeHtml(vis.title || "Khám phá trực quan") + '</span>';
+        html += '</div>';
+        if (vis.instruction) {
+          html += '<div style="font-size:14.5px;color:#334155;margin-bottom:8px;">👉 ' + normalizeMath(vis.instruction) + '</div>';
+        }
+        html += '<div class="visual-box">';
+        if (vis.type === "canvas_sim") {
+          html += '<div id="custom-sim-container"></div>';
+        } else {
+          if (vis.svgMarkup) {
+            html += '<div style="text-align:center;overflow-x:auto;margin-bottom:10px;">' + vis.svgMarkup + '</div>';
+          }
+          if (Array.isArray(vis.nodes) && vis.nodes.length > 0) {
+            html += '<div class="visual-nodes-grid">';
+            vis.nodes.forEach(function (nd, nIdx) {
+              html += '<button type="button" class="vnode-btn ' + (state.activeVisualNode === nIdx ? "active" : "") + '" onclick="selectVisualNode(' + nIdx + ')">' + (nd.icon ? nd.icon + " " : "") + escapeHtml(nd.label || ("Mục " + (nIdx + 1))) + '</button>';
+            });
+            html += '</div>';
+            var curNode = vis.nodes[state.activeVisualNode] || vis.nodes[0];
+            if (curNode) {
+              html += '<div class="vnode-detail"><b>' + (curNode.icon ? curNode.icon + " " : "") + escapeHtml(curNode.label || "") + ':</b> ' + normalizeMath(curNode.detail || "") + '</div>';
+            }
+          }
+        }
+        html += '</div></div>';
+      }
+
+      // LỚP 4: GIẢNG BÀI TỪNG NHỊP + NÚT CỨU TRỢ + CHỐT CHẶN + THẺ TÓM TẮT TÍCH LŨY
+      secs.forEach(function (sec, sIdx) {
+        var isUnlocked = (state.mode === "review") || (sIdx <= state.unlockedUpTo && (state.warmupChoice !== null || !w));
+        var isDone = Boolean(state.completedSections[sec.id]);
+
+        if (!isUnlocked) {
+          html += '<div class="locked-card">🔒 Mục ' + escapeHtml(sec.code || (sIdx + 1)) + ': ' + escapeHtml(sec.title) + '<div style="font-size:13px;font-weight:500;margin-top:4px;">Hoàn thành chốt chặn ở bước trước để mở khóa mục này.</div></div>';
+          return;
+        }
+
+        html += '<div class="card" id="sec-card-' + sec.id + '">';
+        html += '<div class="section-header-bar">';
+        html += '<div><span class="badge badge-blue">📘 MỤC ' + escapeHtml(sec.code || (sIdx + 1)) + '</span> <strong style="font-size:16.5px;color:#0f172a;margin-left:4px;">' + escapeHtml(sec.title) + '</strong></div>';
+        html += isDone ? '<span class="badge badge-green">✓ Đã chốt kiến thức</span>' : '<span class="badge badge-amber">⏳ Đang khám phá</span>';
+        html += '</div>';
+
+        // Các nhịp giảng bài (ở chế độ Ôn nhanh thì thu gọn trong details nếu học sinh muốn đọc kỹ lại)
+        var beatsHtml = "";
+        (sec.beats || []).forEach(function (b, bIdx) {
+          var helpKey = sec.id + "-" + bIdx;
+          var isHelpOpen = Boolean(state.openHelps[helpKey]);
+          beatsHtml += '<div class="tutor-beat"><div class="tutor-avatar">👨‍🏫</div><div class="tutor-bubble">';
+          beatsHtml += '<div class="tutor-bubble-head">';
+          beatsHtml += '<span class="tutor-speaker">' + escapeHtml(b.speaker || lessonData.teacherName || "Trợ giảng ảo") + '</span>';
+          beatsHtml += '<button type="button" class="speak-btn" onclick="toggleSpeakText(\'beat-' + helpKey + '\', this.getAttribute(\'data-speak\'), this)" data-speak="' + escapeHtml(b.text || "") + '">🔊 Nghe giảng</button>';
+          beatsHtml += '</div>';
+          beatsHtml += '<div class="tutor-text">' + normalizeMath(b.text || "") + '</div>';
+
+          if (b.helpEveryday || (Array.isArray(b.helpSymbols) && b.helpSymbols.length > 0)) {
+            beatsHtml += '<div style="margin-top:8px;">';
+            beatsHtml += '<button type="button" class="btn btn-warn-soft btn-sm" onclick="toggleHelp(\'' + helpKey + '\')">' + (isHelpOpen ? "🔼 Ẩn giải thích thêm" : ("🆘 " + escapeHtml(b.helpTitle || "Em chưa hiểu chỗ này"))) + '</button>';
+            beatsHtml += '</div>';
+            if (isHelpOpen) {
+              beatsHtml += '<div class="help-drawer">';
+              if (b.helpEveryday) {
+                beatsHtml += '<div style="margin-bottom:8px;"><b>🌱 Hiểu theo cách đời thường:</b> ' + normalizeMath(b.helpEveryday) + '</div>';
+              }
+              if (Array.isArray(b.helpSymbols) && b.helpSymbols.length > 0) {
+                beatsHtml += '<div style="font-weight:700;margin-bottom:4px;">🔎 Giải mã ký hiệu & đơn vị:</div>';
+                beatsHtml += '<table class="var-table"><thead><tr><th>Ký hiệu</th><th>Nghĩa là gì</th><th>Đơn vị / Ghi chú</th></tr></thead><tbody>';
+                b.helpSymbols.forEach(function (sym) {
+                  beatsHtml += '<tr><td><b>' + normalizeMath(sym.symbol || "") + '</b></td><td>' + normalizeMath(sym.name || "") + '</td><td>' + normalizeMath((sym.unit || "") + (sym.note ? " — " + sym.note : "")) + '</td></tr>';
+                });
+                beatsHtml += '</tbody></table>';
+              }
+              beatsHtml += '</div>';
+            }
+          }
+          beatsHtml += '</div></div>';
+        });
+
+        if (state.mode === "review") {
+          html += '<details style="margin-bottom:10px;"><summary style="cursor:pointer;font-weight:700;color:#1d4ed8;font-size:14.5px;padding:6px 0;">📖 Mở lại lời giảng chi tiết của thầy cho mục này</summary><div style="margin-top:10px;">' + beatsHtml + '</div></details>';
+        } else {
+          html += beatsHtml;
+        }
+
+        // Chốt chặn kiểm tra hiểu bài mở khóa mục tiếp theo
+        var cp = sec.checkpoint;
+        if (cp) {
+          var chosenIdx = state.checkpointChoice[sec.id];
+          var wrongSet = state.checkpointWrongTried[sec.id] || [];
+          html += '<div class="checkpoint-box">';
+          html += '<div style="font-weight:800;font-size:14.5px;color:#1e3a8a;">🔑 Chốt chặn mở khóa mục ' + escapeHtml(sec.code || (sIdx + 1)) + ':</div>';
+          html += '<div style="margin-top:6px;font-size:15.5px;font-weight:600;">' + normalizeMath(cp.question || "") + '</div>';
+          html += '<div class="options-list">';
+          (cp.options || []).forEach(function (opt, oIdx) {
+            var cls = "opt-btn";
+            if (isDone && oIdx === Number(cp.correct)) cls += " opt-correct";
+            else if (wrongSet.indexOf(oIdx) !== -1) cls += " opt-wrong";
+            else if (chosenIdx === oIdx && oIdx === Number(cp.correct)) cls += " opt-correct";
+            html += '<button type="button" class="' + cls + '" ' + (isDone && state.mode === "new" ? "disabled" : "") + ' onclick="answerCheckpoint(\'' + sec.id + '\',' + sIdx + ',' + oIdx + ')"><span><b>' + letters[oIdx] + '.</b> ' + normalizeMath(opt) + '</span></button>';
+          });
+          html += '</div>';
+
+          if (chosenIdx !== undefined && chosenIdx !== null) {
+            var fbArr = Array.isArray(cp.optionFeedbacks) ? cp.optionFeedbacks : [];
+            var isRightNow = Number(chosenIdx) === Number(cp.correct);
+            var fbMsg = fbArr[chosenIdx] || (isRightNow ? "Chính xác! Em đã nắm vững bản chất mục này." : "Chưa đúng rồi, em xem lại lời giảng bên trên và thử chọn lại nhé!");
+            html += '<div class="feedback-box ' + (isRightNow ? "fb-success" : "fb-danger") + '"><b>' + (isRightNow ? "✅ Chính xác:" : "❌ Chẩn đoán lỗi sai:") + '</b> ' + normalizeMath(fbMsg) + '</div>';
+          }
+          html += '</div>';
+        }
+
+        // Thẻ chốt kiến thức mục (chỉ mở khi đã qua chốt chặn hoặc ở chế độ Ôn nhanh)
+        if (isDone || state.mode === "review") {
+          html += buildSummaryHtml(sec, true);
+          html += '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;color:#166534;">';
+          html += '<span>📚 Đã tự động lưu vào <b>Sổ tay bài học (' + countCompletedSections() + '/' + secs.length + ' mục)</b></span>';
+          html += '<button type="button" class="btn btn-soft btn-sm" onclick="openNotebookModal()">Xem toàn bộ Sổ tay đến hiện tại</button>';
+          html += '</div>';
+        }
+
+        html += '</div>';
+      });
+
+      // LỚP 5: VÍ DỤ MẪU MỞ TỪNG LỚP + CÂU TỰ LUYỆN ĐỔI SỐ
+      var ex = lessonData.workedExample;
+      if (ex) {
+        if (!isAllSectionsCompleted()) {
+          html += '<div class="locked-card">🔒 BƯỚC 4: VÍ DỤ MẪU PHÂN TÍCH TỪNG BƯỚC & TỰ LUYỆN<div style="font-size:13px;font-weight:500;margin-top:4px;">Hoàn thành tất cả ' + secs.length + ' mục kiến thức để mở khóa phần rèn kỹ năng giải bài tập.</div></div>';
+        } else {
+          html += '<div class="card" id="worked-example-card">';
+          html += '<div class="section-header-bar"><span class="badge badge-blue">🧮 BƯỚC 4: VÍ DỤ MẪU MỞ TỪNG LỚP</span><span class="badge badge-slate">Bấm mở tuần tự từng bước</span></div>';
+          html += '<div style="font-size:15.5px;font-weight:600;background:#f8fafc;padding:12px 14px;border-radius:12px;border:1px solid #e2e8f0;"><b>Đề bài mẫu:</b> ' + normalizeMath(ex.problem || "") + '</div>';
+
+          (ex.steps || []).forEach(function (st, stIdx) {
+            var isOpen = Boolean(state.openSteps[stIdx]);
+            html += '<button type="button" class="step-btn ' + (isOpen ? "opened" : "") + '" onclick="toggleExampleStep(' + stIdx + ')"><span>' + escapeHtml(st.title || ("Bước " + (stIdx + 1))) + '</span><span>' + (isOpen ? "🔽 Thu gọn" : "👆 Bấm mở bước này") + '</span></button>';
+            if (isOpen) {
+              html += '<div class="step-body">' + normalizeMath(st.content || "") + '</div>';
+            }
+          });
+
+          var pr = ex.practice;
+          if (pr) {
+            html += '<div style="margin-top:16px;padding-top:14px;border-top:2px dashed #cbd5e1;">';
+            html += '<div style="font-weight:800;font-size:15px;color:#0f766e;margin-bottom:6px;">✍️ Thực hành ngay (Bài tương tự đổi số):</div>';
+            html += '<div style="font-size:15.5px;font-weight:600;margin-bottom:10px;">' + normalizeMath(pr.question || "") + '</div>';
+
+            if (pr.type === "mcq" && Array.isArray(pr.options)) {
+              html += '<div class="options-list">';
+              pr.options.forEach(function (opt, oIdx) {
+                var cls = "opt-btn";
+                if (!state.practiceChecked) {
+                  if (state.practiceChoice === oIdx) cls += " opt-selected";
+                } else {
+                  if (oIdx === Number(pr.correct)) cls += " opt-correct";
+                  else if (state.practiceChoice === oIdx) cls += " opt-wrong";
+                }
+                html += '<button type="button" class="' + cls + '" onclick="choosePracticeMcq(' + oIdx + ')"><span><b>' + letters[oIdx] + '.</b> ' + normalizeMath(opt) + '</span></button>';
+              });
+              html += '</div>';
+            } else {
+              var prOk = state.practiceChecked && isShortMatch(state.practiceInput, pr.correct);
+              var fCls = "short-field" + (state.practiceChecked ? (prOk ? " box-correct" : " box-wrong") : "");
+              html += '<div class="short-input-wrap">';
+              html += '<input type="text" inputmode="text" id="practice-short-inp" class="' + fCls + '" placeholder="Nhập đáp số..." value="' + escapeHtml(state.practiceInput) + '" oninput="onPracticeInput(this)">';
+              html += '<button type="button" class="short-helper-btn" onclick="insertPracticeHelper(\'-\')">−</button>';
+              html += '<button type="button" class="short-helper-btn" onclick="insertPracticeHelper(\',\')">,</button>';
+              html += '<button type="button" class="short-helper-btn" onclick="insertPracticeHelper(\'BS\')">⌫</button>';
+              html += '<button type="button" class="btn btn-teal btn-sm" style="height:48px;" onclick="checkPracticeAnswer()">Kiểm tra</button>';
+              html += '</div>';
+            }
+
+            if (pr.type === "mcq" && !state.practiceChecked) {
+              html += '<button type="button" class="btn btn-teal btn-sm" style="margin-top:10px;" onclick="checkPracticeAnswer()">Kiểm tra đáp án</button>';
+            }
+
+            if (state.practiceChecked) {
+              var isOk = pr.type === "mcq" ? (state.practiceChoice === Number(pr.correct)) : isShortMatch(state.practiceInput, pr.correct);
+              html += '<div class="feedback-box ' + (isOk ? "fb-success" : "fb-warn") + '">';
+              html += '<b>' + (isOk ? "✅ Rất tốt! Em đã áp dụng thành công." : "⚠️ Chưa khớp đáp số chuẩn (" + escapeHtml(pr.type === "mcq" ? letters[Number(pr.correct)] : pr.correct) + "):") + '</b><br>' + normalizeMath(pr.explanation || "");
+              html += '</div>';
+            } else if (pr.hint) {
+              html += '<details style="margin-top:8px;font-size:13.5px;color:#475569;"><summary style="cursor:pointer;font-weight:600;">💡 Xem gợi ý nhẹ</summary><div style="margin-top:4px;">' + normalizeMath(pr.hint) + '</div></details>';
+            }
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+      }
+
+      // LỚP 6: ÔN TẬP CỦNG CỐ CUỐI BÀI (4 CÂU TỔNG HỢP CHUẨN GDPT 2018)
+      if (!isAllSectionsCompleted()) {
+        html += '<div class="locked-card">🔒 BƯỚC 5: ÔN TẬP CỦNG CỐ CUỐI BÀI & XUẤT PDF TỔNG KẾT<div style="font-size:13px;font-weight:500;margin-top:4px;">Hoàn thành đủ các mục kiến thức để mở bài kiểm tra củng cố và nhận Sổ tay PDF hoàn chỉnh.</div></div>';
+      } else {
+        html += '<div class="card" id="final-quiz-card">';
+        html += '<div class="section-header-bar"><span class="badge badge-green">🏆 BƯỚC 5: ÔN TẬP CỦNG CỐ CUỐI BÀI (CHUẨN GDPT 2018)</span><span class="badge badge-slate">2 MCQ • 1 Đúng/Sai 4 ý • 1 Trả lời ngắn</span></div>';
+
+        state.quizQuestions.forEach(function (q, qIdx) {
+          var ans = state.quizAnswers[q.id];
+          var gRes = state.quizSubmitted ? gradeQuizQuestion(q, ans) : null;
+          html += '<div style="border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:14px;background:#ffffff;">';
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">';
+          html += '<span class="badge badge-blue">Câu ' + (qIdx + 1) + ' (' + (q.type === "mcq" ? "Trắc nghiệm" : q.type === "tf" ? "Đúng/Sai 4 ý" : "Trả lời ngắn") + ')</span>';
+          if (gRes) {
+            html += gRes.status === "correct" ? '<span class="badge badge-green">✓ Chính xác</span>' :
+                    gRes.status === "partial" ? '<span class="badge badge-amber">◐ Đúng ' + gRes.rightSubs + '/' + gRes.totalSubs + ' ý</span>' :
+                    '<span class="badge badge-red">✗ Chưa đúng</span>';
+          }
+          html += '</div>';
+          html += '<div style="font-size:15.5px;font-weight:600;margin-bottom:10px;">' + normalizeMath(q.question || "") + '</div>';
+
+          if (q.type === "mcq") {
+            html += '<div class="options-list">';
+            (q.options || []).forEach(function (opt, oIdx) {
+              var cls = "opt-btn";
+              if (!state.quizSubmitted) {
+                if (ans === oIdx) cls += " opt-selected";
+              } else {
+                if (oIdx === Number(q.correct)) cls += " opt-correct";
+                else if (ans === oIdx) cls += " opt-wrong";
+              }
+              html += '<button type="button" class="' + cls + '" ' + (state.quizSubmitted ? "disabled" : "") + ' onclick="setQuizMcq(\'' + q.id + '\',' + oIdx + ')"><span><b>' + letters[oIdx] + '.</b> ' + normalizeMath(opt) + '</span></button>';
+            });
+            html += '</div>';
+          } else if (q.type === "tf" && Array.isArray(q.statements)) {
+            var uArr = Array.isArray(ans) ? ans : [];
+            html += '<div class="tf-cluster-list">';
+            q.statements.forEach(function (st, sIdx) {
+              var uVal = uArr[sIdx];
+              var rowCls = "tf-stmt-row";
+              if (state.quizSubmitted) {
+                rowCls += (uVal !== null && uVal !== undefined && Boolean(uVal) === Boolean(st.correct)) ? " stmt-correct" : " stmt-wrong";
+              }
+              html += '<div class="' + rowCls + '"><div class="tf-stmt-top">';
+              html += '<div class="tf-stmt-text"><b>' + subLetters[sIdx] + ')</b> ' + normalizeMath(st.text || "") + '</div>';
+              html += '<div class="tf-stmt-btns">';
+              [true, false].forEach(function (v) {
+                var mCls = "tf-mini-btn";
+                if (!state.quizSubmitted) {
+                  if (uVal === v) mCls += " opt-selected";
+                } else {
+                  if (v === Boolean(st.correct)) mCls += " opt-correct";
+                  else if (uVal === v) mCls += " opt-wrong";
+                }
+                html += '<button type="button" class="' + mCls + '" ' + (state.quizSubmitted ? "disabled" : "") + ' onclick="setQuizTfSub(\'' + q.id + '\',' + sIdx + ',' + v + ')">' + (v ? "Đúng" : "Sai") + '</button>';
+              });
+              html += '</div></div>';
+              if (state.quizSubmitted && st.explanation) {
+                html += '<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:13.5px;color:#334155;"><b>Đáp án: ' + (st.correct ? "ĐÚNG" : "SAI") + '</b> — ' + normalizeMath(st.explanation) + '</div>';
+              }
+              html += '</div>';
+            });
+            html += '</div>';
+          } else if (q.type === "short") {
+            var sVal = String(ans || "");
+            var fCls = "short-field" + (state.quizSubmitted ? (gRes && gRes.status === "correct" ? " box-correct" : " box-wrong") : "");
+            html += '<div class="short-input-wrap">';
+            html += '<input type="text" inputmode="text" id="fq-short-' + q.id + '" class="' + fCls + '" placeholder="Nhập số..." value="' + escapeHtml(sVal) + '" ' + (state.quizSubmitted ? "disabled" : "") + ' oninput="setQuizShort(\'' + q.id + '\', this)">';
+            if (!state.quizSubmitted) {
+              html += '<button type="button" class="short-helper-btn" onclick="insertQuizShortHelper(\'' + q.id + '\', \'-\')">−</button>';
+              html += '<button type="button" class="short-helper-btn" onclick="insertQuizShortHelper(\'' + q.id + '\', \',\')">,</button>';
+              html += '<button type="button" class="short-helper-btn" onclick="insertQuizShortHelper(\'' + q.id + '\', \'BS\')">⌫</button>';
+            }
+            html += '</div>';
+            if (state.quizSubmitted && gRes && gRes.status !== "correct") {
+              html += '<div class="feedback-box fb-success">✓ Đáp án chính xác: <b>' + escapeHtml(q.correct) + '</b></div>';
+            }
+          }
+
+          if (state.quizSubmitted && q.explanation) {
+            html += '<div class="feedback-box fb-info"><b>📘 Giải thích:</b> ' + normalizeMath(q.explanation) + '</div>';
+          }
+          html += '</div>';
+        });
+
+        if (!state.quizSubmitted) {
+          html += '<button type="button" class="btn btn-success" style="width:100%;font-size:16.5px;" onclick="submitFinalQuiz()">✅ CHẤM ĐIỂM CỦNG CỐ & HOÀN THÀNH BÀI HỌC</button>';
+        }
+        html += '</div>';
+
+        // LỚP 7: TỔNG KẾT, XUẤT PDF & BÁO CÁO GOOGLE SHEETS
+        if (state.quizSubmitted && state.quizResult) {
+          var r = state.quizResult;
+          html += '<div class="card" style="border:2px solid #22c55e;">';
+          html += '<div style="text-align:center;">';
+          html += '<span class="badge badge-green">🎓 HOÀN THÀNH BÀI TỰ HỌC</span>';
+          html += '<h2 style="margin:8px 0 4px;font-size:20px;">Chúc mừng ' + escapeHtml((getStudentProfile() || {}).name || "em") + ' đã làm chủ bài học!</h2>';
+          html += '</div>';
+
+          html += '<div class="summary-grid">';
+          html += '<div class="summary-tile" style="background:#f0fdf4;border-color:#86efac;"><div style="font-size:11.5px;color:#166534;font-weight:700;">ĐIỂM CỦNG CỐ</div><div style="font-size:23px;font-weight:800;color:#15803d;">' + r.score10 + ' / 10</div></div>';
+          html += '<div class="summary-tile" style="background:#eff6ff;border-color:#93c5fd;"><div style="font-size:11.5px;color:#1e40af;font-weight:700;">CHI TIẾT CỦNG CỐ</div><div style="font-size:13px;font-weight:800;color:#1d4ed8;margin-top:4px;">' + escapeHtml(r.partBreakdown) + '</div></div>';
+          html += '<div class="summary-tile"><div style="font-size:11.5px;color:#475569;font-weight:700;">THỜI GIAN TỰ HỌC</div><div style="font-size:19px;font-weight:800;">' + formatMMSS(r.durationSeconds) + '</div></div>';
+          html += '<div class="summary-tile"><div style="font-size:11.5px;color:#475569;font-weight:700;">MỤC VẤP LẦN ĐẦU</div><div style="font-size:15px;font-weight:800;color:' + (r.firstTryWrongCount > 0 ? "#b45309" : "#15803d") + ';margin-top:4px;">' + (r.firstTryWrongCount > 0 ? (r.firstTryWrongCount + " mục") : "0 mục (Xuất sắc)") + '</div></div>';
+          html += '</div>';
+
+          html += '<div id="sync-status-box" class="feedback-box fb-info">⏳ Đang gửi kết quả tự học về Google Sheets của Thầy...</div>';
+
+          html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">';
+          html += '<button type="button" class="btn btn-primary" onclick="exportLessonPdf()">📄 XUẤT FILE PDF BÀI HỌC TRỌNG TÂM</button>';
+          html += '<button type="button" class="btn btn-teal" onclick="openNotebookModal()">📓 XEM TOÀN BỘ SỔ TAY KIẾN THỨC</button>';
+          html += '</div>';
+          html += '<div style="margin-top:10px;font-size:13px;color:#475569;text-align:center;">💡 Mẹo lưu PDF: Khi hộp thoại in mở ra, chọn <b>Lưu dưới dạng PDF (Save as PDF)</b> để lưu về máy học ngoại tuyến bất cứ lúc nào.</div>';
+          html += '</div>';
+        }
+      }
+
+      root.innerHTML = html;
+      updateStickyHeader();
+      renderMath(root);
+      if (state.quizSubmitted) updateSyncBadge();
+
+      // Khởi chạy Canvas 2D mô phỏng nếu bài học có cấu hình visual.type === "canvas_sim"
+      if (vis && vis.type === "canvas_sim" && typeof window.initCustomSimulation === "function") {
+        var simEl = document.getElementById("custom-sim-container");
+        if (simEl) {
+          try { window.initCustomSimulation(simEl); } catch (e) {}
+        }
+      }
+    }
+
+    // 8. Xử lý tương tác từng chặng
+    function chooseWarmup(idx) {
+      state.warmupChoice = idx;
+      saveProgress();
+      renderStudyPage();
+    }
+
+    function selectVisualNode(idx) {
+      state.activeVisualNode = idx;
+      saveProgress();
+      renderStudyPage();
+    }
+
+    function toggleHelp(key) {
+      state.openHelps[key] = !state.openHelps[key];
+      renderStudyPage();
+    }
+
+    function answerCheckpoint(secId, sIdx, optIdx) {
+      var sec = (lessonData.sections || [])[sIdx];
+      if (!sec || !sec.checkpoint) return;
+      state.checkpointChoice[secId] = optIdx;
+      var isRight = Number(optIdx) === Number(sec.checkpoint.correct);
+      if (!isRight) {
+        if (!state.completedSections[secId]) {
+          state.firstTryWrongSections[secId] = "Mục " + (sec.code || (sIdx + 1)) + ": " + sec.title;
+        }
+        state.checkpointWrongTried[secId] = state.checkpointWrongTried[secId] || [];
+        if (state.checkpointWrongTried[secId].indexOf(optIdx) === -1) {
+          state.checkpointWrongTried[secId].push(optIdx);
+        }
+      } else {
+        state.completedSections[secId] = true;
+        if (sIdx + 1 > state.unlockedUpTo) {
+          state.unlockedUpTo = Math.min((lessonData.sections || []).length - 1, sIdx + 1);
+        }
+      }
+      saveProgress();
+      renderStudyPage();
+    }
+
+    function toggleExampleStep(stIdx) {
+      state.openSteps[stIdx] = !state.openSteps[stIdx];
+      saveProgress();
+      renderStudyPage();
+    }
+
+    function sanitizeShortText(raw) {
+      var s = String(raw || "").replace(/\s+/g, "").replace(/[^0-9.,\-]/g, "");
+      var hasMinus = s.indexOf("-") !== -1;
+      s = s.replace(/-/g, "");
+      if (hasMinus) s = "-" + s;
+      var sepSeen = false, cleaned = "";
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch === "," || ch === ".") {
+          if (!sepSeen) { sepSeen = true; cleaned += ch; }
+        } else cleaned += ch;
+      }
+      return cleaned.slice(0, 8);
+    }
+
+    function normalizeNumberStr(s) {
+      return String(s || "").trim().replace(/\s+/g, "").replace(/,/g, ".");
+    }
+
+    function isShortMatch(uVal, cVal) {
+      var u = normalizeNumberStr(uVal), c = normalizeNumberStr(cVal);
+      if (!u) return false;
+      if (u === c) return true;
+      var nu = parseFloat(u), nc = parseFloat(c);
+      return (!isNaN(nu) && !isNaN(nc) && Math.abs(nu - nc) < 1e-6);
+    }
+
+    function onPracticeInput(el) {
+      var c = sanitizeShortText(el.value);
+      if (el.value !== c) el.value = c;
+      state.practiceInput = c;
+      state.practiceChecked = false;
+    }
+
+    function insertPracticeHelper(sym) {
+      var el = document.getElementById("practice-short-inp");
+      if (!el) return;
+      var cur = String(el.value || "");
+      if (sym === "-") cur = cur.indexOf("-") === 0 ? cur.slice(1) : ("-" + cur);
+      else if (sym === ",") { if (cur.indexOf(",") === -1 && cur.indexOf(".") === -1) cur = (cur === "" || cur === "-") ? (cur + "0,") : (cur + ","); }
+      else if (sym === "BS") cur = cur.slice(0, -1);
+      el.value = sanitizeShortText(cur);
+      onPracticeInput(el);
+    }
+
+    function choosePracticeMcq(idx) {
+      state.practiceChoice = idx;
+      state.practiceChecked = false;
+      renderStudyPage();
+    }
+
+    function checkPracticeAnswer() {
+      var el = document.getElementById("practice-short-inp");
+      if (el) state.practiceInput = sanitizeShortText(el.value);
+      state.practiceChecked = true;
+      saveProgress();
+      renderStudyPage();
+    }
+
+    // 9. Tương tác & Chấm điểm bài củng cố cuối bài (chuẩn GDPT 2018)
+    function setQuizMcq(qId, idx) {
+      state.quizAnswers[qId] = idx;
+      renderStudyPage();
+    }
+
+    function setQuizTfSub(qId, sIdx, val) {
+      if (!Array.isArray(state.quizAnswers[qId])) state.quizAnswers[qId] = [];
+      state.quizAnswers[qId][sIdx] = val;
+      renderStudyPage();
+    }
+
+    function setQuizShort(qId, el) {
+      var c = sanitizeShortText(el.value);
+      if (el.value !== c) el.value = c;
+      state.quizAnswers[qId] = c;
+    }
+
+    function insertQuizShortHelper(qId, sym) {
+      var el = document.getElementById("fq-short-" + qId);
+      if (!el) return;
+      var cur = String(el.value || "");
+      if (sym === "-") cur = cur.indexOf("-") === 0 ? cur.slice(1) : ("-" + cur);
+      else if (sym === ",") { if (cur.indexOf(",") === -1 && cur.indexOf(".") === -1) cur = (cur === "" || cur === "-") ? (cur + "0,") : (cur + ","); }
+      else if (sym === "BS") cur = cur.slice(0, -1);
+      el.value = sanitizeShortText(cur);
+      setQuizShort(qId, el);
+    }
+
+    function gradeQuizQuestion(q, ans) {
+      if (q.type === "mcq") {
+        var ok = ans !== null && ans !== undefined && Number(ans) === Number(q.correct);
+        return { earned: ok ? 0.25 : 0, max: 0.25, status: ok ? "correct" : "wrong" };
+      }
+      if (q.type === "tf" && Array.isArray(q.statements)) {
+        var uArr = Array.isArray(ans) ? ans : [];
+        var rightSubs = 0;
+        q.statements.forEach(function (st, i) {
+          if (uArr[i] !== null && uArr[i] !== undefined && Boolean(uArr[i]) === Boolean(st.correct)) rightSubs++;
+        });
+        var tier = [0, 0.1, 0.25, 0.5, 1.0];
+        var earned = q.statements.length === 4 ? (tier[rightSubs] || 0) : Number((rightSubs / Math.max(1, q.statements.length)).toFixed(2));
+        return {
+          earned: earned,
+          max: 1.0,
+          rightSubs: rightSubs,
+          totalSubs: q.statements.length,
+          status: rightSubs === q.statements.length ? "correct" : (rightSubs > 0 ? "partial" : "wrong")
+        };
+      }
+      var okS = isShortMatch(ans, q.correct);
+      return { earned: okS ? 0.25 : 0, max: 0.25, status: okS ? "correct" : "wrong" };
+    }
+
+    function formatMMSS(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function submitFinalQuiz() {
+      // Quét lại ô trả lời ngắn trên DOM trước khi chấm
+      state.quizQuestions.forEach(function (q) {
+        if (q.type === "short") {
+          var el = document.getElementById("fq-short-" + q.id);
+          if (el) state.quizAnswers[q.id] = sanitizeShortText(el.value);
+        }
+      });
+
+      var totalEarned = 0, totalMax = 0;
+      var p1R = 0, p1T = 0, p2E = 0, p2M = 0, p2T = 0, p3R = 0, p3T = 0;
+      state.quizQuestions.forEach(function (q) {
+        var g = gradeQuizQuestion(q, state.quizAnswers[q.id]);
+        totalEarned += g.earned;
+        totalMax += g.max;
+        if (q.type === "mcq") { p1T++; if (g.status === "correct") p1R++; }
+        else if (q.type === "tf") { p2T++; p2E += g.earned; p2M += g.max; }
+        else if (q.type === "short") { p3T++; if (g.status === "correct") p3R++; }
+      });
+
+      var score10 = totalMax > 0 ? Number(((totalEarned / totalMax) * 10).toFixed(2)) : 10;
+      var percentage = totalMax > 0 ? Number(((totalEarned / totalMax) * 100).toFixed(1)) : 100;
+      var durationSeconds = Math.max(1, Math.round((Date.now() - state.startTime) / 1000));
+      var parts = [];
+      if (p1T > 0) parts.push("P1: " + p1R + "/" + p1T);
+      if (p2T > 0) parts.push("P2: " + Number(p2E.toFixed(2)) + "/" + Number(p2M.toFixed(2)) + "đ");
+      if (p3T > 0) parts.push("P3: " + p3R + "/" + p3T);
+
+      var wrongSecList = Object.keys(state.firstTryWrongSections).map(function (k) { return state.firstTryWrongSections[k]; });
+      var secs = lessonData.sections || [];
+      var profile = getStudentProfile() || { name: "Học sinh", className: "" };
+
+      var payload = {
+        recordType: "tu_hoc_bai_moi",
+        studentName: profile.name,
+        className: profile.className,
+        lessonId: LESSON_ID,
+        lessonTitle: LESSON_TITLE,
+        studyMode: state.mode === "review" ? "Ôn nhanh trọng tâm" : "Học bài mới từ đầu",
+        score: Math.round(score10 * 100),
+        maxScore: 1000,
+        percentage: percentage,
+        score10: score10,
+        partBreakdown: parts.join(" | "),
+        durationSeconds: durationSeconds,
+        completedSections: countCompletedSections() + "/" + secs.length,
+        firstTryWrongCount: wrongSecList.length,
+        firstTryWrongSections: wrongSecList.length > 0 ? wrongSecList.join("; ") : "Không sai mục nào",
+        submitMode: "Hoàn thành bài tự học"
+      };
+
+      state.quizSubmitted = true;
+      state.quizResult = payload;
+      window._lastPayload = payload;
+      saveProgress();
+      renderStudyPage();
+      submitResultToTeacher(payload);
+    }
+
+    function submitResultToTeacher(payload) {
+      if (!IS_WEBHOOK_READY) {
+        state.syncStatus = "missing_url";
+        updateSyncBadge();
+        return;
+      }
+      state.syncStatus = "sending";
+      updateSyncBadge();
+      var jsonBody = JSON.stringify(payload);
+      try {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: jsonBody
+        }).then(function () {
+          state.syncStatus = "sent";
+          updateSyncBadge();
+        }).catch(function () {
+          var ok = false;
+          try {
+            if (navigator.sendBeacon) ok = navigator.sendBeacon(GOOGLE_SHEET_WEBHOOK_URL, new Blob([jsonBody], { type: "text/plain;charset=utf-8" }));
+          } catch (eb) {}
+          state.syncStatus = ok ? "sent" : "error";
+          updateSyncBadge();
+        });
+      } catch (e) {
+        state.syncStatus = "error";
+        updateSyncBadge();
+      }
+    }
+
+    function updateSyncBadge() {
+      var el = document.getElementById("sync-status-box");
+      if (!el || !window._lastPayload) return;
+      if (state.syncStatus === "sent") {
+        el.className = "feedback-box fb-success";
+        el.innerHTML = "✅ Đã tự động gửi tiến độ tự học & điểm củng cố (<b>" + window._lastPayload.score10 + " điểm</b>) về Google Sheets của Thầy!";
+      } else if (state.syncStatus === "sending") {
+        el.className = "feedback-box fb-info";
+        el.innerHTML = "⏳ Đang gửi dữ liệu tự học về Google Sheets...";
+      } else if (state.syncStatus === "missing_url") {
+        el.className = "feedback-box fb-danger";
+        el.innerHTML = "⚠️ Chưa gắn link Google Sheets Webhook. Em hãy chụp màn hình kết quả gửi Thầy nhé!";
+      } else {
+        el.className = "feedback-box fb-warn";
+        el.innerHTML = '⚠️ Chưa có kết nối mạng để gửi báo cáo. <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;" onclick="submitResultToTeacher(window._lastPayload)">📤 Gửi lại ngay</button>';
+      }
+    }
+
+    // 10. Sổ tay kiến thức tích lũy & Xuất PDF chuẩn Vector A4
+    function openNotebookModal() {
+      var secs = lessonData.sections || [];
+      var unlockedSecs = secs.filter(function (s) { return state.mode === "review" || Boolean(state.completedSections[s.id]); });
+      document.getElementById("nb-subtitle").textContent = "Đã mở khóa " + unlockedSecs.length + " / " + secs.length + " mục trọng tâm của bài học";
+      var box = document.getElementById("nb-content");
+      if (unlockedSecs.length === 0) {
+        box.innerHTML = '<div class="feedback-box fb-info">Em chưa hoàn thành chốt chặn của mục đầu tiên. Hãy trả lời đúng câu hỏi chốt chặn cuối Mục I để mở khóa thẻ kiến thức đầu tiên vào Sổ tay nhé!</div>';
+      } else {
+        var html = "";
+        unlockedSecs.forEach(function (sec) {
+          html += buildSummaryHtml(sec, false);
+        });
+        if (unlockedSecs.length < secs.length) {
+          html += '<div class="feedback-box fb-warn" style="margin-top:12px;">📌 Còn <b>' + (secs.length - unlockedSecs.length) + ' mục nữa</b> chưa mở khóa. Hoàn thành hết bài để Sổ tay có đầy đủ 100% kiến thức trọng tâm trước khi xuất PDF!</div>';
+        }
+        box.innerHTML = html;
+      }
+      document.getElementById("notebook-modal").style.display = "flex";
+      renderMath(box);
+    }
+
+    function closeNotebookModal() {
+      document.getElementById("notebook-modal").style.display = "none";
+    }
+
+    function buildPrintSheetHtml() {
+      var profile = getStudentProfile() || { name: "................", className: "........" };
+      var secs = lessonData.sections || [];
+      var unlockedSecs = secs.filter(function (s) { return state.mode === "review" || Boolean(state.completedSections[s.id]); });
+      var listToPrint = unlockedSecs.length > 0 ? unlockedSecs : secs;
+      var today = new Date();
+      var dateStr = String(today.getDate()).padStart(2, "0") + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + today.getFullYear();
+
+      var html = '<div style="border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">';
+      html += '<div><div style="font-size:11pt;font-weight:800;text-transform:uppercase;">' + escapeHtml(lessonData.schoolName || "TRƯỜNG THPT NGUYỄN CHÍ THANH - TÂY NINH") + '</div>';
+      html += '<div style="font-size:10pt;">Tổ Vật Lí - Công Nghệ • Tài liệu tự học trọng tâm (GDPT 2018)</div></div>';
+      html += '<div style="text-align:right;font-size:10pt;">Ngày xuất: ' + dateStr + '<br>Học sinh: <b>' + escapeHtml(profile.name) + '</b> — Lớp: <b>' + escapeHtml(profile.className) + '</b></div>';
+      html += '</div>';
+
+      html += '<h1 style="text-align:center;font-size:16pt;margin:0 0 4px;text-transform:uppercase;">PHIẾU KIẾN THỨC TRỌNG TÂM BÀI HỌC</h1>';
+      html += '<div style="text-align:center;font-size:13pt;font-weight:700;margin-bottom:14px;">' + escapeHtml(LESSON_TITLE) + ' (' + escapeHtml(lessonData.textbook || "SGK Kết nối tri thức") + ')</div>';
+
+      if (unlockedSecs.length > 0 && unlockedSecs.length < secs.length) {
+        html += '<div style="font-size:10pt;font-style:italic;margin-bottom:10px;">(Bản tóm tắt tiến độ hiện tại: đã hoàn thành ' + unlockedSecs.length + '/' + secs.length + ' mục kiến thức)</div>';
+      }
+
+      listToPrint.forEach(function (sec) {
+        html += '<div class="print-sec-block">';
+        html += '<div style="font-size:13pt;font-weight:800;margin-bottom:6px;">' + escapeHtml((sec.code ? sec.code + ". " : "") + sec.title) + '</div>';
+        var sum = sec.summary || {};
+        if (Array.isArray(sum.keyPoints) && sum.keyPoints.length > 0) {
+          html += '<ul style="margin:4px 0 8px;padding-left:18px;">';
+          sum.keyPoints.forEach(function (kp) {
+            html += '<li style="margin-bottom:4px;">' + normalizeMath(kp) + '</li>';
+          });
+          html += '</ul>';
+        }
+        if (Array.isArray(sum.formulas) && sum.formulas.length > 0) {
+          sum.formulas.forEach(function (f) {
+            html += '<div class="formula-box" style="border:1px solid #64748b;padding:8px 10px;margin:8px 0;">';
+            if (f.meaning) html += '<div style="font-weight:700;font-size:11pt;">' + normalizeMath(f.meaning) + ':</div>';
+            html += '<div class="formula-expr" style="font-size:14pt;color:#000000;">' + normalizeMath(f.latex || "") + '</div>';
+            if (Array.isArray(f.variables) && f.variables.length > 0) {
+              html += '<table class="var-table" style="font-size:10.5pt;"><thead><tr><th>Ký hiệu</th><th>Tên đại lượng</th><th>Đơn vị chuẩn & Lưu ý</th></tr></thead><tbody>';
+              f.variables.forEach(function (v) {
+                html += '<tr><td><b>' + normalizeMath(v.symbol || "") + '</b></td><td>' + normalizeMath(v.name || "") + '</td><td>' + normalizeMath(v.unit || "") + '</td></tr>';
+              });
+              html += '</tbody></table>';
+            }
+            if (f.note) html += '<div style="font-size:10.5pt;margin-top:6px;"><b>Lưu ý:</b> ' + normalizeMath(f.note) + '</div>';
+            html += '</div>';
+          });
+        }
+        if (sum.commonTrap) {
+          html += '<div style="font-size:10.5pt;margin-top:6px;padding:6px 8px;border-left:3px solid #000000;background:#f8fafc;"><b>Bẫy cần tránh:</b> ' + normalizeMath(sum.commonTrap) + '</div>';
+        }
+        html += '</div>';
+      });
+
+      if (lessonData.workedExample && lessonData.workedExample.problem) {
+        html += '<div class="print-sec-block">';
+        html += '<div style="font-size:12pt;font-weight:800;margin-bottom:6px;">VÍ DỤ MẪU ĐIỂN HÌNH</div>';
+        html += '<div style="margin-bottom:6px;"><b>Đề bài:</b> ' + normalizeMath(lessonData.workedExample.problem) + '</div>';
+        (lessonData.workedExample.steps || []).forEach(function (st) {
+          html += '<div style="margin-bottom:4px;"><b>' + escapeHtml(st.title || "") + ':</b> ' + normalizeMath(st.content || "") + '</div>';
+        });
+        html += '</div>';
+      }
+
+      return html;
+    }
+
+    function exportLessonPdf() {
+      stopSpeech();
+      var sheet = document.getElementById("print-sheet");
+      sheet.innerHTML = buildPrintSheetHtml();
+      renderMath(sheet);
+      setTimeout(function () {
+        window.print();
+      }, 150);
+    }
+
+    // 11. Giải mã JSON bài học & nạp bất đồng bộ KaTeX
+    function safeParseLessonData() {
+      var el = document.getElementById("lesson-data-json");
+      if (!el) throw new Error("Không tìm thấy dữ liệu bài học.");
+      var raw = (el.textContent || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      try {
+        return JSON.parse(raw);
+      } catch (e1) {
+        return JSON.parse(raw.replace(/\\(?!["\\/bfnrtu])/g, "\\\\"));
+      }
+    }
+
+    (function loadOptionalEnhancements() {
+      try {
+        var link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css";
+        document.head.appendChild(link);
+
+        var kScript = document.createElement("script");
+        kScript.src = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js";
+        kScript.async = true;
+        kScript.onload = function () { renderMath(document.body); };
+        document.head.appendChild(kScript);
+      } catch (e) {}
+    })();
+
+    (function bootstrap() {
+      try {
+        lessonData = safeParseLessonData();
+        renderWelcome();
+      } catch (err) {
+        document.getElementById("app-root").innerHTML =
+          '<div class="card" style="border:2px solid #dc2626;background:#fef2f2;color:#991b1b;"><b>Lỗi nạp dữ liệu bài giảng:</b> ' +
+          escapeHtml(String(err.message || err)) + '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
