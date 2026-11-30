@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Trợ Giảng Ảo Vật Lí 10 (KNTT) - Bài 13: Tổng hợp và phân tích lực. Cân bằng lực</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #1e6bb8;
+      --primary-bg: #eef5fc;
+      --accent: #d97706;
+      --accent-bg: #fef3c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --card: #ffffff;
+      --bg: #f1f5f9;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 76, 129, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 14px 60px;
+    }
+
+    /* Header */
+    .hero {
+      background: linear-gradient(135deg, #0b3963 0%, #155e9c 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      opacity: 0.92;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.42rem;
+      line-height: 1.3;
+    }
+    .hero-sub {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #dbeafe;
+    }
+
+    /* Control & Student Bar */
+    .control-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+    }
+    .student-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 640px) {
+      .student-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .student-row .voice-group {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+      }
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(30, 107, 184, 0.15);
+    }
+
+    .voice-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #b45309; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--primary-bg); }
+    .btn-sm { padding: 6px 10px; font-size: 0.84rem; }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, #0f4c81, #16a34a);
+      transition: width 0.35s ease;
+    }
+
+    /* Section Cards */
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: opacity 0.3s ease;
+    }
+    .stage-card.locked {
+      opacity: 0.62;
+      pointer-events: none;
+      position: relative;
+      background: #f8fafc;
+    }
+    .lock-banner {
+      display: none;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .stage-card.locked .lock-banner { display: block; }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 2px solid var(--primary-bg);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .stage-badge {
+      display: inline-block;
+      background: var(--primary-bg);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 4px;
+    }
+    .stage-title {
+      margin: 0;
+      font-size: 1.22rem;
+      color: var(--primary);
+    }
+
+    .sub-heading {
+      font-size: 1.05rem;
+      color: #0f172a;
+      margin: 14px 0 6px;
+      padding-left: 10px;
+      border-left: 4px solid var(--primary-light);
+    }
+
+    /* Boxes */
+    .story-box {
+      background: #f0f9ff;
+      border-left: 4px solid #0284c7;
+      padding: 13px 15px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 14px;
+    }
+    .formula-box {
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      text-align: center;
+      font-size: 1.06rem;
+    }
+    .formula-main {
+      font-weight: 700;
+      color: #0b3963;
+      font-size: 1.12rem;
+    }
+    .trap-box {
+      background: var(--accent-bg);
+      border-left: 4px solid var(--accent);
+      padding: 11px 14px;
+      border-radius: 0 10px 10px 0;
+      margin: 12px 0;
+      font-size: 0.94rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    /* Canvas Simulation */
+    .sim-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .sim-canvas-wrap {
+      display: flex;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sim-readout {
+      background: var(--primary-bg);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* SVG Container */
+    .svg-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin: 12px 0;
+      text-align: center;
+    }
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .svg-caption {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* Flip Cards */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .flip-card {
+      border: 1.5px dashed var(--primary-light);
+      border-radius: 11px;
+      padding: 13px 15px;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .flip-card:hover { background: var(--primary-bg); }
+    .flip-q {
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .flip-a {
+      display: none;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-size: 0.94rem;
+    }
+    .flip-card.open .flip-a { display: block; }
+    .flip-card.open { border-style: solid; background: #f0fdf4; border-color: #86efac; }
+
+    /* Checkpoint Box */
+    .checkpoint-box {
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 16px;
+    }
+    .cp-title {
+      font-weight: 700;
+      color: #b45309;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cp-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cp-opt {
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      padding: 10px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.15s;
+    }
+    .cp-opt:hover { border-color: var(--primary); background: var(--primary-bg); }
+    .cp-opt.correct { background: var(--success-bg); border-color: var(--success); color: #14532d; font-weight: 600; }
+    .cp-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: #7f1d1d; }
+    .cp-feedback {
+      margin-top: 10px;
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+
+    /* Progressive Example Steps */
+    .step-item {
+      border-left: 3px solid var(--primary);
+      background: #f8fafc;
+      padding: 11px 14px;
+      border-radius: 0 9px 9px 0;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .step-item.visible { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Quiz Styling */
+    .quiz-q {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .quiz-q-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+    .radio-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      border: 1px solid transparent;
+    }
+    .radio-label:hover { background: #f1f5f9; }
+    .tf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .tf-row:last-child { border-bottom: none; }
+    .tf-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tf-choice {
+      padding: 5px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    .tf-choice.selected-true { background: #dbeafe; border-color: #1d4ed8; color: #1e3a8a; }
+    .tf-choice.selected-false { background: #fef3c7; border-color: #d97706; color: #92400e; }
+
+    .q-explain {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+    .q-explain.show { display: block; }
+    .q-explain.ok { background: var(--success-bg); color: #14532d; border: 1px solid #86efac; }
+    .q-explain.bad { background: var(--danger-bg); color: #7f1d1d; border: 1px solid #fca5a5; }
+
+    /* Notebook / PDF Summary Box */
+    .notebook-sheet {
+      background: #ffffff;
+      border: 2px solid #0f4c81;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 14px;
+    }
+    .nb-header {
+      text-align: center;
+      border-bottom: 2px solid #0f4c81;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .nb-header .school { font-weight: 700; font-size: 0.95rem; color: #0f4c81; }
+    .nb-header .doc-title { font-weight: 800; font-size: 1.15rem; margin: 4px 0; color: #0f172a; }
+    .nb-frame {
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+    .nb-frame-title {
+      font-weight: 700;
+      color: #0f4c81;
+      background: #eef5fc;
+      padding: 5px 10px;
+      border-radius: 5px;
+      margin: -4px -4px 8px;
+    }
+
+    /* Math formatting helpers */
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+      font-weight: 600;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.62em;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.72em;
+      font-style: normal;
+      line-height: 1;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.92em;
+      margin: 0 3px;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+
+    /* Print Mode for PDF Notebook */
+    @media print {
+      body { background: #fff; font-size: 13px; }
+      .no-print, .hero, .control-bar, #stage-0, #stage-1, #stage-2, #stage-3, #stage-4, #stage-5 {
+        display: none !important;
+      }
+      #stage-6 {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .notebook-sheet {
+        border: 1.5px solid #000;
+        padding: 14px;
+      }
+      th { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="hero">
+      <div class="hero-top">
+        <span>TRƯỜNG THPT NGUYỄN CHÍ THANH – TÂY NINH | TỔ VẬT LÍ - CÔNG NGHỆ</span>
+        <span>VẬT LÍ 10 – KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</span>
+      </div>
+      <h1>BÀI 13: TỔNG HỢP VÀ PHÂN TÍCH LỰC. CÂN BẰNG LỰC</h1>
+      <p class="hero-sub">Chương III. Động lực học • Trợ giảng ảo tương tác từng bước, mô phỏng trực quan &amp; Sổ tay PDF</p>
+    </header>
+
+    <!-- STICKY CONTROL & STUDENT BAR -->
+    <div class="control-bar">
+      <div class="student-row">
+        <input type="text" id="studentName" placeholder="Nhập Họ và tên học sinh..." />
+        <input type="text" id="studentClass" placeholder="Lớp (VD: 10A1)" value="10A1" />
+        <div class="voice-group">
+          <button class="btn btn-outline btn-sm" id="btnStopVoice" onclick="stopSpeak()" title="Dừng giọng đọc">⏹ Dừng đọc</button>
+          <select id="voiceRate" style="width:auto; padding:6px 8px; font-size:0.84rem;" title="Tốc độ giọng đọc">
+            <option value="0.9">Tốc độ 0.9x</option>
+            <option value="1.0" selected>Tốc độ 1.0x</option>
+            <option value="1.15">Tốc độ 1.15x</option>
+          </select>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <span id="progressLabel">Tiến độ tự học: <strong>Chặng 1/6 (15%)</strong></span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <button class="btn btn-accent btn-sm" onclick="scrollToNotebook()">📒 Sổ tay PDF</button>
+      </div>
+    </div>
+
+    <!-- CHẶNG 0: KHỞI ĐỘNG & MÔ PHỎNG CANVAS -->
+    <section class="stage-card" id="stage-0">
+      <div class="stage-header">
+        <div>
+          <span class="stage-badge">CHẶNG KHỞI ĐỘNG • XEM ĐỂ HIỂU</span>
+          <h2 class="stage-title">Tình huống sông Vàm Cỏ Đông &amp; Thí nghiệm ảo Quy tắc hình bình hành</h2>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="speakSection('tts-stage0')">🔊 Nghe giảng</button>
+      </div>
+
+      <div class="story-box" id="tts-stage0">
+        <strong>Tình huống thực tế:</strong> Trên sông Vàm Cỏ Đông (tỉnh Tây Ninh), hai chiếc xuồng máy cùng kéo một chiếc sà lan chở vật liệu xây dựng bằng hai dây cáp căng tạo với nhau một góc nhọn α. Khi đó, chiếc sà lan tiến thẳng về phía trước theo đường phân giác ở giữa. Tại sao người ta có thể thay thế hai chiếc xuồng nhỏ này bằng <strong>một tàu kéo duy nhất</strong> chạy dọc chính giữa mà sà lan vẫn chuyển động y hệt? Hãy kéo các thanh trượt bên dưới để khám phá quy luật!
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-canvas-wrap">
+          <canvas id="forceCanvas" width="680" height="320"></canvas>
+        </div>
+        <div class="preset-btns">
+          <button class="btn btn-outline btn-sm" onclick="setSimPreset(60, 80, 0)">Cùng chiều (0°)</button>
+          <button class="btn btn-outline btn-sm" onclick="setSimPreset(60, 80, 60)">Góc nhọn (60°)</button>
+          <button class="btn btn-outline btn-sm" onclick="setSimPreset(60, 80, 90)">Vuông góc (90°)</button>
+          <button class="btn btn-outline btn-sm" onclick="setSimPreset(60, 80, 180)">Ngược chiều (180°)</button>
+        </div>
+        <div class="sliders-grid">
+          <div class="slider-item">
+            <label><span>Lực thành phần F₁:</span> <span id="lblF1" style="color:#1d4ed8;">60 N</span></label>
+            <input type="range" id="rngF1" min="10" max="100" step="5" value="60" oninput="updateSim()" />
+          </div>
+          <div class="slider-item">
+            <label><span>Lực thành phần F₂:</span> <span id="lblF2" style="color:#047857;">80 N</span></label>
+            <input type="range" id="rngF2" min="10" max="100" step="5" value="80" oninput="updateSim()" />
+          </div>
+          <div class="slider-item">
+            <label><span>Góc hợp bởi α:</span> <span id="lblAlpha" style="color:#b45309;">90°</span></label>
+            <input type="range" id="rngAlpha" min="0" max="180" step="5" value="90" oninput="updateSim()" />
+          </div>
+        </div>
+        <div class="sim-readout" id="simReadout"></div>
+      </div>
+
+      <div style="text-align:right; margin-top:12px;">
+        <button class="btn btn-primary" onclick="unlockStage(1, 30)">Đã quan sát xong → Bắt đầu Mục I SGK</button>
+      </div>
+    </section>
+
+    <!-- CHẶNG 1: MỤC I SGK -->
+    <section class="stage-card locked" id="stage-1">
+      <div class="lock-banner">🔒 Hoàn thành Chặng Khởi động phía trên để mở khóa Mục I</div>
+      <div class="stage-header">
+        <div>
+          <span class="stage-badge">CHẶNG 1/5 • KIẾN THỨC TRỌNG TÂM</span>
+          <h2 class="stage-title">I. Tổng hợp lực – Hợp lực tác dụng</h2>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="speakSection('tts-stage1')">🔊 Nghe giảng Mục I</button>
+      </div>
+
+      <div id="tts-stage1">
+        <h3 class="sub-heading">1. Tổng hợp hai lực đồng quy</h3>
+        <p><strong>Tổng hợp lực</strong> là phép thay thế các lực tác dụng đồng thời vào cùng một vật bằng một lực có tác dụng giống hệt như các lực ấy. Lực thay thế này gọi là <strong>hợp lực</strong>.</p>
+        <div class="formula-box">
+          <div class="formula-main"><span class="vec">F</span> = <span class="vec">F</span><sub>1</sub> + <span class="vec">F</span><sub>2</sub> + ... + <span class="vec">F</span><sub>n</sub></div>
+          <div style="font-size:0.9rem; color:var(--muted); margin-top:4px;"><strong>Quy tắc hình bình hành:</strong> Nếu hai lực đồng quy làm thành hai cạnh của một hình bình hành, thì đường chéo kẻ từ điểm đồng quy biểu diễn hợp lực của chúng (<span class="vec">F</span> = <span class="vec">F</span><sub>1</sub> + <span class="vec">F</span><sub>2</sub>).</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Trường hợp góc α = (<span class="vec">F</span><sub>1</sub>, <span class="vec">F</span><sub>2</sub>)</th>
+                <th>Công thức tính độ lớn hợp lực F</th>
+                <th>Đặc điểm hướng &amp; giới hạn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Cùng phương, cùng chiều</strong> (α = 0°)</td>
+                <td><strong>F = F<sub>1</sub> + F<sub>2</sub></strong></td>
+                <td>Cùng chiều với hai lực thành phần (F đạt giá trị lớn nhất F<sub>max</sub>).</td>
+              </tr>
+              <tr>
+                <td><strong>2. Cùng phương, ngược chiều</strong> (α = 180°)</td>
+                <td><strong>F = |F<sub>1</sub> − F<sub>2</sub>|</strong></td>
+                <td>Cùng chiều với lực thành phần lớn hơn (F đạt giá trị nhỏ nhất F<sub>min</sub>).</td>
+              </tr>
+              <tr>
+                <td><strong>3. Hai lực vuông góc</strong> (α = 90°)</td>
+                <td><strong>F = √(F<sub>1</sub><sup>2</sup> + F<sub>2</sub><sup>2</sup>)</strong></td>
+                <td>Đường chéo hình chữ nhật; tan θ = F<sub>2</sub>/F<sub>1</sub> (với θ là góc hợp bởi <span class="vec">F</span> và <span class="vec">F</span><sub>1</sub>).</td>
+              </tr>
+              <tr>
+                <td><strong>4. Hợp nhau góc α bất kì</strong></td>
+                <td><strong>F = √(F<sub>1</sub><sup>2</sup> + F<sub>2</sub><sup>2</sup> + 2F<sub>1</sub>F<sub>2</sub>cosα)</strong></td>
+                <td>Độ lớn luôn thỏa mãn: <strong>|F<sub>1</sub> − F<sub>2</sub>| ≤ F ≤ F<sub>1</sub> + F<sub>2</sub></strong>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-heading">2. Tổng hợp hai lực song song cùng chiều</h3>
+        <p>Hợp lực <span class="vec">F</span> của hai lực song song cùng chiều <span class="vec">F</span><sub>1</sub> và <span class="vec">F</span><sub>2</sub> là một lực:</p>
+        <ul>
+          <li><strong>Phương, chiều:</strong> Song song và cùng chiều với hai lực thành phần.</li>
+          <li><strong>Độ lớn:</strong> <strong>F = F<sub>1</sub> + F<sub>2</sub></strong> (đơn vị chuẩn SI: niutơn, kí hiệu <strong>N</strong>).</li>
+          <li><strong>Giá của hợp lực:</strong> Nằm trong mặt phẳng của hai lực thành phần và chia khoảng cách giữa hai giá thành phần thành những đoạn <strong>tỉ lệ nghịch</strong> với độ lớn của hai lực ấy (quy tắc chia trong):</li>
+        </ul>
+        <div class="formula-box">
+          <div class="formula-main">
+            <span class="frac"><span>F<sub>1</sub></span><span>F<sub>2</sub></span></span> = <span class="frac"><span>d<sub>2</sub></span><span>d<sub>1</sub></span></span>
+            &nbsp;&nbsp;và&nbsp;&nbsp; d<sub>1</sub> + d<sub>2</sub> = d
+          </div>
+          <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Trong đó d<sub>1</sub>, d<sub>2</sub> là khoảng cách từ giá hợp lực đến giá của <span class="vec">F</span><sub>1</sub>, <span class="vec">F</span><sub>2</sub> (đơn vị SI: mét, <strong>m</strong>).</div>
+        </div>
+      </div>
+
+      <!-- SVG DIAGRAM MỤC I -->
+      <div class="svg-box">
+        <svg viewBox="0 0 680 220" width="680" height="220" aria-label="Sơ đồ tổng hợp lực đồng quy và song song cùng chiều">
+          <defs>
+            <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#1d4ed8"/></marker>
+            <marker id="arrGreen" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#047857"/></marker>
+            <marker id="arrRed" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><polygon points="0 0, 9 4, 0 8" fill="#dc2626"/></marker>
+          </defs>
+          <!-- Left: Đồng quy -->
+          <rect x="10" y="10" width="315" height="200" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="167" y="32" text-anchor="middle" font-weight="bold" font-size="13" fill="#0f4c81">a) Hai lực đồng quy (Hình bình hành)</text>
+          <line x1="150" y1="65" x2="270" y2="65" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5"/>
+          <line x1="270" y1="65" x2="220" y2="155" stroke="#94a3b8" stroke-dasharray="4,4" stroke-width="1.5"/>
+          <line x1="100" y1="155" x2="220" y2="155" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+          <line x1="100" y1="155" x2="150" y2="65" stroke="#047857" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+          <line x1="100" y1="155" x2="270" y2="65" stroke="#dc2626" stroke-width="3" marker-end="url(#arrRed)"/>
+          <circle cx="100" cy="155" r="4" fill="#0f172a"/>
+          <text x="85" y="168" font-size="12" font-weight="bold">O</text>
+          <text x="170" y="173" font-size="12" fill="#1d4ed8" font-weight="bold">F₁</text>
+          <text x="108" y="95" font-size="12" fill="#047857" font-weight="bold">F₂</text>
+          <text x="200" y="96" font-size="13" fill="#dc2626" font-weight="bold">F = F₁ + F₂</text>
+
+          <!-- Right: Song song cùng chiều -->
+          <rect x="345" y="10" width="325" height="200" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="507" y="32" text-anchor="middle" font-weight="bold" font-size="13" fill="#0f4c81">b) Hai lực song song cùng chiều (Chia trong)</text>
+          <line x1="395" y1="65" x2="625" y2="65" stroke="#334155" stroke-width="5" stroke-linecap="round"/>
+          <line x1="405" y1="65" x2="405" y2="135" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+          <line x1="615" y1="65" x2="615" y2="165" stroke="#047857" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+          <line x1="530" y1="65" x2="530" y2="195" stroke="#dc2626" stroke-width="3" marker-end="url(#arrRed)"/>
+          <circle cx="405" cy="65" r="3.5" fill="#1d4ed8"/>
+          <circle cx="615" cy="65" r="3.5" fill="#047857"/>
+          <circle cx="530" cy="65" r="4" fill="#dc2626"/>
+          <text x="405" y="54" text-anchor="middle" font-size="11" font-weight="bold">A</text>
+          <text x="530" y="54" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">O</text>
+          <text x="615" y="54" text-anchor="middle" font-size="11" font-weight="bold">B</text>
+          <text x="468" y="80" text-anchor="middle" font-size="11" fill="#475569">d₁</text>
+          <text x="572" y="80" text-anchor="middle" font-size="11" fill="#475569">d₂</text>
+          <text x="385" y="135" font-size="12" fill="#1d4ed8" font-weight="bold">F₁</text>
+          <text x="625" y="165" font-size="12" fill="#047857" font-weight="bold">F₂</text>
+          <text x="540" y="192" font-size="12" fill="#dc2626" font-weight="bold">F (gần F₂ hơn)</text>
+        </svg>
+        <div class="svg-caption">Hình 13.1: Đối chiếu quy tắc hình bình hành (đồng quy) và quy tắc chia trong tỉ lệ nghịch (song song cùng chiều).</div>
+      </div>
+
+      <!-- FLIP CARDS MỤC I -->
+      <div class="flip-grid">
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q"><span>🃏 Thẻ lật 1: Lực thành phần và Hợp lực có tồn tại đồng thời không?</span><span>▼</span></div>
+          <div class="flip-a"><strong>Không!</strong> Hợp lực là lực tưởng tượng dùng để <em>thay thế</em> các lực thành phần về mặt tác dụng cơ học. Khi đã thay bằng hợp lực thì không tính thêm các lực thành phần nữa (tránh tính trùng lặp lực).</div>
+        </div>
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q"><span>🃏 Thẻ lật 2: Điểm đặt hợp lực hai lực song song nằm gần lực nào hơn?</span><span>▼</span></div>
+          <div class="flip-a">Vì <strong>F<sub>1</sub>/F<sub>2</sub> = d<sub>2</sub>/d<sub>1</sub></strong> (tỉ lệ nghịch), nên lực nào có độ lớn <strong>lớn hơn</strong> thì khoảng cách d đến giá hợp lực <strong>nhỏ hơn</strong>. Hợp lực luôn nằm gần lực lớn hơn!</div>
+        </div>
+      </div>
+
+      <!-- CHECKPOINT 1 -->
+      <div class="checkpoint-box">
+        <div class="cp-title">🔑 Chốt chặn mở khóa Mục II (Trả lời đúng để đi tiếp):</div>
+        <div>Một người nông dân gánh hai thúng hàng ở hai đầu đòn gánh nhẹ dài <strong>1,2 m</strong>: thúng gạo nặng <strong>F<sub>1</sub> = 300 N</strong> đặt tại đầu A, thúng ngô nặng <strong>F<sub>2</sub> = 100 N</strong> đặt tại đầu B. Điểm đặt O của hợp lực (vị trí đặt vai gánh) cách đầu A một đoạn bằng bao nhiêu?</div>
+        <div class="cp-options" id="cp1-opts">
+          <button class="cp-opt" onclick="checkCheckpoint(1, this, true, 'Chính xác! Vì F₁/F₂ = d₂/d₁ = 300/100 = 3 ⇒ d₂ = 3d₁. Kết hợp d₁ + d₂ = 1,2 m ta được 4d₁ = 1,2 m ⇒ d₁ = 0,3 m (gần thúng gạo nặng hơn).')">A. 0,3 m</button>
+          <button class="cp-opt" onclick="checkCheckpoint(1, this, false, 'Chưa đúng! Vai gánh phải đặt gần thúng nặng hơn (F₁ = 300 N). Hãy dùng tỉ lệ nghịch d₁/d₂ = F₂/F₁ = 1/3.')">B. 0,4 m</button>
+          <button class="cp-opt" onclick="checkCheckpoint(1, this, false, 'Chưa đúng! Nếu đặt ở 0,6 m (chính giữa) thì hai thúng phải nặng bằng nhau.')">C. 0,6 m</button>
+          <button class="cp-opt" onclick="checkCheckpoint(1, this, false, 'Chưa đúng! 0,9 m là khoảng cách từ vai đến thúng ngô (đầu B), còn câu hỏi hỏi khoảng cách đến đầu A.')">D. 0,9 m</button>
+        </div>
+        <div class="cp-feedback" id="cp1-fb"></div>
+      </div>
+    </section>
+
+    <!-- CHẶNG 2: MỤC II SGK -->
+    <section class="stage-card locked" id="stage-2">
+      <div class="lock-banner">🔒 Trả lời đúng Chốt chặn ở Mục I để mở khóa Mục II</div>
+      <div class="stage-header">
+        <div>
+          <span class="stage-badge">CHẶNG 2/5 • KIẾN THỨC TRỌNG TÂM</span>
+          <h2 class="stage-title">II. Các lực cân bằng và không cân bằng</h2>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="speakSection('tts-stage2')">🔊 Nghe giảng Mục II</button>
+      </div>
+
+      <div id="tts-stage2">
+        <h3 class="sub-heading">1. Các lực cân bằng</h3>
+        <p><strong>Các lực cân bằng</strong> là các lực khi tác dụng đồng thời vào một vật thì không gây ra gia tốc cho vật (hợp lực tác dụng lên vật bằng vectơ không):</p>
+        <div class="formula-box">
+          <div class="formula-main"><span class="vec">F</span> = <span class="vec">F</span><sub>1</sub> + <span class="vec">F</span><sub>2</sub> + ... + <span class="vec">F</span><sub>n</sub> = <span class="vec">0</span></div>
+          <div style="font-size:0.9rem; color:var(--muted); margin-top:4px;">Trường hợp 2 lực cân bằng: Hai lực cùng tác dụng vào một vật, cùng giá, cùng độ lớn và ngược chiều (<span class="vec">F</span><sub>1</sub> = −<span class="vec">F</span><sub>2</sub>).</div>
+        </div>
+
+        <h3 class="sub-heading">2. Các lực không cân bằng</h3>
+        <p>Khi hợp lực của các lực tác dụng lên vật <strong>khác không</strong> (<span class="vec">F</span> ≠ <span class="vec">0</span>), ta nói các lực đó là <strong>các lực không cân bằng</strong>. Hợp lực này làm vận tốc của vật thay đổi (tăng tốc, giảm tốc hoặc đổi hướng chuyển động).</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tiêu chí so sánh</th>
+                <th>Hệ lực cân bằng</th>
+                <th>Hệ lực không cân bằng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Điều kiện hợp lực</strong></td>
+                <td><span class="vec">F</span><sub>hợp</sub> = <span class="vec">0</span></td>
+                <td><span class="vec">F</span><sub>hợp</sub> ≠ <span class="vec">0</span></td>
+              </tr>
+              <tr>
+                <td><strong>Trạng thái của vật</strong></td>
+                <td>Đứng yên mãi mãi hoặc <strong>chuyển động thẳng đều</strong>.</td>
+                <td>Chuyển động có gia tốc (nhanh dần, chậm dần hoặc cong).</td>
+              </tr>
+              <tr>
+                <td><strong>Ví dụ thực tế</strong></td>
+                <td>Đèn treo đứng yên; xe chạy thẳng đều trên đường phẳng.</td>
+                <td>Quả bóng rơi tự do; xe phanh gấp giảm tốc độ.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SVG DIAGRAM MỤC II -->
+      <div class="svg-box">
+        <svg viewBox="0 0 680 185" width="680" height="185" aria-label="Sơ đồ đối chiếu lực cân bằng và không cân bằng">
+          <!-- Left: Cân bằng -->
+          <rect x="10" y="10" width="315" height="165" rx="10" fill="#f0fdf4" stroke="#86efac"/>
+          <text x="167" y="32" text-anchor="middle" font-weight="bold" font-size="13" fill="#15803d">a) Lực cân bằng (F_hợp = 0)</text>
+          <line x1="55" y1="120" x2="280" y2="120" stroke="#64748b" stroke-width="3"/>
+          <rect x="135" y="84" width="65" height="36" rx="4" fill="#bbf7d0" stroke="#15803d" stroke-width="2"/>
+          <line x1="167" y1="84" x2="167" y2="42" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+          <line x1="167" y1="120" x2="167" y2="162" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrRed)"/>
+          <text x="178" y="54" font-size="12" fill="#1d4ed8" font-weight="bold">N (Phản lực)</text>
+          <text x="178" y="158" font-size="12" fill="#dc2626" font-weight="bold">P (Trọng lực)</text>
+          <text x="65" y="145" font-size="11" fill="#14532d">N = P ⇒ Vật đứng yên</text>
+
+          <!-- Right: Không cân bằng -->
+          <rect x="345" y="10" width="325" height="165" rx="10" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="507" y="32" text-anchor="middle" font-weight="bold" font-size="13" fill="#b91c1c">b) Lực không cân bằng (F_hợp ≠ 0)</text>
+          <line x1="380" y1="120" x2="635" y2="120" stroke="#64748b" stroke-width="3"/>
+          <rect x="440" y="84" width="65" height="36" rx="4" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/>
+          <line x1="505" y1="102" x2="605" y2="102" stroke="#dc2626" stroke-width="3" marker-end="url(#arrRed)"/>
+          <line x1="440" y1="102" x2="395" y2="102" stroke="#047857" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+          <text x="545" y="92" font-size="12" fill="#dc2626" font-weight="bold">F_kéo (lớn)</text>
+          <text x="385" y="92" font-size="12" fill="#047857" font-weight="bold">F_ms</text>
+          <text x="415" y="145" font-size="11" fill="#7f1d1d">F_kéo &gt; F_ms ⇒ Xe tăng tốc sang phải</text>
+        </svg>
+        <div class="svg-caption">Hình 13.2: Sự khác biệt về trạng thái chuyển động khi hợp lực bằng không và khác không.</div>
+      </div>
+
+      <!-- FLIP CARD MỤC II -->
+      <div class="flip-grid">
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q"><span>🃏 Thẻ lật 3: Một vật đang chuyển động thẳng đều thì hợp lực có bằng 0 không?</span><span>▼</span></div>
+          <div class="flip-a"><strong>Có!</strong> Nhiều bạn lầm tưởng phải có hợp lực khác 0 vật mới chuyển động được. Thực tế, theo định luật I Newton, nếu vật đang chuyển động mà chịu tác dụng của các lực cân bằng (<span class="vec">F</span><sub>hợp</sub> = <span class="vec">0</span>) thì nó sẽ tiếp tục <strong>chuyển động thẳng đều</strong>!</div>
+        </div>
+      </div>
+
+      <!-- CHECKPOINT 2 -->
+      <div class="checkpoint-box">
+        <div class="cp-title">🔑 Chốt chặn mở khóa Mục III (Trả lời đúng để đi tiếp):</div>
+        <div>Trường hợp nào sau đây vật chịu tác dụng của <strong>các lực cân bằng</strong>?</div>
+        <div class="cp-options">
+          <button class="cp-opt" onclick="checkCheckpoint(2, this, false, 'Chưa đúng! Quả dừa rơi tự do chuyển động nhanh dần dưới tác dụng của trọng lực (hợp lực khác 0).')">A. Quả dừa rơi tự do từ trên cây xuống đất.</button>
+          <button class="cp-opt" onclick="checkCheckpoint(2, this, true, 'Chính xác! Thang máy chuyển động thẳng đều (vận tốc không đổi, gia tốc bằng 0) nên hợp lực tác dụng lên thang máy bằng không.')">B. Thang máy đang chuyển động thẳng đều đi lên.</button>
+          <button class="cp-opt" onclick="checkCheckpoint(2, this, false, 'Chưa đúng! Khi hãm phanh, vận tốc giảm dần nên có gia tốc, tức là chịu lực không cân bằng.')">C. Xe buýt đang hãm phanh giảm tốc độ khi vào bến.</button>
+          <button class="cp-opt" onclick="checkCheckpoint(2, this, false, 'Chưa đúng! Viên bi lăn nhanh dần xuống dốc là chuyển động có gia tốc (hợp lực hướng xuống dốc).')">D. Viên bi lăn nhanh dần từ đỉnh dốc xuống.</button>
+        </div>
+        <div class="cp-feedback" id="cp2-fb"></div>
+      </div>
+    </section>
+
+    <!-- CHẶNG 3: MỤC III SGK -->
+    <section class="stage-card locked" id="stage-3">
+      <div class="lock-banner">🔒 Trả lời đúng Chốt chặn ở Mục II để mở khóa Mục III</div>
+      <div class="stage-header">
+        <div>
+          <span class="stage-badge">CHẶNG 3/5 • KIẾN THỨC TRỌNG TÂM</span>
+          <h2 class="stage-title">III. Phân tích lực</h2>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="speakSection('tts-stage3')">🔊 Nghe giảng Mục III</button>
+      </div>
+
+      <div id="tts-stage3">
+        <h3 class="sub-heading">1. Quy tắc phân tích lực</h3>
+        <p><strong>Phân tích lực</strong> là thay thế một lực bằng hai hay nhiều lực có tác dụng giống hệt như lực đó (là phép toán ngược lại với tổng hợp lực).</p>
+        <p>Thường người ta phân tích một lực <span class="vec">F</span> thành hai lực thành phần vuông góc với nhau theo hai phương có tác dụng thực tế (<span class="vec">F</span> = <span class="vec">F</span><sub>x</sub> + <span class="vec">F</span><sub>y</sub>). Nếu góc hợp bởi <span class="vec">F</span> và trục Ox là α thì:</p>
+        <div class="formula-box">
+          <div class="formula-main">F<sub>x</sub> = F·cosα &nbsp;&nbsp;&nbsp;;&nbsp;&nbsp;&nbsp; F<sub>y</sub> = F·sinα</div>
+          <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;">Độ lớn lực ban đầu: F = √(F<sub>x</sub><sup>2</sup> + F<sub>y</sub><sup>2</sup>) (đơn vị: <strong>N</strong>).</div>
+        </div>
+
+        <h3 class="sub-heading">2. Chú ý quan trọng khi phân tích lực</h3>
+        <ul>
+          <li>Chỉ phân tích một lực thành hai lực thành phần theo <strong>hai phương có tác dụng cụ thể</strong> đối với vật (ví dụ: phương song song mặt sàn và phương vuông góc mặt sàn), không phân tích tùy tiện.</li>
+        </ul>
+        <div class="trap-box">
+          <strong>⚠️ Bẫy hay sai trong bài tập:</strong> Không được máy móc nhớ F<sub>x</sub> luôn nhân cosα! Hãy luôn nhìn hình vẽ: <strong>cạnh kề với góc α thì nhân cosα, cạnh đối diện góc α thì nhân sinα</strong>. (Ví dụ: với trọng lực trên mặt phẳng nghiêng góc α, thành phần kéo vật trượt dọc mặt nghiêng là cạnh đối góc α nên P<sub>x</sub> = P·sinα, còn thành phần nén vuông góc mặt nghiêng là P<sub>y</sub> = P·cosα).
+        </div>
+      </div>
+
+      <!-- SVG DIAGRAM MỤC III -->
+      <div class="svg-box">
+        <svg viewBox="0 0 680 195" width="680" height="195" aria-label="Sơ đồ phân tích lực kéo theo hai trục vuông góc">
+          <rect x="10" y="10" width="660" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+          <line x1="80" y1="145" x2="600" y2="145" stroke="#64748b" stroke-width="3"/>
+          <rect x="150" y="95" width="80" height="50" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+          <circle cx="230" cy="120" r="4" fill="#0f172a"/>
+          <!-- Axes -->
+          <line x1="230" y1="120" x2="430" y2="120" stroke="#94a3b8" stroke-width="1.5"/>
+          <line x1="230" y1="120" x2="230" y2="30" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="436" y="124" font-size="12" font-weight="bold" fill="#475569">x</text>
+          <text x="226" y="24" font-size="12" font-weight="bold" fill="#475569">y</text>
+          <!-- Dashed projections -->
+          <line x1="380" y1="50" x2="380" y2="120" stroke="#64748b" stroke-dasharray="4,4" stroke-width="1.5"/>
+          <line x1="380" y1="50" x2="230" y2="50" stroke="#64748b" stroke-dasharray="4,4" stroke-width="1.5"/>
+          <!-- Vectors -->
+          <line x1="230" y1="120" x2="380" y2="50" stroke="#dc2626" stroke-width="3" marker-end="url(#arrRed)"/>
+          <line x1="230" y1="120" x2="380" y2="120" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrBlue)"/>
+          <line x1="230" y1="120" x2="230" y2="50" stroke="#047857" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+          <!-- Angle arc -->
+          <path d="M 275 120 A 45 45 0 0 0 271 101" fill="none" stroke="#b45309" stroke-width="2"/>
+          <text x="283" y="112" font-size="12" font-weight="bold" fill="#b45309">α</text>
+          <text x="388" y="48" font-size="13" font-weight="bold" fill="#dc2626">F (Lực kéo)</text>
+          <text x="315" y="137" font-size="12" font-weight="bold" fill="#1d4ed8">Fₓ = F·cosα</text>
+          <text x="148" y="55" font-size="12" font-weight="bold" fill="#047857">Fᵧ = F·sinα</text>
+        </svg>
+        <div class="svg-caption">Hình 13.3: Phân tích lực kéo F chếch lên hợp phương ngang góc α thành hai thành phần vuông góc Fₓ và Fᵧ.</div>
+      </div>
+
+      <!-- FLIP CARD MỤC III -->
+      <div class="flip-grid">
+        <div class="flip-card" onclick="this.classList.toggle('open')">
+          <div class="flip-q"><span>🃏 Thẻ lật 4: So sánh Tổng hợp lực và Phân tích lực?</span><span>▼</span></div>
+          <div class="flip-a">Đây là <strong>hai phép toán ngược nhau</strong> nhưng đều tuân theo <strong>quy tắc hình bình hành</strong>: Tổng hợp lực gộp 2 lực thành 1 hợp lực duy nhất; Phân tích lực tách 1 lực thành 2 lực thành phần theo hai phương xác định.</div>
+        </div>
+      </div>
+
+      <!-- CHECKPOINT 3 -->
+      <div class="checkpoint-box">
+        <div class="cp-title">🔑 Chốt chặn mở khóa Ví dụ mẫu (Trả lời đúng để đi tiếp):</div>
+        <div>Một thùng hàng đặt trên mặt phẳng nghiêng góc <strong>α = 30°</strong> so với phương ngang. Trọng lực <strong>P = 40 N</strong> được phân tích thành hai thành phần: <strong>P<sub>x</sub></strong> song song mặt nghiêng và <strong>P<sub>y</sub></strong> vuông góc mặt nghiêng. Độ lớn thành phần <strong>P<sub>x</sub></strong> kéo thùng hàng trượt xuống dốc bằng bao nhiêu? (Cho sin30° = 0,5; cos30° ≈ 0,866).</div>
+        <div class="cp-options">
+          <button class="cp-opt" onclick="checkCheckpoint(3, this, true, 'Tuyệt vời! Thành phần Pₓ song song mặt phẳng nghiêng là cạnh đối diện góc α nên Pₓ = P·sin30° = 40 × 0,5 = 20 N.')">A. 20 N</button>
+          <button class="cp-opt" onclick="checkCheckpoint(3, this, false, 'Cẩn thận bẫy sin/cos! 34,6 N = 40·cos30° là thành phần Pᵧ ép vuông góc vào mặt nghiêng, không phải thành phần kéo trượt dọc dốc.')">B. 34,6 N</button>
+          <button class="cp-opt" onclick="checkCheckpoint(3, this, false, 'Chưa đúng! 40 N là độ lớn toàn phần của trọng lực P.')">C. 40 N</button>
+          <button class="cp-opt" onclick="checkCheckpoint(3, this, false, 'Chưa đúng! Hãy tính Pₓ = P·sin30° = 40 × 0,5.')">D. 10 N</button>
+        </div>
+        <div class="cp-feedback" id="cp3-fb"></div>
+      </div>
+    </section>
+
+    <!-- CHẶNG 4: VÍ DỤ MẪU & CÂU TỰ LUYỆN -->
+    <section class="stage-card locked" id="stage-4">
+      <div class="lock-banner">🔒 Trả lời đúng Chốt chặn ở Mục III để mở khóa Ví dụ mẫu</div>
+      <div class="stage-header">
+        <div>
+          <span class="stage-badge">CHẶNG 4/5 • VẬN DỤNG GIẢI TOÁN</span>
+          <h2 class="stage-title">Ví dụ mẫu mở từng lớp &amp; Câu tự luyện</h2>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="speakSection('tts-stage4')">🔊 Nghe đề bài</button>
+      </div>
+
+      <div class="story-box" id="tts-stage4">
+        <strong>Ví dụ mẫu:</strong> Một đèn tín hiệu giao thông nặng <strong>P = 80 N</strong> được treo cố định tại ngã tư đường Cách Mạng Tháng Tám (phường Long Hoa, Tây Ninh) bằng hai dây cáp đối xứng hợp với phương ngang một góc <strong>30°</strong> (góc giữa hai dây cáp bằng <strong>α = 120°</strong>). Tính lực căng <strong>T</strong> của mỗi dây cáp khi đèn nằm cân bằng.
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn btn-primary btn-sm" id="btnNextStep" onclick="revealNextExampleStep()">👁 Mở bước giải 1/3</button>
+        <button class="btn btn-outline btn-sm" onclick="revealAllExampleSteps()">Mở toàn bộ lời giải</button>
+      </div>
+
+      <div class="step-item" id="ex-step-1">
+        <strong>Bước 1 – Phân tích lực &amp; Điều kiện cân bằng:</strong><br/>
+        Đèn tín hiệu chịu tác dụng của 3 lực đồng quy: trọng lực <span class="vec">P</span> (thẳng đứng hướng xuống, P = 80 N) và hai lực căng dây <span class="vec">T</span><sub>1</sub>, <span class="vec">T</span><sub>2</sub>.<br/>
+        Khi đèn cân bằng: <span class="vec">T</span><sub>1</sub> + <span class="vec">T</span><sub>2</sub> + <span class="vec">P</span> = <span class="vec">0</span> ⇔ <span class="vec">T</span><sub>12</sub> + <span class="vec">P</span> = <span class="vec">0</span> (với <span class="vec">T</span><sub>12</sub> = <span class="vec">T</span><sub>1</sub> + <span class="vec">T</span><sub>2</sub> là hợp lực của hai lực căng dây).
+      </div>
+      <div class="step-item" id="ex-step-2">
+        <strong>Bước 2 – Tổng hợp hai lực căng dây đối xứng:</strong><br/>
+        Vì hai dây đối xứng nên T<sub>1</sub> = T<sub>2</sub> = T. Hình bình hành dựng bởi <span class="vec">T</span><sub>1</sub> và <span class="vec">T</span><sub>2</sub> là hình thoi có góc giữa hai cạnh là α = 180° − 2·30° = 120°.<br/>
+        Độ lớn hợp lực: T<sub>12</sub> = √(T<sup>2</sup> + T<sup>2</sup> + 2T<sup>2</sup>cos120°) = 2T·cos60° = 2T × 0,5 = <strong>T</strong>.
+      </div>
+      <div class="step-item" id="ex-step-3">
+        <strong>Bước 3 – Thay số &amp; Kết luận:</strong><br/>
+        Từ điều kiện cân bằng lực: T<sub>12</sub> = P ⇒ <strong>T = P = 80 N</strong>.<br/>
+        Vậy lực căng của mỗi dây cáp bằng <strong>80 N</strong>.
+      </div>
+
+      <!-- CÂU TỰ LUYỆN ĐỔI SỐ -->
+      <div class="checkpoint-box" style="background:#f0f9ff; border-color:#0284c7;">
+        <div class="cp-title" style="color:#0369a1;">✍️ Câu tự luyện (Đổi số từ Ví dụ mẫu):</div>
+        <div>Giữ nguyên trọng lượng đèn tín hiệu <strong>P = 80 N</strong>, kỹ thuật viên điều chỉnh hai dây cáp đối xứng tạo với phương ngang góc <strong>45°</strong> (góc giữa hai dây cáp bằng <strong>α = 90°</strong>). Tính độ lớn lực căng <strong>T</strong> của mỗi dây theo đơn vị <strong>N</strong> (làm tròn đến một chữ số thập phân).</div>
+        <div style="display:flex; gap:10px; margin-top:10px; max-width:360px;">
+          <input type="text" id="selfPracticeInput" placeholder="Nhập đáp số (VD: 56,6)" />
+          <button class="btn btn-primary" onclick="checkSelfPractice()">Kiểm tra</button>
+        </div>
+        <div class="cp-feedback" id="selfPracticeFb"></div>
+      </div>
+
+      <div style="text-align:right; margin-top:14px;">
+        <button class="btn btn-success" onclick="unlockStage(5, 85)">Chuyển sang Chặng 5: Bài luyện tập 4 câu chốt kiến thức →</button>
+      </div>
+    </section>
+
+    <!-- CHẶNG 5: BÀI LUYỆN TẬP CUỐI BÀI (4 CÂU CHUẨN GDPT 2018) -->
+    <section class="stage-card locked" id="stage-5">
+      <div class="lock-banner">🔒 Hoàn thành Ví dụ mẫu phía trên để mở khóa Bài luyện tập</div>
+      <div class="stage-header">
+        <div>
+          <span class="stage-badge">CHẶNG 5/5 • LUYỆN TẬP TỔNG HỢP (THANG 10 ĐIỂM)</span>
+          <h2 class="stage-title">Kiểm tra mức độ hiểu bài &amp; Gửi kết quả về Google Sheets</h2>
+        </div>
+      </div>
+
+      <!-- Câu 1: MCQ -->
+      <div class="quiz-q" id="q1-box">
+        <div class="quiz-q-title">Câu 1 (Trắc nghiệm nhiều lựa chọn – 2,5 điểm): Cho hai lực đồng quy có độ lớn F<sub>1</sub> = 6 N và F<sub>2</sub> = 8 N. Độ lớn hợp lực của hai lực này <u>không thể</u> nhận giá trị nào sau đây?</div>
+        <label class="radio-label"><input type="radio" name="q1" value="A" /> A. 2 N</label>
+        <label class="radio-label"><input type="radio" name="q1" value="B" /> B. 10 N</label>
+        <label class="radio-label"><input type="radio" name="q1" value="C" /> C. 14 N</label>
+        <label class="radio-label"><input type="radio" name="q1" value="D" /> D. 15 N</label>
+        <div class="q-explain" id="q1-exp"></div>
+      </div>
+
+      <!-- Câu 2: MCQ -->
+      <div class="quiz-q" id="q2-box">
+        <div class="quiz-q-title">Câu 2 (Trắc nghiệm nhiều lựa chọn – 2,5 điểm): Hai lực song song cùng chiều có độ lớn F<sub>1</sub> = 20 N và F<sub>2</sub> = 30 N đặt tại hai đầu một thanh nhẹ AB = 50 cm. Điểm đặt O của hợp lực cách đầu A một đoạn bằng bao nhiêu?</div>
+        <label class="radio-label"><input type="radio" name="q2" value="A" /> A. 20 cm</label>
+        <label class="radio-label"><input type="radio" name="q2" value="B" /> B. 25 cm</label>
+        <label class="radio-label"><input type="radio" name="q2" value="C" /> C. 30 cm</label>
+        <label class="radio-label"><input type="radio" name="q2" value="D" /> D. 35 cm</label>
+        <div class="q-explain" id="q2-exp"></div>
+      </div>
+
+      <!-- Câu 3: Đúng / Sai 4 ý -->
+      <div class="quiz-q" id="q3-box">
+        <div class="quiz-q-title">Câu 3 (Trắc nghiệm Đúng/Sai – 2,5 điểm): Một thuyền du lịch trên hồ Dầu Tiếng (tỉnh Tây Ninh) chịu đồng thời lực đẩy của động cơ F<sub>1</sub> = 400 N hướng về phía Bắc và lực đẩy của dòng nước F<sub>2</sub> = 300 N hướng về phía Đông. Xét tính đúng/sai của các phát biểu sau:</div>
+        <div class="tf-row">
+          <span><strong>a)</strong> Hai lực <span class="vec">F</span><sub>1</sub> và <span class="vec">F</span><sub>2</sub> là hai lực đồng quy vuông góc với nhau.</span>
+          <div class="tf-btns">
+            <button type="button" class="tf-choice" data-q="q3a" data-val="T" onclick="selectTF(this)">Đúng</button>
+            <button type="button" class="tf-choice" data-q="q3a" data-val="F" onclick="selectTF(this)">Sai</button>
+          </div>
+        </div>
+        <div class="tf-row">
+          <span><strong>b)</strong> Độ lớn hợp lực tác dụng lên thuyền bằng 700 N.</span>
+          <div class="tf-btns">
+            <button type="button" class="tf-choice" data-q="q3b" data-val="T" onclick="selectTF(this)">Đúng</button>
+            <button type="button" class="tf-choice" data-q="q3b" data-val="F" onclick="selectTF(this)">Sai</button>
+          </div>
+        </div>
+        <div class="tf-row">
+          <span><strong>c)</strong> Các lực tác dụng lên thuyền là các lực cân bằng nên thuyền chuyển động thẳng đều ngay từ lúc xuất phát.</span>
+          <div class="tf-btns">
+            <button type="button" class="tf-choice" data-q="q3c" data-val="T" onclick="selectTF(this)">Đúng</button>
+            <button type="button" class="tf-choice" data-q="q3c" data-val="F" onclick="selectTF(this)">Sai</button>
+          </div>
+        </div>
+        <div class="tf-row">
+          <span><strong>d)</strong> Để thuyền đứng yên cân bằng tại vị trí đó, cần tác dụng thêm một lực <span class="vec">F</span><sub>3</sub> có độ lớn 500 N và ngược hướng với hợp lực của <span class="vec">F</span><sub>1</sub> và <span class="vec">F</span><sub>2</sub>.</span>
+          <div class="tf-btns">
+            <button type="button" class="tf-choice" data-q="q3d" data-val="T" onclick="selectTF(this)">Đúng</button>
+            <button type="button" class="tf-choice" data-q="q3d" data-val="F" onclick="selectTF(this)">Sai</button>
+          </div>
+        </div>
+        <div class="q-explain" id="q3-exp"></div>
+      </div>
+
+      <!-- Câu 4: Trả lời ngắn -->
+      <div class="quiz-q" id="q4-box">
+        <div class="quiz-q-title">Câu 4 (Trả lời ngắn – 2,5 điểm): Kéo một kiện hàng trên sàn nằm ngang bằng một lực F = 100 N hướng chếch lên hợp với phương ngang một góc α = 30°. Độ lớn thành phần lực kéo theo phương ngang F<sub>x</sub> bằng bao nhiêu niutơn (N, làm tròn đến một chữ số thập phân)?</div>
+        <div style="max-width:280px;">
+          <input type="text" id="q4Input" placeholder="Nhập đáp số (VD: 86,6)" />
+        </div>
+        <div class="q-explain" id="q4-exp"></div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px;">
+        <button class="btn btn-primary" onclick="submitQuiz()">✅ Nộp bài, chấm điểm &amp; Gửi báo cáo</button>
+        <span id="submitStatus" style="font-size:0.92rem; font-weight:600;"></span>
+      </div>
+
+      <div id="scoreSummaryBox" style="display:none; margin-top:14px; padding:14px 16px; border-radius:11px; background:#eff6ff; border:1.5px solid #3b82f6;"></div>
+    </section>
+
+    <!-- CHẶNG 6: SỔ TAY TÓM TẮT KIẾN THỨC & IN PDF -->
+    <section class="stage-card" id="stage-6">
+      <div class="stage-header no-print">
+        <div>
+          <span class="stage-badge">CHẶNG 6 • PHIẾU GHI BÀI ĐÓNG KHUNG SGK</span>
+          <h2 class="stage-title">Sổ tay tóm tắt kiến thức &amp; Xuất tệp PDF</h2>
+        </div>
+        <button class="btn btn-accent" onclick="window.print()">🖨️ In / Lưu Sổ tay PDF (A4)</button>
+      </div>
+
+      <div class="notebook-sheet">
+        <div class="nb-header">
+          <div class="school">TRƯỜNG THPT NGUYỄN CHÍ THANH – TỈNH TÂY NINH • TỔ VẬT LÍ - CÔNG NGHỆ</div>
+          <div class="doc-title">SỔ TAY TÓM TẮT KIẾN THỨC VẬT LÍ 10 (KẾT NỐI TRI THỨC)</div>
+          <div style="font-weight:700; color:#1e40af;">BÀI 13: TỔNG HỢP VÀ PHÂN TÍCH LỰC. CÂN BẰNG LỰC</div>
+          <div style="font-size:0.86rem; color:#475569; margin-top:3px;" id="nbStudentMeta">Họ và tên: .................................................. • Lớp: ..............</div>
+        </div>
+
+        <!-- MỤC I ĐÓNG KHUNG -->
+        <div class="nb-frame">
+          <div class="nb-frame-title">I. TỔNG HỢP LỰC – HỢP LỰC TÁC DỤNG</div>
+          <p style="margin:4px 0;"><strong>1. Tổng hợp hai lực đồng quy:</strong> Thay thế các lực tác dụng đồng thời vào cùng một vật bằng một lực duy nhất (hợp lực) có tác dụng giống hệt: <span class="vec">F</span> = <span class="vec">F</span><sub>1</sub> + <span class="vec">F</span><sub>2</sub> (theo <em>quy tắc hình bình hành</em>).</p>
+          <ul style="margin:4px 0 8px 18px; padding:0;">
+            <li>Cùng phương, cùng chiều (α = 0°): <strong>F = F<sub>1</sub> + F<sub>2</sub></strong> (F<sub>max</sub>).</li>
+            <li>Cùng phương, ngược chiều (α = 180°): <strong>F = |F<sub>1</sub> − F<sub>2</sub>|</strong> (F<sub>min</sub>).</li>
+            <li>Hai lực vuông góc (α = 90°): <strong>F = √(F<sub>1</sub><sup>2</sup> + F<sub>2</sub><sup>2</sup>)</strong>.</li>
+            <li>Góc α bất kì: <strong>F = √(F<sub>1</sub><sup>2</sup> + F<sub>2</sub><sup>2</sup> + 2F<sub>1</sub>F<sub>2</sub>cosα)</strong>; giới hạn: <strong>|F<sub>1</sub> − F<sub>2</sub>| ≤ F ≤ F<sub>1</sub> + F<sub>2</sub></strong>.</li>
+          </ul>
+          <p style="margin:4px 0;"><strong>2. Tổng hợp hai lực song song cùng chiều:</strong> Hợp lực <span class="vec">F</span> song song, cùng chiều với <span class="vec">F</span><sub>1</sub>, <span class="vec">F</span><sub>2</sub>; độ lớn <strong>F = F<sub>1</sub> + F<sub>2</sub></strong> (đơn vị: <strong>N</strong>); giá chia trong theo tỉ lệ nghịch: <strong>F<sub>1</sub>/F<sub>2</sub> = d<sub>2</sub>/d<sub>1</sub></strong> (đơn vị d: <strong>m</strong>, hợp lực nằm gần lực lớn hơn).</p>
+        </div>
+
+        <!-- MỤC II ĐÓNG KHUNG -->
+        <div class="nb-frame">
+          <div class="nb-frame-title">II. CÁC LỰC CÂN BẰNG VÀ KHÔNG CÂN BẰNG</div>
+          <p style="margin:4px 0;"><strong>1. Các lực cân bằng:</strong> Hợp lực tác dụng lên vật bằng không (<span class="vec">F</span><sub>hợp</sub> = <span class="vec">F</span><sub>1</sub> + <span class="vec">F</span><sub>2</sub> + ... = <span class="vec">0</span>) ⇒ Vật đứng yên hoặc <strong>chuyển động thẳng đều</strong>. Hai lực cân bằng: cùng giá, cùng độ lớn, ngược chiều.</p>
+          <p style="margin:4px 0;"><strong>2. Các lực không cân bằng:</strong> Hợp lực khác không (<span class="vec">F</span><sub>hợp</sub> ≠ <span class="vec">0</span>) ⇒ Vận tốc của vật biến đổi (nhanh dần, chậm dần hoặc đổi hướng).</p>
+        </div>
+
+        <!-- MỤC III ĐÓNG KHUNG -->
+        <div class="nb-frame" style="margin-bottom:0;">
+          <div class="nb-frame-title">III. PHÂN TÍCH LỰC</div>
+          <p style="margin:4px 0;"><strong>1. Quy tắc phân tích lực:</strong> Thay thế một lực <span class="vec">F</span> bằng hai lực thành phần vuông góc theo hai phương có tác dụng thực tế (<span class="vec">F</span> = <span class="vec">F</span><sub>x</sub> + <span class="vec">F</span><sub>y</sub>). Với α là góc hợp bởi <span class="vec">F</span> và trục Ox: <strong>F<sub>x</sub> = F·cosα</strong>; <strong>F<sub>y</sub> = F·sinα</strong>.</p>
+          <p style="margin:4px 0;"><strong>2. Chú ý &amp; Bẫy hay sai:</strong> Chỉ phân tích lực theo phương có tác dụng vật lí cụ thể. Luôn xác định góc α trên hình: <em>cạnh kề góc α nhân cosα, cạnh đối góc α nhân sinα</em>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LESSON_ID = "VL10_Bai13";
+    const LESSON_TITLE = "Bài 13: Tổng hợp và phân tích lực. Cân bằng lực";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWwsnOvIhuYJf3bFgVRVIJUlIFTnYJM3Yyn4H8quvsbtGLCsbemv6Z1d4sqt6QOVLRBg/exec";
+    const startTimeMs = Date.now();
+
+    // Update student metadata in PDF Notebook
+    function syncStudentMeta() {
+      const name = document.getElementById("studentName").value.trim() || "..................................................";
+      const cls = document.getElementById("studentClass").value.trim() || "..............";
+      document.getElementById("nbStudentMeta").textContent = `Họ và tên: ${name} • Lớp: ${cls}`;
+    }
+    document.getElementById("studentName").addEventListener("input", syncStudentMeta);
+    document.getElementById("studentClass").addEventListener("input", syncStudentMeta);
+
+    // Vietnamese Text-To-Speech Engine
+    function cleanSpeechText(raw) {
+      return raw
+        .replace(/F₁/g, "F một")
+        .replace(/F₂/g, "F hai")
+        .replace(/F₃/g, "F ba")
+        .replace(/Fₓ/g, "F x")
+        .replace(/Fᵧ/g, "F y")
+        .replace(/T₁₂/g, "T một hai")
+        .replace(/T₁/g, "T một")
+        .replace(/T₂/g, "T hai")
+        .replace(/d₁/g, "d một")
+        .replace(/d₂/g, "d hai")
+        .replace(/Pₓ/g, "P x")
+        .replace(/Pᵧ/g, "P y")
+        .replace(/α/g, "an-pha")
+        .replace(/θ/g, "thê-ta")
+        .replace(/cos/g, "cốt ")
+        .replace(/sin/g, "sin ")
+        .replace(/√/g, "căn bậc hai của ")
+        .replace(/°/g, " độ")
+        .replace(/≤/g, " nhỏ hơn hoặc bằng ")
+        .replace(/≥/g, " lớn hơn hoặc bằng ")
+        .replace(/≠/g, " khác ")
+        .replace(/⇒/g, " suy ra ")
+        .replace(/⇔/g, " tương đương ")
+        .replace(/−/g, " trừ ")
+        .replace(/\bN\b/g, "niu-tơn")
+        .replace(/\bcm\b/g, "xăng-ti-mét")
+        .replace(/\bm\b/g, "mét")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function speakSection(elementId) {
+      if (!("speechSynthesis" in window)) {
+        alert("Trình duyệt của em chưa hỗ trợ giọng đọc tự động.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = cleanSpeechText(el.innerText);
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "vi-VN";
+      utter.rate = parseFloat(document.getElementById("voiceRate").value) || 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => v.lang.toLowerCase().includes("vi"));
+      if (viVoice) utter.voice = viVoice;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeak() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // Canvas 2D Parallelogram Force Simulation
+    function setSimPreset(f1, f2, alpha) {
+      document.getElementById("rngF1").value = f1;
+      document.getElementById("rngF2").value = f2;
+      document.getElementById("rngAlpha").value = alpha;
+      updateSim();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width, label, labelOffsetX = 0, labelOffsetY = -8) {
+      const headlen = 11;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headlen * Math.cos(angle - Math.PI / 6), y2 - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headlen * Math.cos(angle + Math.PI / 6), y2 - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText(label, x2 + labelOffsetX, y2 + labelOffsetY);
+      }
+      ctx.restore();
+    }
+
+    function updateSim() {
+      const f1 = parseFloat(document.getElementById("rngF1").value);
+      const f2 = parseFloat(document.getElementById("rngF2").value);
+      const alphaDeg = parseFloat(document.getElementById("rngAlpha").value);
+      const alphaRad = (alphaDeg * Math.PI) / 180;
+
+      document.getElementById("lblF1").textContent = `${f1} N`;
+      document.getElementById("lblF2").textContent = `${f2} N`;
+      document.getElementById("lblAlpha").textContent = `${alphaDeg}°`;
+
+      const fRes = Math.sqrt(f1 * f1 + f2 * f2 + 2 * f1 * f2 * Math.cos(alphaRad));
+      const fMin = Math.abs(f1 - f2);
+      const fMax = f1 + f2;
+
+      let note = "Trường hợp góc α bất kì";
+      if (alphaDeg === 0) note = "Cùng chiều ⇒ F đạt cực đại F_max = F₁ + F₂";
+      else if (alphaDeg === 180) note = "Ngược chiều ⇒ F đạt cực tiểu F_min = |F₁ − F₂|";
+      else if (alphaDeg === 90) note = "Vuông góc ⇒ Áp dụng Pitago F = √(F₁² + F₂²)";
+
+      document.getElementById("simReadout").innerHTML = `
+        <div><strong>Độ lớn hợp lực F:</strong> <span style="color:#dc2626; font-size:1.08rem; font-weight:800;">${fRes.toFixed(1).replace(".", ",")} N</span></div>
+        <div><strong>Giới hạn biến thiên:</strong> ${fMin} N ≤ F ≤ ${fMax} N</div>
+        <div style="width:100%; color:#0f4c81; font-size:0.9rem;">💡 <em>${note}</em></div>
+      `;
+
+      const canvas = document.getElementById("forceCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Grid background
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 1;
+      for (let x = 20; x < canvas.width; x += 25) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 20; y < canvas.height; y += 25) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      const ox = 250;
+      const oy = 225;
+      const scale = 1.9;
+
+      const x1 = ox + f1 * scale;
+      const y1 = oy;
+      const x2 = ox + f2 * scale * Math.cos(alphaRad);
+      const y2 = oy - f2 * scale * Math.sin(alphaRad);
+      const xr = ox + (x1 - ox) + (x2 - ox);
+      const yr = oy + (y1 - oy) + (y2 - oy);
+
+      // Parallelogram dashed lines
+      if (alphaDeg > 0 && alphaDeg < 180) {
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(xr, yr);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Angle arc
+        ctx.save();
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 34, -alphaRad, 0);
+        ctx.stroke();
+        ctx.fillStyle = "#b45309";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`α=${alphaDeg}°`, ox + 38 * Math.cos(alphaRad / 2), oy - 38 * Math.sin(alphaRad / 2));
+        ctx.restore();
+      }
+
+      // Draw F1, F2, and Resultant F
+      drawArrow(ctx, ox, oy, x1, y1, "#1d4ed8", 3, `F₁ (${f1}N)`, 6, 16);
+      drawArrow(ctx, ox, oy, x2, y2, "#047857", 3, `F₂ (${f2}N)`, -25, -10);
+      if (fRes > 0.5) {
+        drawArrow(ctx, ox, oy, xr, yr, "#dc2626", 3.8, `F = ${fRes.toFixed(1)}N`, 8, -8);
+      }
+
+      // Origin point O
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("O", ox - 16, oy + 16);
+    }
+
+    // Stage unlocking & Progress
+    let maxUnlocked = 0;
+    function unlockStage(stageNum, pct) {
+      if (stageNum > maxUnlocked) maxUnlocked = stageNum;
+      const el = document.getElementById(`stage-${stageNum}`);
+      if (el) {
+        el.classList.remove("locked");
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressLabel").innerHTML = `Tiến độ tự học: <strong>Chặng ${Math.min(stageNum + 1, 6)}/6 (${pct}%)</strong>`;
+    }
+
+    function checkCheckpoint(cpIndex, btn, isCorrect, feedbackText) {
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll(".cp-opt");
+      buttons.forEach(b => b.classList.remove("correct", "wrong"));
+      const fb = document.getElementById(`cp${cpIndex}-fb`);
+
+      if (isCorrect) {
+        btn.classList.add("correct");
+        fb.style.color = "#15803d";
+        fb.innerHTML = `✅ ${feedbackText}`;
+        const nextStage = cpIndex + 1;
+        const pctMap = { 2: 50, 3: 70, 4: 80 };
+        setTimeout(() => unlockStage(nextStage, pctMap[nextStage] || 75), 650);
+      } else {
+        btn.classList.add("wrong");
+        fb.style.color = "#b91c1c";
+        fb.innerHTML = `❌ ${feedbackText}`;
+      }
+    }
+
+    // Progressive Example Steps
+    let currentExStep = 0;
+    function revealNextExampleStep() {
+      if (currentExStep < 3) {
+        currentExStep++;
+        document.getElementById(`ex-step-${currentExStep}`).classList.add("visible");
+        const btn = document.getElementById("btnNextStep");
+        if (currentExStep < 3) {
+          btn.textContent = `👁 Mở bước giải ${currentExStep + 1}/3`;
+        } else {
+          btn.textContent = "✔ Đã mở đủ 3 bước giải";
+          btn.disabled = true;
+        }
+      }
+    }
+
+    function revealAllExampleSteps() {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`ex-step-${i}`).classList.add("visible");
+      }
+      currentExStep = 3;
+      const btn = document.getElementById("btnNextStep");
+      btn.textContent = "✔ Đã mở đủ 3 bước giải";
+      btn.disabled = true;
+    }
+
+    function checkSelfPractice() {
+      const raw = document.getElementById("selfPracticeInput").value.trim().replace(",", ".");
+      const val = parseFloat(raw);
+      const fb = document.getElementById("selfPracticeFb");
+      if (!isNaN(val) && Math.abs(val - 56.6) <= 0.2) {
+        fb.style.color = "#15803d";
+        fb.innerHTML = "✅ Chính xác (56,6 N)! Khi α = 90°, hai lực căng vuông góc nên T₁₂ = √(T² + T²) = T√2 = P ⇒ T = 80 / √2 ≈ 56,6 N.";
+      } else {
+        fb.style.color = "#b91c1c";
+        fb.innerHTML = "❌ Chưa đúng. Gợi ý: Khi góc giữa hai dây bằng 90°, hợp lực T₁₂ = √(T² + T²) = T√2. Cho T√2 = 80 N rồi tính T nhé!";
+      }
+    }
+
+    // True/False selection
+    const tfState = { q3a: null, q3b: null, q3c: null, q3d: null };
+    function selectTF(btn) {
+      const qKey = btn.getAttribute("data-q");
+      const val = btn.getAttribute("data-val");
+      tfState[qKey] = val;
+      const siblings = btn.parentElement.querySelectorAll(".tf-choice");
+      siblings.forEach(s => s.classList.remove("selected-true", "selected-false"));
+      btn.classList.add(val === "T" ? "selected-true" : "selected-false");
+    }
+
+    // Submit Final Quiz & Report to Google Sheets
+    function submitQuiz() {
+      const name = document.getElementById("studentName").value.trim();
+      const cls = document.getElementById("studentClass").value.trim();
+      if (!name) {
+        alert("Em vui lòng nhập Họ và tên ở thanh trên cùng trước khi nộp bài nhé!");
+        document.getElementById("studentName").focus();
+        return;
+      }
+
+      // Q1: D (2.5 pts)
+      const q1El = document.querySelector('input[name="q1"]:checked');
+      const q1Ans = q1El ? q1El.value : "";
+      const q1Score = q1Ans === "D" ? 2.5 : 0;
+      const q1Exp = document.getElementById("q1-exp");
+      q1Exp.className = `q-explain show ${q1Score > 0 ? "ok" : "bad"}`;
+      q1Exp.innerHTML = `${q1Score > 0 ? "✅ Đúng (+2,5đ):" : "❌ Sai (Đáp án đúng: D):"} Độ lớn hợp lực thỏa mãn |F₁ − F₂| ≤ F ≤ F₁ + F₂ ⇔ |6 − 8| ≤ F ≤ 6 + 8 ⇔ 2 N ≤ F ≤ 14 N. Do đó không thể bằng 15 N.`;
+
+      // Q2: C (2.5 pts)
+      const q2El = document.querySelector('input[name="q2"]:checked');
+      const q2Ans = q2El ? q2El.value : "";
+      const q2Score = q2Ans === "C" ? 2.5 : 0;
+      const q2Exp = document.getElementById("q2-exp");
+      q2Exp.className = `q-explain show ${q2Score > 0 ? "ok" : "bad"}`;
+      q2Exp.innerHTML = `${q2Score > 0 ? "✅ Đúng (+2,5đ):" : "❌ Sai (Đáp án đúng: C):"} Ta có OA/OB = F₂/F₁ = 30/20 = 3/2 ⇒ OA = 1,5·OB. Lại có OA + OB = 50 cm ⇒ 2,5·OB = 50 ⇒ OB = 20 cm và OA = 30 cm.`;
+
+      // Q3: T, F, F, T (2.5 pts scaled: 1 right = 0.25, 2 right = 0.625, 3 right = 1.25, 4 right = 2.5)
+      const q3Key = { q3a: "T", q3b: "F", q3c: "F", q3d: "T" };
+      let q3CorrectCount = 0;
+      Object.keys(q3Key).forEach(k => {
+        if (tfState[k] === q3Key[k]) q3CorrectCount++;
+      });
+      const q3ScaleMap = { 0: 0, 1: 0.25, 2: 0.625, 3: 1.25, 4: 2.5 };
+      const q3Score = q3ScaleMap[q3CorrectCount];
+      const q3Exp = document.getElementById("q3-exp");
+      q3Exp.className = `q-explain show ${q3CorrectCount === 4 ? "ok" : "bad"}`;
+      q3Exp.innerHTML = `Kết quả Câu 3: Đúng <strong>${q3CorrectCount}/4 ý (+${q3Score}đ)</strong>.<br/>• <strong>a) Đúng:</strong> Hướng Bắc và hướng Đông vuông góc nhau.<br/>• <strong>b) Sai:</strong> Hai lực vuông góc nên F = √(400² + 300²) = 500 N (không phải 700 N).<br/>• <strong>c) Sai:</strong> Hợp lực F = 500 N ≠ 0 nên đây là các lực không cân bằng.<br/>• <strong>d) Đúng:</strong> Để cân bằng cần lực thứ ba cùng độ lớn 500 N và ngược hướng hợp lực.`;
+
+      // Q4: 86.6 (2.5 pts)
+      const q4Raw = document.getElementById("q4Input").value.trim().replace(",", ".");
+      const q4Val = parseFloat(q4Raw);
+      const q4Score = (!isNaN(q4Val) && Math.abs(q4Val - 86.6) <= 0.2) ? 2.5 : 0;
+      const q4Exp = document.getElementById("q4-exp");
+      q4Exp.className = `q-explain show ${q4Score > 0 ? "ok" : "bad"}`;
+      q4Exp.innerHTML = `${q4Score > 0 ? "✅ Đúng (+2,5đ):" : "❌ Sai (Đáp án đúng: 86,6):"} Thành phần lực kéo theo phương ngang Fₓ = F·cos30° = 100 × (√3/2) ≈ 86,6 N.`;
+
+      const totalScore = Math.round((q1Score + q2Score + q3Score + q4Score) * 100) / 100;
+      const elapsedSec = Math.round((Date.now() - startTimeMs) / 1000);
+      const durationStr = `${Math.floor(elapsedSec / 60)}p ${elapsedSec % 60}s`;
+
+      document.getElementById("progressFill").style.width = "100%";
+      document.getElementById("progressLabel").innerHTML = `Tiến độ tự học: <strong>Hoàn thành 6/6 (100%)</strong>`;
+
+      const summaryBox = document.getElementById("scoreSummaryBox");
+      summaryBox.style.display = "block";
+      summaryBox.innerHTML = `
+        <div style="font-size:1.1rem; font-weight:800; color:#0f4c81;">🎉 KẾT QUẢ TỰ HỌC CỦA ${name.toUpperCase()} (${cls}): ${totalScore} / 10 ĐIỂM</div>
+        <div style="margin-top:4px; font-size:0.93rem;">Thời gian học: <strong>${durationStr}</strong> • Chi tiết: Câu 1 (${q1Score}đ), Câu 2 (${q2Score}đ), Câu 3 (${q3Score}đ), Câu 4 (${q4Score}đ).</div>
+      `;
+
+      // Send report to Google Sheets
+      const statusEl = document.getElementById("submitStatus");
+      statusEl.style.color = "#0369a1";
+      statusEl.textContent = "⏳ Đang gửi kết quả về bảng tổng hợp của Thầy Khương...";
+
+      const payload = {
+        lessonId: LESSON_ID,
+        lessonTitle: LESSON_TITLE,
+        studentName: name,
+        studentClass: cls,
+        score: totalScore,
+        maxScore: 10,
+        duration: durationStr,
+        details: `C1:${q1Ans || "-"} (${q1Score}đ) | C2:${q2Ans || "-"} (${q2Score}đ) | C3:${q3CorrectCount}/4 (${q3Score}đ) | C4:${q4Raw || "-"} (${q4Score}đ)`,
+        timestamp: new Date().toLocaleString("vi-VN")
+      };
+
+      fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      .then(() => {
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = "✔ Đã ghi nhận kết quả lên hệ thống Google Sheets thành công!";
+      })
+      .catch(() => {
+        statusEl.style.color = "#b45309";
+        statusEl.textContent = "⚠️ Đã chấm điểm xong (kiểm tra kết nối mạng nếu chưa đồng bộ Sheets).";
+      });
+    }
+
+    function scrollToNotebook() {
+      document.getElementById("stage-6").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Initialize simulation on load
+    window.addEventListener("DOMContentLoaded", updateSim);
+  </script>
+</body>
+</html>
