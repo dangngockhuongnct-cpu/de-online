@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tra cứu Giờ dạy & Trống tiết - THPT Nguyễn Chí Thanh</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e8f1fa;
+      --accent: #0284c7;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --slate: #475569;
+      --slate-bg: #f1f5f9;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f4c81 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(15, 76, 129, 0.25);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .school-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .version-badge {
+      font-size: 11px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+    .btn-update {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-update:active { background: rgba(255,255,255,0.28); }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Live Status Banner */
+    .status-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      margin-bottom: 12px;
+    }
+    .clock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .live-clock {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .mode-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--slate-bg);
+      color: var(--slate);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #93c5fd;
+    }
+    .slot-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .slot-banner.teaching { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .slot-banner.recess { background: var(--amber-bg); color: #92400e; border: 1px solid #fde68a; }
+    .slot-banner.offhours { background: var(--purple-bg); color: #5b21b6; border: 1px solid #ddd6fe; }
+
+    /* Selector Controls */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .kpi-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+    .kpi-num {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .kpi-card.active .kpi-label { color: var(--primary); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .filter-bar input { flex: 1.4; font-weight: 400; }
+    .filter-bar select { flex: 1; }
+
+    /* Sub-mode toggle for Free Teachers */
+    .submode-bar {
+      display: flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      gap: 3px;
+    }
+    .submode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .submode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    /* Section Header inside List */
+    .group-header {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin: 10px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .group-header.atschool { background: var(--green-bg); color: var(--green); border: 1px solid #a7f3d0; }
+    .group-header.athome { background: var(--slate-bg); color: var(--slate); border: 1px solid #cbd5e1; }
+    .group-header.staffgrp { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+
+    /* Teacher Cards */
+    .teacher-list { display: flex; flex-direction: column; gap: 8px; }
+    .t-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .t-card:active { background: #f8fafc; }
+    .t-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .t-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-class { background: #dbeafe; color: #1e40af; }
+    .badge-free-school { background: #d1fae5; color: #065f46; }
+    .badge-free-home { background: #f1f5f9; color: #475569; }
+    .badge-maternity { background: #fce7f3; color: #9d174d; }
+    .badge-staff { background: #fef3c7; color: #92400e; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-close {
+      background: var(--slate-bg);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tkb-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .tkb-mini-table th, .tkb-mini-table td {
+      border: 1px solid var(--border);
+      padding: 6px 3px;
+    }
+    .tkb-mini-table th { background: var(--primary-light); color: var(--primary); }
+    .tkb-mini-table td.has-class { background: #eff6ff; font-weight: 700; color: #1e3a8a; }
+    .tkb-mini-table td.now-cell { outline: 2px solid #dc2626; background: #fef2f2; }
+
+    .upload-box {
+      border: 1.5px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .upload-box h4 { margin: 0 0 6px; font-size: 14px; color: var(--primary); }
+    .upload-box p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="school-title">THPT NGUYỄN CHÍ THANH • TRA CỨU TKB</div>
+      <div class="version-badge" id="versionLabel">TKB số 6 (áp dụng từ 30/11/2026)</div>
+    </div>
+    <button class="btn-update" onclick="openUpdateModal()">📂 Cập nhật TKB</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Trạng thái thời gian thực & Bộ chọn tiết -->
+  <div class="status-card">
+    <div class="clock-row">
+      <div class="live-clock">
+        <span class="pulse-dot"></span>
+        <span id="clockText">Đang đồng bộ đồng hồ...</span>
+      </div>
+      <button class="mode-pill active" id="autoTimeBtn" onclick="toggleAutoTime()">⏱ Theo giờ thực</button>
+    </div>
+    <div class="slot-banner teaching" id="slotBanner">
+      <span id="slotMainText">Đang tải tiết học...</span>
+      <span id="slotTimeRange" style="font-size:12px; font-weight:600;"></span>
+    </div>
+    <div class="selector-grid">
+      <select id="selDay" onchange="onManualSelect()">
+        <option value="2">Thứ 2</option>
+        <option value="3">Thứ 3</option>
+        <option value="4">Thứ 4</option>
+        <option value="5">Thứ 5</option>
+        <option value="6">Thứ 6</option>
+        <option value="7">Thứ 7</option>
+      </select>
+      <select id="selSession" onchange="onSessionChange()">
+        <option value="S">Buổi Sáng</option>
+        <option value="C">Buổi Chiều</option>
+      </select>
+      <select id="selPeriod" onchange="onManualSelect()">
+        <option value="1">Tiết 1</option>
+        <option value="2">Tiết 2</option>
+        <option value="3">Tiết 3</option>
+        <option value="4">Tiết 4</option>
+        <option value="5">Tiết 5</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- 4 Thẻ thống kê -->
+  <div class="kpi-grid">
+    <div class="kpi-card active" id="tab-teaching" onclick="switchTab('teaching')">
+      <div class="kpi-num" style="color:#1d4ed8;" id="countTeaching">0</div>
+      <div class="kpi-label">Đang lên lớp</div>
+    </div>
+    <div class="kpi-card" id="tab-free" onclick="switchTab('free')">
+      <div class="kpi-num" style="color:#059669;" id="countFree">0</div>
+      <div class="kpi-label">Trống tiết</div>
+    </div>
+    <div class="kpi-card" id="tab-all" onclick="switchTab('all')">
+      <div class="kpi-num" style="color:#0f172a;" id="countAll">0</div>
+      <div class="kpi-label">Toàn trường</div>
+    </div>
+    <div class="kpi-card" id="tab-staff" onclick="switchTab('staff')">
+      <div class="kpi-num" style="color:#d97706;" id="countStaff">0</div>
+      <div class="kpi-label">NV & Nghỉ CĐ</div>
+    </div>
+  </div>
+
+  <!-- Tìm kiếm & Lọc theo Tổ / Môn -->
+  <div class="filter-bar">
+    <input type="text" id="searchInput" placeholder="🔍 Tìm tên GV hoặc lớp (VD: 12A1, Khương)..." oninput="renderList()" />
+    <select id="subjectFilter" onchange="renderList()">
+      <option value="ALL">Tất cả Môn/Tổ</option>
+    </select>
+  </div>
+
+  <!-- Thanh tùy chọn riêng cho tab Trống tiết -->
+  <div class="submode-bar" id="freeSubmodeBar" style="display:none;">
+    <button class="submode-btn active" id="fm-split" onclick="setFreeMode('split')">Tách tại trường / ở nhà</button>
+    <button class="submode-btn" id="fm-school" onclick="setFreeMode('school')">Chỉ GV tại trường</button>
+    <button class="submode-btn" id="fm-all" onclick="setFreeMode('all')">Gộp tất cả</button>
+  </div>
+
+  <!-- Danh sách kết quả -->
+  <div id="resultContainer"></div>
+</div>
+
+<!-- Modal Chi tiết TKB 1 Giáo viên -->
+<div class="modal-backdrop" id="detailModal" onclick="closeModal(event, 'detailModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:16px; font-weight:800;" id="mTeacherName">Họ và tên</div>
+        <div style="font-size:12px; color:var(--muted);" id="mTeacherMeta">Môn</div>
+      </div>
+      <button class="btn-close" onclick="document.getElementById('detailModal').classList.remove('open')">Đóng</button>
+    </div>
+    <div id="mTeacherSchedule"></div>
+  </div>
+</div>
+
+<!-- Modal Cập nhật TKB / Danh sách từ Excel -->
+<div class="modal-backdrop" id="updateModal" onclick="closeModal(event, 'updateModal')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div style="font-size:16px; font-weight:800; color:var(--primary);">Cập nhật dữ liệu từ Excel</div>
+      <button class="btn-close" onclick="document.getElementById('updateModal').classList.remove('open')">Đóng</button>
+    </div>
+
+    <div class="upload-box">
+      <h4>1. Cập nhật Thời khóa biểu mới (TKB số 7, số 8...)</h4>
+      <p>Chọn nguyên file Excel TKB xuất từ phần mềm của trường (có chứa sheet <b>TKBGV</b>). Hệ thống tự động giữ nguyên danh sách họ tên đầy đủ và cập nhật lịch mới.</p>
+      <input type="file" id="tkbFileInput" accept=".xlsx,.xls" style="margin-bottom:8px; font-size:12px;" />
+      <button class="btn-primary" onclick="handleUploadTKB()">Nạp Thời khóa biểu mới</button>
+    </div>
+
+    <div class="upload-box">
+      <h4>2. Cập nhật Danh sách CBGVNV (Nếu có biến động nhân sự)</h4>
+      <p>Chọn file Excel danh sách nhân sự (có cột <b>Họ và tên</b> và cột <b>Môn dạy / Bộ phận</b>).</p>
+      <input type="file" id="staffFileInput" accept=".xlsx,.xls" style="margin-bottom:8px; font-size:12px;" />
+      <button class="btn-primary" style="background:#0284c7;" onclick="handleUploadStaff()">Nạp Danh sách CBGV mới</button>
+    </div>
+
+    <div id="uploadMsg" style="font-size:12px; font-weight:600; color:var(--green); margin-bottom:8px;"></div>
+    <button class="btn-danger-outline" onclick="resetDefaultData()">↺ Khôi phục dữ liệu gốc ban đầu (TKB số 6)</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_DATA = {"versionLabel": "TKB số 6 (áp dụng từ 30/11/2026)", "updatedAt": "01/12/2026", "staff": [{"id": 1, "name": "Huỳnh Thanh Hải", "shortName": "Hải", "subject": "Quản lí", "role": "teacher", "note": "", "schedule": {"S5_1": "A-10A2", "S5_2": "A-10A2", "S6_3": "A-10A2"}}, {"id": 2, "name": "Nguyễn Văn Đậm", "shortName": "Đậm", "subject": "KT-PL", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A9", "S5_1": "KP-10A12", "C6_1": "KP-12A7", "S2_2": "KP-12A9", "S5_2": "KP-12A9", "C6_2": "KP-12A7", "S2_3": "KP-10A12", "S6_3": "KP-12A10", "S5_4": "KP-12A10", "S6_4": "KP-12A9", "S6_5": "HĐCN-12A9"}}, {"id": 3, "name": "Mai Văn Tỵ", "shortName": "Tỵ", "subject": "Vật lí", "role": "teacher", "note": "", "schedule": {"S3_1": "L-12A7", "S4_1": "L-12A8", "S5_1": "L-10A6", "S2_2": "L-10A5", "S3_2": "L-10A7", "S4_2": "CN-12A10", "S3_3": "CN-12A9", "S4_3": "L-12A7", "S5_3": "L-12A6", "S2_4": "CN-12A9", "S3_4": "L-12A6", "S4_4": "L-10A6", "S5_4": "L-10A5", "S2_5": "L-10A7", "S3_5": "L-12A8", "S5_5": "CN-12A10"}}, {"id": 4, "name": "Lưu Thanh Nga", "shortName": "L.Nga", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A8", "S3_1": "A-11A8", "S5_1": "A-10A4", "S6_1": "A-11A5", "S2_2": "A-10A10", "S5_2": "A-10A4", "S6_2": "A-11A5", "S2_3": "A-10A10", "S3_3": "A-10A10", "S6_3": "A-11A8", "S2_4": "A-11A8", "S3_4": "A-11A5", "S3_5": "A-10A4", "S6_5": "HĐCN-11A8"}}, {"id": 5, "name": "Võ Ngọc Huệ", "shortName": "Huệ", "subject": "Tiếng Anh", "role": "staff", "note": "Không có tiết phân công trên TKB", "schedule": {}}, {"id": 6, "name": "Võ Thị Nhã", "shortName": "Nhã", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S3_1": "A-11A6", "S4_1": "A-11A9", "S5_1": "A-11A9", "S3_2": "A-11A6", "S4_2": "A-11A9", "S5_2": "A-12A1", "S3_3": "A-12A1", "S4_3": "A-12A3", "S5_3": "A-12A3", "S3_4": "A-12A1", "S4_4": "A-11A7", "S5_4": "A-12A3", "S3_5": "A-11A7", "S4_5": "A-11A7", "S5_5": "A-11A6"}}, {"id": 7, "name": "Nguyễn Ngọc Tuyền", "shortName": "Tuyền", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S3_1": "ĐPV-11A5", "S4_1": "V-11A8", "S5_1": "V-11A8", "S3_2": "V-12A4", "S4_2": "V-12A4", "S2_3": "V-11A5", "S3_3": "V-11A8", "S4_3": "V-12A4", "S5_3": "V-12A4", "S2_4": "V-11A5", "S3_4": "V-11A8", "S4_4": "V-11A2", "S5_4": "V-12A4", "S2_5": "V-12A4", "S3_5": "V-11A2", "S4_5": "V-11A2", "S5_5": "V-11A5"}}, {"id": 8, "name": "Đặng Thanh Bình", "shortName": "Bình", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A5", "S3_1": "A-10A5", "S6_1": "A-12A5", "C2_1": "A-12A5", "S6_2": "A-10A6", "C2_2": "A-12A5", "S2_3": "A-10A5", "S3_3": "A-10A6", "S6_3": "A-12A8", "C2_3": "A-12A8", "S2_4": "A-10A5", "S3_4": "A-10A6", "S6_4": "A-12A8", "S6_5": "HĐCN-12A5"}}, {"id": 9, "name": "Võ Thị Thu Thủy", "shortName": "Thuỷ", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S3_1": "T-12A9", "S5_1": "T-12A4", "C2_1": "T-12A9", "C6_1": "T-12A9", "S3_2": "T-12A9", "S5_2": "T-12A4", "C2_2": "T-12A4", "C6_2": "T-12A9", "S3_3": "T-12A4", "S5_3": "T-12A9", "C2_3": "T-12A4", "S2_4": "T-11A1", "S3_4": "T-12A4", "S5_4": "T-11A1", "S2_5": "T-11A1", "S5_5": "T-11A1"}}, {"id": 10, "name": "Hồ Văn Cấy", "shortName": "Cấy", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S6_1": "A-12A6", "C2_1": "A-10A13", "S2_2": "A-12A6", "S4_2": "A-10A11", "S6_2": "A-12A6", "C2_2": "A-10A13", "S2_3": "A-12A9", "S3_3": "A-10A11", "S4_3": "A-10A1", "S2_4": "A-10A1", "S3_4": "A-10A11", "S4_4": "A-12A9", "S2_5": "A-10A1", "S3_5": "A-10A13", "S4_5": "A-12A9"}}, {"id": 11, "name": "Võ Nguyễn Tấn Phước", "shortName": "Phước", "subject": "Tin học", "role": "teacher", "note": "", "schedule": {"S4_1": "TIN-12A9", "S5_1": "TIN-12A9", "C2_1": "TIN-12A4", "C3_1": "TIN-12A1", "C5_1": "TIN-12A4", "S3_2": "TIN-11A8", "S4_2": "TIN-11A8", "S5_2": "TIN-11A9", "C2_2": "TIN-11A4", "C5_2": "TIN-12A10", "S5_3": "TIN-11A4", "C2_3": "TIN-12A1", "C3_3": "TIN-12A10", "S3_4": "TIN-11A10", "S5_4": "TIN-11A10", "S3_5": "TIN-11A9"}}, {"id": 12, "name": "Trần Nguyễn Nguyệt Diễm", "shortName": "Diễm", "subject": "Quản lí", "role": "teacher", "note": "", "schedule": {"S3_1": "A-10A7", "S4_1": "A-10A7", "S3_2": "A-10A9", "S4_2": "A-10A7", "S3_3": "A-10A9", "S4_3": "A-10A9"}}, {"id": 13, "name": "Nguyễn Ngọc Giàu", "shortName": "Giàu", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S3_1": "V-10A11", "S4_1": "V-10A4", "S5_1": "V-10A11", "S6_1": "V-10A10", "S2_2": "V-10A4", "S3_2": "V-10A11", "S4_2": "V-10A4", "S5_2": "V-10A11", "S6_2": "V-10A10", "S2_3": "V-10A7", "S3_3": "V-10A7", "S4_3": "V-11A3", "S5_3": "V-10A10", "S2_4": "V-10A7", "S4_4": "V-10A10", "S5_4": "V-11A3", "S2_5": "ĐPV-10A10", "S3_5": "ĐPV-10A11", "S5_5": "V-11A3"}}, {"id": 14, "name": "Trương Thị Diểm Châu", "shortName": "Châu", "subject": "KT-PL", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A9", "S4_1": "KP-10A8", "S2_2": "ĐPK-10A13", "S4_2": "ĐPK-10A3", "S6_2": "KP-11A9", "S2_3": "KP-10A8", "S4_3": "KP-11A9", "S6_3": "KP-10A13", "S4_4": "KP-10A13", "S6_4": "TVTL", "S4_5": "ĐPK-11A9", "S6_5": "HĐCN-11A9"}}, {"id": 15, "name": "Huỳnh Thị Mỹ Linh", "shortName": "Linh", "subject": "KT-PL", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A9", "S4_1": "KP-10A11", "S6_1": "KP-10A9", "S2_2": "KP-11A6", "S4_2": "KP-10A10", "S6_2": "ĐPK-10A7", "S2_3": "KP-10A11", "S4_3": "ĐPK-10A11", "S6_3": "ĐPK-10A10", "S2_4": "KP-10A10", "S4_4": "ĐPK-11A1", "S6_4": "KP-11A6", "S2_5": "KP-10A9", "S6_5": "HĐCN-10A9"}}, {"id": 16, "name": "Hồ Trung Kiên", "shortName": "Kiên", "subject": "GDTC", "role": "teacher", "note": "", "schedule": {"C2_1": "TC-10A6", "C3_1": "TC-10A8", "C5_1": "TC-10A10", "C6_1": "TC-10A12", "C2_2": "TC-10A6", "C3_2": "TC-10A8", "C5_2": "TC-10A10", "C6_2": "TC-10A12", "C2_3": "TC-10A7", "C3_3": "TC-10A9", "C5_3": "TC-10A11", "C6_3": "TC-10A13", "C2_4": "TC-10A7", "C3_4": "TC-10A9", "C5_4": "TC-10A11", "C6_4": "TC-10A13"}}, {"id": 17, "name": "Phan Đặng Hạnh Huyền", "shortName": "Huyền", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S3_1": "V-11A10", "S4_1": "ĐPV-11A6", "S5_1": "V-12A8", "S6_1": "V-11A7", "S3_2": "V-12A8", "S4_2": "V-12A8", "S5_2": "V-12A8", "S6_2": "V-12A8", "S2_3": "V-11A7", "S3_3": "V-11A6", "S4_3": "V-12A8", "S5_3": "V-11A6", "S2_4": "V-11A7", "S3_4": "V-11A7", "S4_4": "V-11A10", "S5_4": "V-11A6", "S2_5": "V-11A6", "S4_5": "V-11A10", "S5_5": "V-11A10"}}, {"id": 18, "name": "Nguyễn Thị Lý", "shortName": "Lý", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 19, "name": "Nguyễn Thị Ngọc Trang", "shortName": "Trang", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A13", "S5_1": "T-10A3", "S3_2": "T-10A3", "S5_2": "T-10A3", "S2_3": "T-10A13", "S3_3": "T-10A13", "S2_4": "T-11A4", "S3_4": "T-11A4", "S5_4": "T-10A13", "S6_4": "T-10A3", "S2_5": "T-11A4", "S3_5": "T-11A4", "S5_5": "T-10A13", "S6_5": "HĐCN-10A13"}}, {"id": 20, "name": "Dương Thị Mai", "shortName": "Mai", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A12", "S4_1": "T-10A12", "S6_1": "T-10A12", "C6_1": "T-10A2", "S2_2": "T-10A12", "S6_2": "T-10A12", "C6_2": "T-10A2", "S2_3": "T-12A1", "S4_3": "T-12A1", "S6_3": "T-12A1", "S5_4": "T-12A1", "S6_4": "T-12A1", "S5_5": "T-12A1", "S6_5": "HĐCN-10A12"}}, {"id": 21, "name": "Trần Thanh Trung", "shortName": "Trung", "subject": "Tin học", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A7", "S3_1": "TIN-12A5", "S2_2": "TIN-11A2", "S3_2": "TIN-11A2", "S5_2": "TIN-12A3", "S6_2": "TIN-12A5", "S2_3": "TIN-12A3", "S3_3": "TIN-11A3", "S5_3": "TIN-11A3", "S6_3": "TIN-11A1", "S3_4": "TIN-12A7", "S5_4": "TIN-11A7", "S6_4": "TIN-11A1", "S2_5": "TIN-11A7", "S5_5": "TIN-12A7", "S6_5": "HĐCN-11A7"}}, {"id": 22, "name": "Nguyễn Thị Hồng Phượng", "shortName": "Phượng", "subject": "Vật lí", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A3", "S4_1": "L-12A3", "C6_1": "L-12A3", "S2_2": "L-11A3", "S4_2": "L-11A1", "C6_2": "L-12A3", "S2_3": "L-11A1", "S4_3": "L-11A1", "S6_3": "L-11A3", "S4_4": "L-11A3", "S6_5": "HĐCN-12A3"}}, {"id": 23, "name": "Lê Thị Hồng Thúy", "shortName": "Thuý", "subject": "Địa", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A10", "S3_1": "D-12A8", "S4_1": "ĐPĐ-10A13", "S5_1": "D-10A8", "C2_1": "D-12A8", "C6_1": "D-10A10", "S2_2": "D-12A10", "S3_2": "ĐPĐ-10A4", "S4_2": "D-10A13", "S5_2": "ĐPĐ-10A12", "C2_2": "D-10A12", "C6_2": "D-10A10", "S2_3": "D-12A10", "S3_3": "D-10A12", "S5_3": "D-12A10", "S2_4": "D-10A8", "S3_4": "D-10A10", "S4_4": "D-12A10", "S5_4": "ĐPĐ-10A8", "S6_4": "D-10A13", "S2_5": "D-10A8", "S4_5": "D-12A10", "S6_5": "HĐCN-10A10"}}, {"id": 24, "name": "Trần Thị Thơm", "shortName": "Thơm", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A2", "S3_1": "T-10A10", "S4_1": "T-12A2", "S3_2": "T-10A10", "S4_2": "T-12A2", "S2_3": "T-12A2", "S3_3": "T-12A2", "S4_3": "T-10A10", "S6_3": "T-12A2", "S2_4": "T-12A2", "S3_4": "T-10A2", "S6_4": "T-10A10", "S3_5": "T-10A2", "S6_5": "HĐCN-12A2"}}, {"id": 25, "name": "Trần Thái Bình", "shortName": "Bình", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A7", "S3_1": "T-10A1", "S5_1": "T-10A1", "S2_2": "T-12A7", "S3_2": "T-10A1", "S6_2": "T-10A1", "S2_3": "T-12A7", "S5_3": "T-12A7", "S6_3": "T-12A7", "S3_4": "T-10A9", "S5_4": "T-12A7", "S6_4": "T-12A7", "S3_5": "T-10A9", "S6_5": "HĐCN-12A7"}}, {"id": 26, "name": "Nguyễn Thị Bích Tuyền", "shortName": "Tuyền", "subject": "Vật lí", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A3", "S3_1": "L-12A1", "S6_1": "L-12A1", "S2_2": "L-10A3", "S3_2": "L-12A1", "S6_2": "L-10A3", "S3_3": "L-11A2", "S2_4": "L-12A1", "S3_4": "L-11A2", "S6_4": "L-11A2", "S2_5": "L-12A1", "S3_5": "L-10A3", "S6_5": "HĐCN-10A3"}}, {"id": 27, "name": "Đặng Ngọc Khương", "shortName": "Khương", "subject": "Vật lí", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A1", "C3_1": "L-12A2", "C6_1": "L-12A2", "S2_2": "L-10A1", "C3_2": "L-12A2", "C6_2": "L-12A2", "S2_3": "L-10A1", "S6_3": "L-10A1", "S2_5": "L-12A2", "S6_5": "HĐCN-10A1"}}, {"id": 28, "name": "Trần Minh Tiến", "shortName": "Tiến", "subject": "Tin học", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A5", "S3_1": "TIN-10A8", "S2_2": "TIN-11A5", "S3_2": "TIN-10A8", "S5_2": "TIN-10A6", "S3_3": "TIN-10A2", "S5_3": "TIN-10A6", "S6_3": "TIN-11A5", "S2_4": "TIN-10A4", "S5_4": "TIN-10A10", "S6_4": "TIN-10A4", "S3_5": "TIN-10A10", "S5_5": "TIN-10A2", "S6_5": "HĐCN-11A5"}}, {"id": 29, "name": "Nguyễn Thị Kim Loan", "shortName": "Loan", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 30, "name": "Nguyễn Xuân Đức", "shortName": "Đức", "subject": "Sinh", "role": "teacher", "note": "", "schedule": {"S3_1": "SI-11A1", "S6_1": "SI-10A1", "C6_1": "SI-10A7", "S3_2": "SI-11A1", "S5_2": "SI-10A7", "S6_2": "SI-12A3", "C6_2": "SI-12A6", "S3_3": "SI-10A1", "S4_3": "SI-12A6", "S5_3": "SI-10A7", "S4_4": "SI-12A3", "S3_5": "SI-12A6"}}, {"id": 31, "name": "Trần Minh Triều", "shortName": "M.Triều", "subject": "GDTC", "role": "teacher", "note": "", "schedule": {"S7_1": "TC-12A8", "C3_1": "TC-12A4", "C5_1": "TC-12A6", "C6_1": "TC-12A10", "S7_2": "TC-12A8", "C3_2": "TC-12A4", "C5_2": "TC-12A6", "C6_2": "TC-12A10", "S7_3": "TC-12A9", "C3_3": "TC-12A5", "C5_3": "TC-12A7", "S7_4": "TC-12A9", "C3_4": "TC-12A5", "C5_4": "TC-12A7"}}, {"id": 32, "name": "Lê Thị Trường Thi", "shortName": "Thi", "subject": "KT-PL", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A8", "S5_1": "ĐPK-11A10", "C6_1": "ĐPK-11A7", "S2_2": "KP-11A10", "S5_2": "KP-11A8", "C6_2": "KP-11A7", "S2_3": "KP-12A8", "S5_3": "KP-11A7", "S6_3": "KP-11A10", "S2_4": "KP-12A8", "S5_4": "ĐPK-11A5", "S2_5": "KP-11A8", "S5_5": "ĐPK-11A8", "S6_5": "HĐCN-12A8"}}, {"id": 33, "name": "Lộ Thị Thùy Trang", "shortName": "L.Trang", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S4_1": "V-12A10", "S5_1": "V-12A10", "S6_1": "V-10A8", "C2_1": "V-12A1", "C6_1": "ĐPV-10A8", "S4_2": "V-10A8", "S5_2": "V-12A10", "S6_2": "V-10A8", "C2_2": "V-12A1", "C6_2": "ĐPV-10A3", "S4_3": "V-10A8", "S5_3": "V-12A1", "S6_3": "V-10A3", "C2_3": "V-12A10", "S4_4": "V-12A1", "S5_4": "V-10A3", "S6_4": "V-12A10", "S4_5": "V-12A1", "S5_5": "V-10A3"}}, {"id": 34, "name": "Nguyễn Quốc Tuấn", "shortName": "Tuấn", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S3_1": "T-11A7", "S4_1": "T-11A5", "S5_1": "T-11A6", "S6_1": "T-11A10", "C2_1": "T-11A5", "C6_1": "T-12A8", "S3_2": "T-11A7", "S4_2": "T-11A10", "S5_2": "T-11A10", "S6_2": "T-11A10", "C2_2": "T-11A5", "C6_2": "T-11A6", "S3_3": "T-12A8", "S4_3": "T-11A6", "S5_3": "T-12A8", "S3_4": "T-12A8", "S4_4": "T-11A6", "S5_4": "T-12A8", "S3_5": "T-11A5", "S4_5": "T-12A8"}}, {"id": 35, "name": "Võ Thị Thu Hồng", "shortName": "Hồng", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A2", "S6_1": "T-11A2", "C6_1": "T-11A8", "S2_2": "T-12A5", "S6_2": "T-11A2", "C6_2": "T-11A8", "S2_3": "T-12A5", "S5_3": "T-12A5", "S6_3": "T-12A5", "S5_4": "T-12A5", "S6_4": "T-12A5", "S2_5": "T-11A2", "S5_5": "T-11A2", "S6_5": "HĐCN-11A2"}}, {"id": 36, "name": "Ngô Bùi Như Phượng", "shortName": "Phượng", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S3_1": "V-11A9", "S4_1": "V-11A1", "S5_1": "V-11A1", "S6_1": "V-12A9", "C2_1": "V-11A4", "S3_2": "V-12A7", "S4_2": "V-12A7", "S5_2": "V-11A1", "S6_2": "V-12A9", "C2_2": "V-12A7", "S3_3": "V-12A7", "S4_3": "V-12A9", "S5_3": "V-11A9", "S6_3": "V-11A9", "C2_3": "V-12A7", "S3_4": "V-12A9", "S4_4": "V-11A4", "S5_4": "V-12A9", "S6_4": "V-11A9", "S3_5": "V-12A9", "S4_5": "V-11A4", "S5_5": "ĐPV-11A9"}}, {"id": 37, "name": "Ngô Hoài Phương", "shortName": "Phương", "subject": "GDTC", "role": "teacher", "note": "", "schedule": {"S7_1": "TC-11A3", "C2_1": "TC-10A1", "C3_1": "TC-10A5", "C5_1": "TC-10A4", "C6_1": "TC-11A5", "S7_2": "TC-11A3", "C2_2": "TC-10A1", "C3_2": "TC-10A5", "C5_2": "TC-10A4", "C6_2": "TC-11A5", "S7_3": "TC-11A2", "C2_3": "TC-10A3", "C3_3": "TC-11A1", "C6_3": "TC-11A4", "S7_4": "TC-11A2", "C2_4": "TC-10A3", "C3_4": "TC-11A1", "C6_4": "TC-11A4"}}, {"id": 38, "name": "Nguyễn Thị Thu Hằng", "shortName": "Hằng", "subject": "Tin học", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A6", "S5_1": "TIN-10A13", "S6_1": "TIN-12A8", "C2_1": "TIN-10A12", "C5_1": "TIN-12A2", "C6_1": "TIN-12A6", "S5_2": "TIN-10A13", "C2_2": "TIN-12A8", "C5_2": "TIN-12A2", "C6_2": "TIN-10A1", "S5_3": "TIN-10A11", "S6_3": "TIN-10A12", "S5_4": "TIN-12A6", "S6_4": "TIN-10A11", "S5_5": "TIN-10A1", "S6_5": "HĐCN-12A6"}}, {"id": 39, "name": "Phan Thị Thủy Triều", "shortName": "T.Triều", "subject": "GDTC", "role": "teacher", "note": "", "schedule": {"S5_1": "QP-10A5", "S7_1": "TC-12A2", "C5_1": "TC-10A2", "S5_2": "QP-10A1", "S7_2": "TC-12A2", "C5_2": "TC-10A2", "S5_3": "QP-10A3", "S7_3": "TC-12A3", "C5_3": "TC-12A1", "S5_4": "QP-10A2", "S7_4": "TC-12A3", "C5_4": "TC-12A1", "S5_5": "QP-10A4"}}, {"id": 40, "name": "Trần Duy Linh", "shortName": "Linh", "subject": "Hóa", "role": "teacher", "note": "", "schedule": {"S2_1": "P.Thí nghiệm", "S3_1": "H-12A4", "S4_1": "H-12A4", "S5_1": "H-11A2", "S2_2": "P.Thí nghiệm", "S3_2": "H-11A5", "S4_2": "H-11A2", "S5_2": "H-11A2", "S2_3": "P.Thí nghiệm", "S3_3": "H-11A5", "S4_3": "H-10A4", "S5_3": "H-11A5", "S3_4": "H-10A5", "S4_4": "H-10A4", "S5_4": "H-10A4", "S3_5": "H-10A5", "S5_5": "H-10A5"}}, {"id": 41, "name": "Đào Thị Thùy Linh", "shortName": "Linh", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S3_1": "V-12A6", "S4_1": "V-12A6", "S5_1": "V-10A9", "C2_1": "V-12A2", "C6_1": "V-10A1", "S2_2": "V-10A9", "S3_2": "V-12A6", "S4_2": "V-12A6", "S5_2": "V-10A9", "C2_2": "V-12A2", "C6_2": "ĐPV-10A5", "S2_3": "V-10A9", "S4_3": "V-10A5", "S5_3": "ĐPV-10A1", "C2_3": "V-12A6", "S2_4": "ĐPV-10A9", "S3_4": "V-10A1", "S4_4": "V-10A5", "S5_4": "V-12A2", "S2_5": "V-10A5", "S3_5": "V-10A1", "S4_5": "V-12A2", "S5_5": "V-12A2"}}, {"id": 42, "name": "Đặng Thị Vân", "shortName": "Vân", "subject": "Hóa", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A4", "S4_1": "H-12A1", "C6_1": "H-12A1", "S2_2": "H-12A1", "S4_2": "H-12A1", "C6_2": "H-12A1", "S2_3": "H-11A4", "S4_3": "H-11A4", "S6_4": "H-11A4", "S6_5": "HĐCN-11A4"}}, {"id": 43, "name": "Nguyễn Huỳnh Ngọc Trâm", "shortName": "Trâm", "subject": "Sinh", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A1", "S4_1": "SI-10A5", "S5_1": "SI-12A1", "S2_2": "SI-10A2", "S5_2": "SI-10A5", "S6_2": "SI-12A1", "S4_3": "SI-10A2", "S5_3": "SI-10A5", "S4_4": "SI-11A5", "S5_4": "SI-11A4", "S6_4": "SI-11A5", "S4_5": "SI-11A5", "S5_5": "SI-11A4", "S6_5": "HĐCN-12A1"}}, {"id": 44, "name": "Nguyễn Hoàng Minh", "shortName": "Minh", "subject": "Hóa", "role": "teacher", "note": "", "schedule": {"C6_1": "H-12A5", "C6_2": "H-12A5"}}, {"id": 45, "name": "Trần Thị Thúy Nga", "shortName": "T.Nga", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A1", "S3_1": "A-12A2", "S6_1": "A-12A7", "C6_1": "A-11A1", "S3_2": "A-12A2", "S6_2": "A-11A4", "C6_2": "A-11A1", "S3_3": "A-11A4", "S6_3": "A-11A4", "S2_4": "A-12A7", "S3_4": "A-11A1", "S6_4": "A-12A2", "S2_5": "A-12A7", "S6_5": "HĐCN-11A1"}}, {"id": 46, "name": "Nguyễn Thành Tâm", "shortName": "Tâm", "subject": "Vật lí", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A2", "S4_1": "L-10A2", "S6_1": "L-10A2", "S2_2": "L-12A4", "S4_2": "L-11A5", "S6_2": "L-10A2", "S4_3": "L-11A5", "S6_3": "L-12A4", "S4_4": "L-12A4", "S6_4": "L-12A4", "S4_5": "L-12A4", "S6_5": "HĐCN-10A2"}}, {"id": 47, "name": "Phan Như Quỳnh", "shortName": "Quỳnh", "subject": "Sinh", "role": "teacher", "note": "", "schedule": {"S3_1": "SI-10A3", "S4_1": "SI-11A2", "S6_1": "SI-10A6", "C6_1": "SI-10A3", "S3_2": "SI-12A5", "S4_2": "SI-11A3", "C6_2": "SI-12A4", "S2_3": "SI-10A6", "S3_3": "SI-10A4", "S4_3": "SI-12A2", "S6_3": "SI-11A2", "S2_4": "SI-12A4", "S3_4": "SI-10A4", "S4_4": "SI-12A2", "S2_5": "SI-11A3", "S3_5": "SI-10A6", "S4_5": "SI-12A5"}}, {"id": 48, "name": "Huỳnh Thị Phương Loan", "shortName": "Loan", "subject": "Hóa", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A7", "S5_1": "H-12A2", "S6_1": "H-12A2", "S2_2": "H-12A2", "S5_2": "H-12A2", "S6_2": "H-12A2", "S5_3": "H-10A2", "S2_4": "H-10A2", "S5_4": "H-10A7", "S6_4": "H-10A7", "S2_5": "H-10A2", "S5_5": "H-10A7", "S6_5": "HĐCN-10A7"}}, {"id": 49, "name": "Trịnh Thị Phượng Hằng", "shortName": "Hằng", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 50, "name": "Lâm Thị Ánh Tuyết", "shortName": "Tuyết", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A5", "S6_1": "T-10A5", "C2_1": "T-10A11", "S3_2": "T-10A5", "S6_2": "T-10A5", "C2_2": "T-10A11", "S2_3": "T-12A6", "S3_3": "T-10A5", "S6_3": "T-12A6", "S2_4": "T-12A6", "S4_4": "T-12A6", "S6_4": "T-12A6", "S4_5": "T-12A6", "S6_5": "HĐCN-10A5"}}, {"id": 51, "name": "Trần Quốc Kiệt", "shortName": "Kiệt", "subject": "Tin học", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A6", "S4_1": "TIN-10A9", "S6_1": "TIN-10A3", "S4_2": "TIN-10A5", "S6_2": "TIN-10A9", "S2_3": "TIN-11A6", "S4_3": "TIN-10A7", "S2_4": "TIN-11A6", "S4_4": "TIN-10A7", "S6_4": "TIN-10A5", "S2_5": "TIN-10A3", "S6_5": "HĐCN-11A6"}}, {"id": 52, "name": "Hồ Thụy Thùy Dương", "shortName": "Dương", "subject": "Văn", "role": "maternity", "note": "Nghỉ thai sản", "schedule": {}}, {"id": 53, "name": "Phạm Thị Ngọc Hạnh", "shortName": "Hạnh", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A8", "S3_1": "T-10A6", "S4_1": "T-10A6", "S6_1": "T-11A3", "S2_2": "T-10A8", "S3_2": "T-10A6", "S4_2": "T-10A6", "S6_2": "T-11A3", "S6_3": "T-10A8", "S3_4": "T-11A3", "S4_4": "T-10A8", "S6_4": "T-10A8", "S3_5": "T-11A3", "S6_5": "HĐCN-10A8"}}, {"id": 54, "name": "Huỳnh Ngọc Thi Nhân", "shortName": "Nhân", "subject": "Vật lí", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A4", "S4_1": "L-11A4", "S6_1": "L-11A4", "S4_2": "L-11A4", "S6_2": "L-10A4", "S2_3": "L-10A4", "S4_3": "L-12A5", "S6_3": "L-10A4", "S2_4": "L-12A5", "S4_4": "L-12A5", "S6_5": "HĐCN-10A4"}}, {"id": 55, "name": "Lê Thị Bích Duyên", "shortName": "Duyên", "subject": "Sử", "role": "teacher", "note": "", "schedule": {"S3_1": "S-10A9", "S4_1": "S-10A3", "S5_1": "S-12A5", "S6_1": "S-12A3", "C3_1": "S-12A7", "S4_2": "S-12A3", "S5_2": "S-12A7", "S6_2": "S-12A7", "C3_2": "S-12A1", "S3_3": "S-12A5", "S4_3": "S-10A6", "S5_3": "S-12A2", "C3_3": "S-12A1", "S3_4": "S-12A2", "S4_4": "S-12A7", "S4_5": "S-12A7"}}, {"id": 56, "name": "Lưu Đình Thống", "shortName": "Thống", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S3_1": "A-11A2", "S5_1": "A-11A3", "S3_2": "A-11A3", "S5_2": "A-11A3", "S3_3": "A-10A8", "S5_3": "A-11A2", "S2_4": "A-11A10", "S3_4": "A-10A8", "S5_4": "A-11A2", "S2_5": "A-11A10", "S3_5": "A-11A10", "S5_5": "A-10A8"}}, {"id": 57, "name": "Trần Ngọc Nga", "shortName": "Nga", "subject": "Địa", "role": "teacher", "note": "", "schedule": {"S3_1": "ĐPĐ-11A4", "S4_1": "D-12A7", "S5_1": "D-12A7", "S6_1": "D-11A9", "C2_1": "D-12A7", "C6_1": "D-10A9", "S2_2": "D-11A9", "S3_2": "D-11A10", "S4_2": "D-11A6", "S5_2": "D-11A6", "C2_2": "D-12A9", "C3_2": "D-12A7", "C6_2": "D-10A9", "S2_3": "D-11A8", "S3_3": "D-11A10", "S4_3": "D-11A10", "S5_3": "ĐPĐ-10A9", "S6_3": "D-11A7", "C2_3": "D-12A9", "C3_3": "D-12A7", "S2_4": "D-10A11", "S3_4": "D-11A9", "S4_4": "D-10A9", "S5_4": "ĐPĐ-11A8", "S6_4": "D-11A8", "S2_5": "D-10A11", "S3_5": "ĐPĐ-11A1", "S5_5": "D-11A7"}}, {"id": 58, "name": "Lê Phương Loan", "shortName": "Loan", "subject": "Tiếng Anh", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A4", "S3_1": "A-12A10", "S6_1": "A-12A4", "C5_1": "A-12A10", "S3_2": "A-12A10", "S6_2": "A-12A4", "C5_2": "A-12A4", "S2_3": "A-12A4", "S3_3": "A-10A3", "S4_3": "A-10A12", "C5_3": "A-12A4", "S2_4": "A-10A3", "S3_4": "A-10A3", "S4_4": "A-10A12", "S6_4": "A-10A12", "S6_5": "HĐCN-12A4"}}, {"id": 59, "name": "Lê Văn Lãm", "shortName": "Lãm", "subject": "Hóa", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A6", "S4_1": "H-10A1", "S2_2": "H-11A1", "S4_2": "H-10A1", "S6_2": "H-11A1", "S2_3": "H-10A3", "S4_3": "H-10A3", "S6_3": "H-10A6", "S2_4": "H-10A6", "S4_4": "H-10A3", "S6_4": "H-10A1", "S2_5": "H-10A6", "S4_5": "H-11A1", "S6_5": "HĐCN-10A6"}}, {"id": 60, "name": "Nguyễn Thị Thùy Linh", "shortName": "Linh", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 61, "name": "Nguyễn Thị Kim Ngọc", "shortName": "Ngọc", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-12A10", "S3_1": "T-12A3", "S6_1": "T-12A10", "C2_1": "T-12A10", "S2_2": "T-11A8", "S3_2": "T-12A3", "S6_2": "T-12A10", "C2_2": "T-12A10", "S3_3": "T-12A10", "S6_3": "T-12A3", "S2_4": "T-12A3", "S3_4": "T-12A10", "S6_4": "T-12A3", "S2_5": "T-12A3", "S3_5": "T-11A8", "S6_5": "HĐCN-12A10"}}, {"id": 62, "name": "Nguyễn Trung Khánh", "shortName": "Khánh", "subject": "Sử", "role": "teacher", "note": "", "schedule": {"S5_1": "S-12A6", "S6_1": "S-11A1", "C3_1": "S-12A10", "C6_1": "S-12A4", "S2_2": "S-12A8", "S4_2": "S-12A9", "S5_2": "S-12A6", "C3_2": "S-12A10", "C6_2": "S-12A8", "S2_3": "S-11A9", "S4_3": "S-12A10", "S5_3": "S-11A1", "S6_3": "S-12A9", "C3_3": "S-12A4", "S2_4": "S-12A10", "S4_4": "S-12A8", "S5_4": "S-11A9", "S2_5": "S-12A10"}}, {"id": 63, "name": "Lê Thị Mai Phương", "shortName": "Phương", "subject": "Âm nhạc", "role": "teacher", "note": "", "schedule": {"S4_1": "AN-10A10", "S5_1": "AN-10A10", "S6_1": "AN-11A6", "S7_1": "ĐPA-11A2", "C2_1": "ĐPA-11A1", "C3_1": "ĐPA-11A4", "C4_1": "ĐPA-10A6", "C5_1": "ĐPA-10A11", "C6_1": "ĐPA-10A4", "S4_2": "AN-11A7", "S5_2": "AN-10A8", "S6_2": "AN-11A7", "S7_2": "ĐPA-11A2", "C2_2": "ĐPA-11A1", "C3_2": "ĐPA-11A4", "C4_2": "ĐPA-10A6", "C5_2": "ĐPA-10A11", "C6_2": "ĐPA-10A4", "S4_3": "AN-11A8", "S5_3": "AN-10A8", "S7_3": "ĐPA-11A2", "C2_3": "ĐPA-11A5", "C3_3": "ĐPA-11A6", "S4_4": "AN-11A8", "S5_4": "AN-10A9", "S7_4": "ĐPA-11A2", "C2_4": "ĐPA-11A5", "C3_4": "ĐPA-11A6", "S4_5": "AN-11A6", "S5_5": "AN-10A9"}}, {"id": 64, "name": "Nguyễn Thị Bảo Trân", "shortName": "Trân", "subject": "Hóa", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A3", "S3_1": "H-11A3", "C2_1": "H-12A6", "S2_2": "H-12A3", "C2_2": "H-12A6", "S3_3": "H-12A6", "S2_4": "H-11A3", "S3_4": "H-12A3", "S6_4": "H-11A3", "S3_5": "H-12A3", "S6_5": "HĐCN-11A3"}}, {"id": 65, "name": "Nguyễn Trung Hiếu", "shortName": "Hiếu", "subject": "Công nghệ", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-11A10", "S6_1": "CN-10A13", "C6_1": "CN-11A9", "S2_2": "CN-10A11", "S6_2": "CN-10A13", "C6_2": "CN-11A9", "S2_3": "CN-11A10", "S6_3": "CN-10A11", "S2_4": "CN-10A12", "S6_4": "CN-11A10", "S2_5": "CN-10A12", "S6_5": "HĐCN-11A10"}}, {"id": 66, "name": "Phạm Minh Thắng", "shortName": "Thắng", "subject": "GDTC", "role": "teacher", "note": "", "schedule": {"C2_1": "TC-11A6", "C3_1": "TC-11A8", "C6_1": "TC-11A10", "C2_2": "TC-11A6", "C3_2": "TC-11A8", "C6_2": "TC-11A10", "C2_3": "TC-11A7", "C3_3": "TC-11A9", "C2_4": "TC-11A7", "C3_4": "TC-11A9"}}, {"id": 67, "name": "Trần Thanh Sang", "shortName": "Sang", "subject": "Toán", "role": "teacher", "note": "", "schedule": {"S3_1": "T-10A4", "S5_1": "T-11A7", "S6_1": "T-10A7", "C2_1": "T-10A4", "S2_2": "T-10A7", "S3_2": "T-11A9", "S5_2": "T-11A7", "C2_2": "T-10A4", "S3_3": "T-11A9", "S5_3": "T-10A4", "S6_3": "T-10A9", "S2_4": "T-11A9", "S3_4": "T-10A7", "S5_4": "T-10A11", "S6_4": "T-10A9", "S2_5": "T-11A9", "S3_5": "T-10A7", "S5_5": "T-10A11"}}, {"id": 68, "name": "Phương Cương", "shortName": "Cương", "subject": "Sử", "role": "teacher", "note": "", "schedule": {"S3_1": "S-10A13", "S4_1": "S-11A3", "S5_1": "S-11A5", "S6_1": "S-11A8", "C6_1": "S-11A6", "S2_2": "ĐPS-11A7", "S3_2": "S-10A13", "S4_2": "S-10A12", "S5_2": "ĐPS-11A4", "S6_2": "ĐPS-11A6", "C6_2": "ĐPS-10A7", "S2_3": "S-11A3", "S3_3": "S-11A7", "S4_3": "S-11A7", "S5_3": "S-11A8", "S6_3": "S-10A7", "S3_4": "S-11A6", "S4_4": "S-10A1", "S5_4": "ĐPS-10A1", "S6_4": "S-11A7", "S2_5": "S-11A5", "S3_5": "S-11A6", "S4_5": "S-11A8", "S5_5": "S-10A12"}}, {"id": 69, "name": "Nguyễn Thị Thy Trang", "shortName": "N.Trang", "subject": "Văn", "role": "teacher", "note": "", "schedule": {"S3_1": "V-10A2", "S4_1": "V-12A5", "S5_1": "V-12A3", "C2_1": "V-12A3", "S2_2": "V-10A6", "S3_2": "V-10A2", "S4_2": "V-12A5", "S5_2": "V-12A5", "C2_2": "V-12A3", "S2_3": "V-10A2", "S3_3": "V-12A3", "S4_3": "V-10A13", "S5_3": "V-10A13", "C2_3": "V-12A5", "S2_4": "V-10A13", "S3_4": "V-12A5", "S4_4": "ĐPV-10A2", "S5_4": "V-10A6", "S2_5": "V-10A13", "S3_5": "V-12A5", "S4_5": "V-12A3", "S5_5": "V-10A6"}}, {"id": 70, "name": "Sa Ly Phah", "shortName": "Phah", "subject": "Địa", "role": "maternity", "note": "Nghỉ thai sản", "schedule": {}}, {"id": 71, "name": "Cao Cường", "shortName": "Cường", "subject": "Sử", "role": "teacher", "note": "", "schedule": {"S2_1": "HĐDC-10A11", "S4_1": "S-11A10", "S5_1": "S-11A4", "S6_1": "S-10A4", "C5_1": "ĐPS-11A10", "C6_1": "ĐPS-10A5", "S2_2": "S-11A4", "S4_2": "ĐPS-10A2", "S5_2": "S-10A10", "S6_2": "S-10A11", "C5_2": "S-11A10", "C6_2": "S-10A8", "S2_3": "S-11A2", "S6_3": "S-10A5", "S2_4": "S-11A2", "S4_4": "S-10A11", "S6_4": "S-10A2", "S2_5": "ĐPS-10A4", "S6_5": "HĐCN-10A11"}}, {"id": 72, "name": "Nguyễn Công Thành", "shortName": "Thành", "subject": "GDTC", "role": "teacher", "note": "", "schedule": {"S3_1": "QP-10A12", "S4_1": "QP-11A7", "S5_1": "QP-10A7", "S6_1": "QP-10A11", "S3_2": "QP-11A4", "S4_2": "QP-10A9", "S5_2": "QP-11A5", "S6_2": "QP-11A8", "S3_3": "QP-11A1", "S4_3": "QP-11A2", "S5_3": "QP-11A10", "S6_3": "QP-11A6", "S3_4": "QP-10A13", "S4_4": "QP-11A9", "S6_4": "QP-10A6", "S3_5": "QP-10A8", "S4_5": "QP-11A3", "S5_5": "QP-10A10"}}, {"id": 73, "name": "Huỳnh Văn Cho", "shortName": "Cho", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 74, "name": "Võ Thị Ngọc Tuyết", "shortName": "Tuyết", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 75, "name": "Nguyễn Thái Thịnh", "shortName": "Thịnh", "subject": "Văn phòng", "role": "staff", "note": "Nhân viên Văn phòng", "schedule": {}}, {"id": 966, "name": "GV. T.Trang", "shortName": "T.Trang", "subject": "Văn", "role": "teacher", "note": "Có trong TKB (chưa có tên trong DS lương T8)", "schedule": {"S3_2": "ĐPV-10A12", "S5_3": "V-10A12", "S3_4": "V-10A12", "S5_4": "V-10A12", "S3_5": "V-10A12"}}]};
+
+const STORAGE_KEY = 'NCT_TKB_APP_DATA_V1';
+let appData = loadAppData();
+let autoTime = true;
+let activeTab = 'teaching';
+let freeMode = 'split'; // 'split' | 'school' | 'all'
+let collapseAtHome = false;
+
+const DAY_NAMES = { 2: 'Thứ 2', 3: 'Thứ 3', 4: 'Thứ 4', 5: 'Thứ 5', 6: 'Thứ 6', 7: 'Thứ 7' };
+
+// Khung giờ chuẩn theo file Khung giờ mẫu.xlsx
+const TIME_SLOTS = [
+  { session: 'S', period: 1, type: 'class',   start: 7*60,      end: 7*60+45,  label: 'Sáng • Tiết 1', timeStr: '07:00 – 07:45' },
+  { session: 'S', period: 2, type: 'class',   start: 7*60+45,   end: 8*60+30,  label: 'Sáng • Tiết 2', timeStr: '07:45 – 08:30' },
+  { session: 'S', period: 3, type: 'recess',  start: 8*60+30,   end: 8*60+55,  label: 'Ra chơi Sáng (Chuẩn bị Tiết 3)', timeStr: '08:30 – 08:55' },
+  { session: 'S', period: 3, type: 'class',   start: 8*60+55,   end: 9*60+40,  label: 'Sáng • Tiết 3', timeStr: '08:55 – 09:40' },
+  { session: 'S', period: 4, type: 'class',   start: 9*60+40,   end: 10*60+25, label: 'Sáng • Tiết 4', timeStr: '09:40 – 10:25' },
+  { session: 'S', period: 5, type: 'recess',  start: 10*60+25,  end: 10*60+35, label: 'Ra chơi giữa buổi (Chuẩn bị Tiết 5)', timeStr: '10:25 – 10:35' },
+  { session: 'S', period: 5, type: 'class',   start: 10*60+35,  end: 11*60+20, label: 'Sáng • Tiết 5', timeStr: '10:35 – 11:20' },
+  { session: 'C', period: 1, type: 'class',   start: 14*60,     end: 14*60+45, label: 'Chiều • Tiết 1 (Tiết 6)', timeStr: '14:00 – 14:45' },
+  { session: 'C', period: 2, type: 'class',   start: 14*60+45,  end: 15*60+30, label: 'Chiều • Tiết 2 (Tiết 7)', timeStr: '14:45 – 15:30' },
+  { session: 'C', period: 3, type: 'recess',  start: 15*60+30,  end: 15*60+45, label: 'Ra chơi Chiều (Chuẩn bị Tiết 3)', timeStr: '15:30 – 15:45' },
+  { session: 'C', period: 3, type: 'class',   start: 15*60+45,  end: 16*60+30, label: 'Chiều • Tiết 3 (Tiết 8)', timeStr: '15:45 – 16:30' },
+  { session: 'C', period: 4, type: 'class',   start: 16*60+30,  end: 17*60+15, label: 'Chiều • Tiết 4 (Tiết 9)', timeStr: '16:30 – 17:15' }
+];
+
+function loadAppData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
+function saveAppData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch (e) {}
+}
+
+function populateSubjectFilter() {
+  const sel = document.getElementById('subjectFilter');
+  const current = sel.value;
+  const subjects = [...new Set(appData.staff.map(s => s.subject).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  sel.innerHTML = '<option value="ALL">Tất cả Môn/Tổ</option>' +
+    subjects.map(sub => `<option value="${sub}">${sub}</option>`).join('');
+  if (subjects.includes(current)) sel.value = current;
+}
+
+function updatePeriodDropdown(session, preferredPeriod) {
+  const selP = document.getElementById('selPeriod');
+  const maxP = (session === 'S') ? 5 : 4;
+  let html = '';
+  for (let p = 1; p <= maxP; p++) {
+    const label = (session === 'C') ? `Tiết ${p} (Tiết ${p + 5})` : `Tiết ${p}`;
+    html += `<option value="${p}">${label}</option>`;
+  }
+  selP.innerHTML = html;
+  const target = Math.min(Math.max(1, parseInt(preferredPeriod || 1)), maxP);
+  selP.value = String(target);
+}
+
+function resolveRealTimeSlot(now) {
+  const jsDay = now.getDay(); // 0=CN, 1=T2 ... 6=T7
+  const mins = now.getHours() * 60 + now.getMinutes();
+
+  if (jsDay === 0) {
+    return {
+      day: 2, session: 'S', period: 1,
+      statusType: 'offhours',
+      bannerText: 'Chủ nhật • Xem trước Thứ 2 - Sáng Tiết 1',
+      timeRange: '07:00 T2'
+    };
+  }
+  const schoolDay = jsDay + 1; // 2..7
+
+  for (const slot of TIME_SLOTS) {
+    if (mins >= slot.start && mins < slot.end) {
+      return {
+        day: schoolDay,
+        session: slot.session,
+        period: slot.period,
+        statusType: slot.type === 'class' ? 'teaching' : 'recess',
+        bannerText: `${DAY_NAMES[schoolDay]} • ${slot.label}`,
+        timeRange: slot.timeStr
+      };
+    }
+  }
+
+  // Ngoài khung giờ học
+  if (mins < 7 * 60) {
+    return {
+      day: schoolDay, session: 'S', period: 1,
+      statusType: 'offhours',
+      bannerText: `Đầu giờ sáng • Sắp vào ${DAY_NAMES[schoolDay]} - Sáng Tiết 1`,
+      timeRange: '07:00 – 07:45'
+    };
+  }
+  if (mins >= 11 * 60 + 20 && mins < 14 * 60) {
+    return {
+      day: schoolDay, session: 'C', period: 1,
+      statusType: 'offhours',
+      bannerText: `Nghỉ trưa • Sắp vào ${DAY_NAMES[schoolDay]} - Chiều Tiết 1`,
+      timeRange: '14:00 – 14:45'
+    };
+  }
+  // Sau 17:15 -> chuyển sang sáng ngày hôm sau
+  const nextDay = (schoolDay === 7) ? 2 : schoolDay + 1;
+  return {
+    day: nextDay, session: 'S', period: 1,
+    statusType: 'offhours',
+    bannerText: `Hết giờ học • Xem trước ${DAY_NAMES[nextDay]} - Sáng Tiết 1`,
+    timeRange: '07:00 hôm sau'
+  };
+}
+
+function syncClockAndSlot() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const ss = String(now.getSeconds()).padStart(2, '0');
+  const dStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth()+1).padStart(2, '0')}/${now.getFullYear()}`;
+  const dayLabel = now.getDay() === 0 ? 'Chủ nhật' : DAY_NAMES[now.getDay() + 1];
+  document.getElementById('clockText').textContent = `${hh}:${mm}:${ss} • ${dayLabel}, ${dStr}`;
+
+  if (autoTime) {
+    const info = resolveRealTimeSlot(now);
+    document.getElementById('selDay').value = String(info.day);
+    document.getElementById('selSession').value = info.session;
+    updatePeriodDropdown(info.session, info.period);
+
+    const banner = document.getElementById('slotBanner');
+    banner.className = 'slot-banner ' + info.statusType;
+    document.getElementById('slotMainText').textContent = info.bannerText;
+    document.getElementById('slotTimeRange').textContent = info.timeRange;
+  }
+  renderList();
+}
+
+function toggleAutoTime() {
+  autoTime = !autoTime;
+  const btn = document.getElementById('autoTimeBtn');
+  if (autoTime) {
+    btn.classList.add('active');
+    btn.textContent = '⏱ Theo giờ thực';
+    syncClockAndSlot();
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = '✋ Đang chọn tay';
+    onManualSelect();
+  }
+}
+
+function onSessionChange() {
+  autoTime = false;
+  document.getElementById('autoTimeBtn').classList.remove('active');
+  document.getElementById('autoTimeBtn').textContent = '✋ Đang chọn tay';
+  const session = document.getElementById('selSession').value;
+  updatePeriodDropdown(session, 1);
+  onManualSelect();
+}
+
+function onManualSelect() {
+  autoTime = false;
+  document.getElementById('autoTimeBtn').classList.remove('active');
+  document.getElementById('autoTimeBtn').textContent = '✋ Đang chọn tay';
+
+  const day = parseInt(document.getElementById('selDay').value);
+  const session = document.getElementById('selSession').value;
+  const period = parseInt(document.getElementById('selPeriod').value);
+  const slotObj = TIME_SLOTS.find(s => s.session === session && s.period === period && s.type === 'class');
+
+  const banner = document.getElementById('slotBanner');
+  banner.className = 'slot-banner teaching';
+  document.getElementById('slotMainText').textContent = `Tra cứu: ${DAY_NAMES[day]} • ${slotObj ? slotObj.label : (session === 'S' ? 'Sáng' : 'Chiều') + ' Tiết ' + period}`;
+  document.getElementById('slotTimeRange').textContent = slotObj ? slotObj.timeStr : '';
+  renderList();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['teaching', 'free', 'all', 'staff'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  document.getElementById('freeSubmodeBar').style.display = (tab === 'free') ? 'flex' : 'none';
+  renderList();
+}
+
+function setFreeMode(mode) {
+  freeMode = mode;
+  ['split', 'school', 'all'].forEach(m => {
+    document.getElementById('fm-' + m).classList.toggle('active', m === mode);
+  });
+  renderList();
+}
+
+function getSessionPeriodsForTeacher(teacher, day, session) {
+  const maxP = (session === 'S') ? 5 : 4;
+  const active = [];
+  for (let p = 1; p <= maxP; p++) {
+    const key = `${session}${day}_${p}`;
+    if (teacher.schedule && teacher.schedule[key]) {
+      active.push({ period: p, cell: teacher.schedule[key] });
+    }
+  }
+  return active;
+}
+
+function parseCell(cellStr) {
+  if (!cellStr) return { subjCode: '', className: '' };
+  const idx = cellStr.indexOf('-');
+  if (idx === -1) return { subjCode: '', className: cellStr };
+  return {
+    subjCode: cellStr.slice(0, idx).trim(),
+    className: cellStr.slice(idx + 1).trim()
+  };
+}
+
+function stripAccentsJS(str) {
+  return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+}
+
+function renderList() {
+  document.getElementById('versionLabel').textContent = appData.versionLabel;
+  const day = parseInt(document.getElementById('selDay').value);
+  const session = document.getElementById('selSession').value;
+  const period = parseInt(document.getElementById('selPeriod').value);
+  const slotKey = `${session}${day}_${period}`;
+
+  const q = stripAccentsJS(document.getElementById('searchInput').value.trim());
+  const subjFilter = document.getElementById('subjectFilter').value;
+
+  const teachingList = [];
+  const freeAtSchoolList = [];
+  const freeAtHomeList = [];
+  const staffAndLeaveList = [];
+  const allList = [];
+
+  for (const person of appData.staff) {
+    const sessionPeriods = getSessionPeriodsForTeacher(person, day, session);
+    const currentCell = (person.schedule && person.schedule[slotKey]) ? person.schedule[slotKey] : '';
+    const parsed = parseCell(currentCell);
+
+    let statusCode = 'staff';
+    if (person.role === 'teacher') {
+      if (currentCell) {
+        statusCode = 'teaching';
+      } else if (sessionPeriods.length > 0) {
+        statusCode = 'free_school';
+      } else {
+        statusCode = 'free_home';
+      }
+    } else if (person.role === 'maternity') {
+      statusCode = 'maternity';
+    } else {
+      statusCode = 'staff';
+    }
+
+    const item = { ...person, currentCell, parsed, sessionPeriods, statusCode };
+    allList.push(item);
+
+    if (statusCode === 'teaching') teachingList.push(item);
+    else if (statusCode === 'free_school') freeAtSchoolList.push(item);
+    else if (statusCode === 'free_home') freeAtHomeList.push(item);
+    else staffAndLeaveList.push(item);
+  }
+
+  document.getElementById('countTeaching').textContent = teachingList.length;
+  document.getElementById('countFree').textContent = freeAtSchoolList.length + freeAtHomeList.length;
+  document.getElementById('countAll').textContent = allList.length;
+  document.getElementById('countStaff').textContent = staffAndLeaveList.length;
+
+  const matchFilter = (item) => {
+    if (subjFilter !== 'ALL' && item.subject !== subjFilter) return false;
+    if (!q) return true;
+    const hay = stripAccentsJS(`${item.name} ${item.subject} ${item.currentCell} ${item.note || ''}`);
+    return hay.includes(q);
+  };
+
+  const container = document.getElementById('resultContainer');
+
+  if (activeTab === 'teaching') {
+    const filtered = teachingList.filter(matchFilter).sort((a, b) => a.parsed.className.localeCompare(b.parsed.className, 'vi'));
+    if (!filtered.length) {
+      container.innerHTML = '<div class="empty-state">Không có giáo viên nào đang lên lớp phù hợp bộ lọc.</div>';
+      return;
+    }
+    container.innerHTML = '<div class="teacher-list">' + filtered.map(renderCard).join('') + '</div>';
+  }
+  else if (activeTab === 'free') {
+    const fSchool = freeAtSchoolList.filter(matchFilter);
+    const fHome = freeAtHomeList.filter(matchFilter);
+
+    if (freeMode === 'school') {
+      if (!fSchool.length) {
+        container.innerHTML = '<div class="empty-state">Không có giáo viên trống xen kẽ tại trường ở tiết này.</div>';
+        return;
+      }
+      container.innerHTML = `
+        <div class="group-header atschool"><span>🟢 Đang có mặt tại trường (Trống xen kẽ)</span><span>${fSchool.length} GV</span></div>
+        <div class="teacher-list">${fSchool.map(renderCard).join('')}</div>`;
+    } else if (freeMode === 'all') {
+      const combined = [...fSchool, ...fHome];
+      if (!combined.length) {
+        container.innerHTML = '<div class="empty-state">Không có giáo viên trống tiết phù hợp bộ lọc.</div>';
+        return;
+      }
+      container.innerHTML = '<div class="teacher-list">' + combined.map(renderCard).join('') + '</div>';
+    } else {
+      // split mode
+      if (!fSchool.length && !fHome.length) {
+        container.innerHTML = '<div class="empty-state">Không có giáo viên trống tiết phù hợp bộ lọc.</div>';
+        return;
+      }
+      let html = `
+        <div class="group-header atschool">
+          <span>🟢 Đang có mặt tại trường (Ưu tiên dạy thay)</span>
+          <span>${fSchool.length} GV</span>
+        </div>
+        <div class="teacher-list">
+          ${fSchool.length ? fSchool.map(renderCard).join('') : '<div class="empty-state" style="padding:14px;">Không có GV trống xen kẽ tại trường.</div>'}
+        </div>
+        <div class="group-header athome" onclick="collapseAtHome=!collapseAtHome; renderList();">
+          <span>⚪ Không có tiết buổi này (Ở nhà) ${collapseAtHome ? '▸' : '▾'}</span>
+          <span>${fHome.length} GV</span>
+        </div>`;
+      if (!collapseAtHome) {
+        html += `<div class="teacher-list">${fHome.map(renderCard).join('')}</div>`;
+      }
+      container.innerHTML = html;
+    }
+  }
+  else if (activeTab === 'all') {
+    const filtered = allList.filter(matchFilter);
+    if (!filtered.length) {
+      container.innerHTML = '<div class="empty-state">Không tìm thấy cán bộ, giáo viên phù hợp.</div>';
+      return;
+    }
+    container.innerHTML = '<div class="teacher-list">' + filtered.map(renderCard).join('') + '</div>';
+  }
+  else if (activeTab === 'staff') {
+    const filtered = staffAndLeaveList.filter(matchFilter);
+    if (!filtered.length) {
+      container.innerHTML = '<div class="empty-state">Không có nhân sự nào trong mục này.</div>';
+      return;
+    }
+    const maternity = filtered.filter(x => x.statusCode === 'maternity');
+    const office = filtered.filter(x => x.statusCode === 'staff');
+    let html = '';
+    if (maternity.length) {
+      html += `<div class="group-header staffgrp"><span>🌸 Giáo viên nghỉ thai sản (Tạm không xếp TKB)</span><span>${maternity.length}</span></div>`;
+      html += `<div class="teacher-list">${maternity.map(renderCard).join('')}</div>`;
+    }
+    if (office.length) {
+      html += `<div class="group-header staffgrp"><span>🏢 Nhân viên Văn phòng & CB không đứng lớp</span><span>${office.length}</span></div>`;
+      html += `<div class="teacher-list">${office.map(renderCard).join('')}</div>`;
+    }
+    container.innerHTML = html;
+  }
+}
+
+function renderCard(item) {
+  let badgeHtml = '';
+  let subInfo = `<span>Môn/Tổ: <b>${item.subject}</b></span>`;
+
+  if (item.statusCode === 'teaching') {
+    badgeHtml = `<span class="badge badge-class">Lớp ${item.parsed.className} (${item.parsed.subjCode})</span>`;
+    subInfo += `<span>• Đang đứng lớp</span>`;
+  } else if (item.statusCode === 'free_school') {
+    const pList = item.sessionPeriods.map(p => `T${p.period}(${parseCell(p.cell).className})`).join(', ');
+    badgeHtml = `<span class="badge badge-free-school">Trống tại trường</span>`;
+    subInfo += `<span>• Buổi này dạy: ${pList}</span>`;
+  } else if (item.statusCode === 'free_home') {
+    badgeHtml = `<span class="badge badge-free-home">Trống cả buổi</span>`;
+    subInfo += `<span>• Không có tiết buổi này</span>`;
+  } else if (item.statusCode === 'maternity') {
+    badgeHtml = `<span class="badge badge-maternity">Nghỉ thai sản</span>`;
+  } else {
+    badgeHtml = `<span class="badge badge-staff">Không đứng lớp</span>`;
+    if (item.note) subInfo += `<span>• ${item.note}</span>`;
+  }
+
+  return `
+    <div class="t-card" onclick="openTeacherDetail(${item.id})">
+      <div>
+        <div class="t-name">${item.name}</div>
+        <div class="t-meta">${subInfo}</div>
+      </div>
+      <div>${badgeHtml}</div>
+    </div>`;
+}
+
+function openTeacherDetail(id) {
+  const person = appData.staff.find(x => x.id === id);
+  if (!person) return;
+  document.getElementById('mTeacherName').textContent = person.name;
+  document.getElementById('mTeacherMeta').textContent = `Bộ môn / Đơn vị: ${person.subject}` + (person.note ? ` • ${person.note}` : '');
+
+  const curDay = parseInt(document.getElementById('selDay').value);
+  const curSess = document.getElementById('selSession').value;
+  const curPer = parseInt(document.getElementById('selPeriod').value);
+
+  if (person.role !== 'teacher') {
+    document.getElementById('mTeacherSchedule').innerHTML =
+      `<div class="empty-state">Nhân sự này hiện không có tiết phân công giảng dạy trên Thời khóa biểu.</div>`;
+    document.getElementById('detailModal').classList.add('open');
+    return;
+  }
+
+  let html = '<div style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--primary);">BUỔI SÁNG (Tiết 1 – 5)</div>';
+  html += buildMiniTable(person, 'S', 5, curDay, curSess, curPer);
+  html += '<div style="font-size:12px; font-weight:700; margin:10px 0 6px; color:var(--primary);">BUỔI CHIỀU (Tiết 1 – 4)</div>';
+  html += buildMiniTable(person, 'C', 4, curDay, curSess, curPer);
+
+  document.getElementById('mTeacherSchedule').innerHTML = html;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function buildMiniTable(person, sess, maxP, curDay, curSess, curPer) {
+  let html = '<table class="tkb-mini-table"><thead><tr><th>Tiết</th><th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th></tr></thead><tbody>';
+  for (let p = 1; p <= maxP; p++) {
+    html += `<tr><td><b>T${p}</b></td>`;
+    for (let d = 2; d <= 7; d++) {
+      const key = `${sess}${d}_${p}`;
+      const val = (person.schedule && person.schedule[key]) ? person.schedule[key] : '';
+      const isNow = (d === curDay && sess === curSess && p === curPer);
+      const cls = [val ? 'has-class' : '', isNow ? 'now-cell' : ''].join(' ').trim();
+      html += `<td class="${cls}">${val || '—'}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table>';
+  return html;
+}
+
+function openUpdateModal() {
+  document.getElementById('uploadMsg').textContent = '';
+  document.getElementById('updateModal').classList.add('open');
+}
+
+function closeModal(e, id) {
+  if (e.target.id === id) document.getElementById(id).classList.remove('open');
+}
+
+// Bộ đọc file Excel TKB mới (sheet TKBGV) ngay trên trình duyệt
+function handleUploadTKB() {
+  const input = document.getElementById('tkbFileInput');
+  if (!input.files || !input.files[0]) {
+    alert('Vui lòng chọn file Excel Thời khóa biểu trước!');
+    return;
+  }
+  if (typeof XLSX === 'undefined') {
+    alert('Trình duyệt chưa tải được thư viện đọc Excel (cần kết nối mạng lần đầu).');
+    return;
+  }
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase() === 'TKBGV');
+      if (!sheetName) {
+        alert('Không tìm thấy sheet "TKBGV" trong file Excel này!');
+        return;
+      }
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+      const days = ['S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'];
+      const blocks = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const c0 = String(rows[i][0] || '').trim();
+        if (c0.startsWith('GV.')) {
+          const rawName = c0.replace(/^GV\.\s*/, '').trim();
+          const isMat = /thai\s*sản/i.test(rawName);
+          const shortName = rawName.replace(/\s*-\s*nghỉ\s*thai\s*sản/i, '').trim();
+          const schedule = {};
+          const subjects = new Set();
+          for (let r = 2; r <= 7 && (i + r) < rows.length; r++) {
+            const pStr = String(rows[i + r][0] || '').trim();
+            if (/^\d+$/.test(pStr)) {
+              const pNum = parseInt(pStr, 10);
+              for (let c = 1; c <= 12; c++) {
+                const cell = String(rows[i + r][c] || '').trim().replace(/Ð/g, 'Đ');
+                if (cell) {
+                  schedule[`${days[c - 1]}_${pNum}`] = cell;
+                  if (cell.includes('-')) {
+                    const sc = cell.split('-')[0].trim();
+                    if (!['HĐDC', 'HĐCN'].includes(sc)) subjects.add(sc);
+                  }
+                }
+              }
+            }
+          }
+          blocks.push({ rawName, shortName, isMat, subjects: [...subjects], schedule });
+          i += 7;
+        }
+      }
+
+      if (!blocks.length) {
+        alert('Không đọc được khối lịch giáo viên nào trong sheet TKBGV.');
+        return;
+      }
+
+      const MON_CODES = {
+        'Toán': ['T'], 'Vật lí': ['L'], 'Hóa': ['H'], 'Sinh': ['SI'], 'Tin học': ['TIN'],
+        'Công nghệ': ['CN'], 'Văn': ['V', 'ĐPV'], 'Sử': ['S', 'ĐPS'], 'Địa': ['D', 'Đ', 'ĐPĐ'],
+        'Tiếng Anh': ['A'], 'KT-PL': ['KTPL', 'KP', 'ĐPK'], 'GDTC': ['TC', 'GDTC', 'QP', 'GDQP'],
+        'Âm nhạc': ['AN', 'ĐPA'], 'Quản lí': ['T','L','H','SI','TIN','CN','V','S','D','Đ','A','KTPL','TC','AN']
+      };
+
+      // Reset lịch cũ của danh sách nhân sự hiện có
+      const staffPool = appData.staff.filter(s => s.id < 900).map(s => ({
+        ...s,
+        role: 'staff',
+        note: s.subject === 'Văn phòng' ? 'Nhân viên Văn phòng' : 'Không có tiết phân công trên TKB',
+        schedule: {}
+      }));
+      const usedIdx = new Set();
+
+      for (const blk of blocks) {
+        let prefix = '';
+        let lastTarget = stripAccentsJS(blk.shortName);
+        if (blk.shortName.includes('.')) {
+          const pts = blk.shortName.split('.');
+          prefix = stripAccentsJS(pts[0].trim()).toUpperCase();
+          lastTarget = stripAccentsJS(pts[pts.length - 1].trim());
+        }
+
+        let bestIdx = -1;
+        let bestScore = -999;
+
+        staffPool.forEach((st, idx) => {
+          if (usedIdx.has(idx) || st.subject === 'Văn phòng') return;
+          const tokens = st.name.split(/\s+/);
+          const lastActual = stripAccentsJS(tokens[tokens.length - 1]);
+          if (lastActual !== lastTarget) return;
+          if (prefix) {
+            const initials = tokens.slice(0, -1).map(t => stripAccentsJS(t[0]).toUpperCase());
+            if (!initials.includes(prefix)) return;
+          }
+          const allowed = MON_CODES[st.subject] || [];
+          let score = 0;
+          if (blk.subjects.length) {
+            const ov = blk.subjects.filter(sc => allowed.includes(sc)).length;
+            score = ov > 0 ? (10 + ov) : (st.subject === 'Quản lí' ? 1 : -10);
+          } else {
+            score = st.subject !== 'Quản lí' ? 5 : 0;
+          }
+          if (score > bestScore) {
+            bestScore = score;
+            bestIdx = idx;
+          }
+        });
+
+        if (bestIdx !== -1 && bestScore >= 0) {
+          usedIdx.add(bestIdx);
+          staffPool[bestIdx].shortName = blk.shortName;
+          staffPool[bestIdx].role = blk.isMat ? 'maternity' : 'teacher';
+          staffPool[bestIdx].note = blk.isMat ? 'Nghỉ thai sản' : '';
+          staffPool[bestIdx].schedule = blk.schedule;
+        } else {
+          staffPool.push({
+            id: 900 + staffPool.length,
+            name: 'GV. ' + blk.shortName,
+            shortName: blk.shortName,
+            subject: blk.subjects[0] || 'Khác',
+            role: blk.isMat ? 'maternity' : 'teacher',
+            note: blk.isMat ? 'Nghỉ thai sản' : 'Có trong TKB mới',
+            schedule: blk.schedule
+          });
+        }
+      }
+
+      const cleanTitle = file.name.replace(/\.(xlsx|xls)$/i, '').replace(/_/g, ' ');
+      appData.versionLabel = cleanTitle;
+      appData.staff = staffPool;
+      saveAppData();
+      populateSubjectFilter();
+      renderList();
+      document.getElementById('uploadMsg').textContent = `✅ Đã cập nhật thành công "${cleanTitle}" (${blocks.length} giáo viên)!`;
+    } catch (err) {
+      alert('Lỗi đọc file Excel: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function handleUploadStaff() {
+  const input = document.getElementById('staffFileInput');
+  if (!input.files || !input.files[0]) {
+    alert('Vui lòng chọn file Excel Danh sách CBGV trước!');
+    return;
+  }
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+      const newPeople = [];
+      for (const r of rows) {
+        const stt = parseInt(String(r[0] || '').trim(), 10);
+        const name = String(r[1] || '').trim().replace(/\s+/g, ' ');
+        const subj = String(r[2] || '').trim();
+        if (!isNaN(stt) && name && subj) {
+          newPeople.push({ id: stt, name, subject: subj });
+        }
+      }
+      if (!newPeople.length) {
+        alert('Không tìm thấy dữ liệu hợp lệ (cần cột A: STT, cột B: Họ và tên, cột C: Môn dạy).');
+        return;
+      }
+      // Giữ lại schedule hiện tại theo tên/môn
+      const oldTeachers = appData.staff.filter(s => s.role === 'teacher' || s.role === 'maternity');
+      appData.staff = newPeople.map(p => ({
+        id: p.id,
+        name: p.name,
+        shortName: p.name.split(/\s+/).pop(),
+        subject: p.subject,
+        role: 'staff',
+        note: p.subject === 'Văn phòng' ? 'Nhân viên Văn phòng' : 'Không có tiết phân công trên TKB',
+        schedule: {}
+      }));
+      // Gắn lại schedule từ các teacher cũ nếu trùng tên
+      for (const ot of oldTeachers) {
+        const match = appData.staff.find(ns => ns.name === ot.name);
+        if (match) {
+          match.shortName = ot.shortName;
+          match.role = ot.role;
+          match.note = ot.note;
+          match.schedule = ot.schedule;
+        }
+      }
+      saveAppData();
+      populateSubjectFilter();
+      renderList();
+      document.getElementById('uploadMsg').textContent = `✅ Đã cập nhật danh sách ${newPeople.length} CBGVNV! Hãy nạp lại file TKB để đồng bộ lịch mới nhất.`;
+    } catch (err) {
+      alert('Lỗi đọc file danh sách: ' + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function resetDefaultData() {
+  if (!confirm('Khôi phục về dữ liệu gốc ban đầu (TKB số 6)?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  appData = loadAppData();
+  populateSubjectFilter();
+  renderList();
+  document.getElementById('uploadMsg').textContent = '✅ Đã khôi phục dữ liệu gốc TKB số 6!';
+}
+
+// Khởi chạy
+populateSubjectFilter();
+syncClockAndSlot();
+setInterval(syncClockAndSlot, 15000);
+</script>
+</body>
+</html>
