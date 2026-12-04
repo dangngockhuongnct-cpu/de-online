@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kiểm Tra Trực Tuyến Vật Lí - THPT Nguyễn Chí Thanh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    input.short-box {
+      -webkit-user-select: text;
+      user-select: text;
+      ime-mode: disabled;
+    }
+    .katex { font-size: 1.05em; }
+    @media print { body { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Cảnh báo nếu mở nhầm trong trình duyệt nhúng Zalo/Messenger hoặc file:// -->
+  <div id="inapp-warning" class="hidden bg-amber-500 text-slate-950 px-4 py-3 text-sm font-semibold text-center shadow-md z-50">
+    📱 Bạn đang mở bài thi trong Zalo/Messenger hoặc tệp nội bộ. Hãy bấm biểu tượng <strong>⋮</strong> hoặc <strong>Chia sẻ</strong> → chọn <strong>"Mở bằng trình duyệt (Chrome / Safari)"</strong> để lưu tên và gửi điểm ổn định nhất!
+  </div>
+
+  <!-- Thanh Header Cố Định -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-700 text-white">VẬT LÍ KNTT</span>
+          <span id="header-mode-badge" class="px-2 py-0.5 text-xs font-bold rounded bg-rose-100 text-rose-700">KIỂM TRA</span>
+        </div>
+        <h1 id="header-lesson-title" class="text-sm sm:text-base font-bold text-slate-900 truncate mt-0.5"></h1>
+        <p id="header-student-info" class="text-xs text-slate-600 hidden"></p>
+      </div>
+
+      <!-- Đồng hồ & Nút nộp bài khi đang thi -->
+      <div id="exam-hud" class="hidden flex items-center gap-2 sm:gap-3">
+        <div id="violation-badge" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 border border-rose-300 text-rose-800 text-xs font-bold">
+          Vi phạm: <span id="violation-count-text">0</span>/<span id="max-violation-text">3</span>
+        </div>
+        <div id="timer-box" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-base sm:text-lg font-bold tracking-wider shadow-inner">
+          <span id="timer-display">10:00</span>
+        </div>
+        <button id="btn-submit-top" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-bold shadow transition">
+          📥 NỘP BÀI
+        </button>
+      </div>
+    </div>
+    <!-- Thanh tiến trình thời gian -->
+    <div id="time-progress-wrap" class="hidden w-full h-1.5 bg-slate-200">
+      <div id="time-progress-bar" class="h-full bg-blue-600 transition-all duration-1000" style="width: 100%"></div>
+    </div>
+  </header>
+
+  <!-- Banner Cảnh Báo Thời Gian / Vi Phạm Nổi -->
+  <div id="floating-alert" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-xl px-4 py-3 rounded-xl shadow-xl border-2 font-semibold text-sm flex items-center justify-between gap-3">
+    <span id="floating-alert-text"></span>
+    <button type="button" onclick="document.getElementById('floating-alert').classList.add('hidden')" class="px-2 py-0.5 rounded bg-black/10 hover:bg-black/20 text-xs font-bold">Đóng</button>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+
+    <!-- MÀN HÌNH 1: CHÀO MỪNG & ĐỊNH DANH HỌC SINH -->
+    <section id="screen-welcome" class="max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-50 text-blue-700 text-2xl font-bold mb-3">⚛️</div>
+        <h2 id="welcome-title" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h2>
+        <p id="welcome-meta" class="text-sm text-slate-600 mt-2"></p>
+      </div>
+
+      <!-- Khung quy chế phòng thi -->
+      <div id="strict-rules-box" class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-900 space-y-1.5">
+        <p class="font-bold flex items-center gap-1.5">🛡️ Quy chế ca kiểm tra trực tuyến:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Mỗi thiết bị chỉ được tính điểm <strong>lần nộp bài đầu tiên</strong>.</li>
+          <li>Không thoát trình duyệt, chuyển tab hoặc mở ứng dụng khác. Hệ thống tự động thu bài nếu rời màn hình quá <strong><span id="rule-max-v">3</span> lần</strong>.</li>
+          <li>Đáp án đúng và lời giải chi tiết chỉ mở sau khi nộp bài hoặc hết giờ.</li>
+        </ul>
+      </div>
+
+      <!-- Form nhập thông tin lần đầu -->
+      <form id="profile-form" class="space-y-4 hidden">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Họ và Tên học sinh <span class="text-rose-600">*</span></label>
+          <input id="input-fullname" type="text" placeholder="Ví dụ: Nguyễn Văn An" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-base" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">Lớp <span class="text-rose-600">*</span></label>
+          <input id="input-classname" type="text" placeholder="Ví dụ: 12A1" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-base uppercase" />
+        </div>
+        <p id="profile-error" class="text-xs font-semibold text-rose-600 hidden"></p>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-base shadow transition">
+          LƯU THÔNG TIN & VÀO THI
+        </button>
+      </form>
+
+      <!-- Thẻ chào mừng đã nhận diện hồ sơ -->
+      <div id="profile-recognized" class="hidden space-y-5">
+        <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-center">
+          <p class="text-sm text-slate-600">Thí sinh dự thi:</p>
+          <p id="recognized-name-class" class="text-lg sm:text-xl font-extrabold text-blue-900 mt-0.5"></p>
+          <p id="recognized-attempt-info" class="text-xs text-blue-700 mt-1"></p>
+        </div>
+
+        <!-- Ô nhập mã PIN nếu giáo viên bật EXAM_PIN -->
+        <div id="pin-entry-box" class="hidden">
+          <label class="block text-sm font-bold text-slate-700 mb-1">Mã PIN mở ca thi (Giáo viên cung cấp) <span class="text-rose-600">*</span></label>
+          <input id="input-exam-pin" type="text" inputmode="numeric" maxlength="8" placeholder="Nhập mã PIN..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-center font-mono text-lg tracking-widest font-bold" />
+          <p id="pin-error" class="text-xs font-semibold text-rose-600 mt-1 hidden"></p>
+        </div>
+
+        <button id="btn-start-exam" type="button" class="w-full py-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg transition">
+          🚀 BẮT ĐẦU LÀM BÀI
+        </button>
+
+        <div class="text-center pt-1">
+          <button id="btn-switch-student" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline">
+            Đổi học sinh khác trên thiết bị này
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: LÀM BÀI ĐỒNG LOẠT & XEM LẠI SAU KHI NỘP -->
+    <section id="screen-exam" class="hidden space-y-6">
+
+      <!-- Bảng Tổng Kết Sau Khi Nộp Bài (Ẩn khi đang làm bài) -->
+      <div id="result-summary-card" class="hidden bg-white rounded-2xl shadow-md border-2 border-emerald-500 p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <span id="result-status-pill" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 mb-1">ĐÃ NỘP BÀI</span>
+            <h2 id="result-student-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h2>
+            <p id="result-meta-sub" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-3 bg-slate-900 text-white px-5 py-3 rounded-2xl self-start sm:self-auto">
+            <div class="text-center">
+              <div class="text-xs text-slate-300 uppercase">Tỉ lệ đạt</div>
+              <div id="result-percentage" class="text-2xl sm:text-3xl font-black text-emerald-400">0%</div>
+            </div>
+            <div class="h-10 w-px bg-slate-700"></div>
+            <div class="text-center">
+              <div class="text-xs text-slate-300 uppercase">Điểm XP</div>
+              <div id="result-xp" class="text-lg sm:text-xl font-bold">0/0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thống kê nhanh 4 ô -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Số câu đúng</div>
+            <div id="stat-correct" class="text-lg font-extrabold text-emerald-700 mt-0.5">0/0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Thời gian làm</div>
+            <div id="stat-duration" class="text-lg font-extrabold text-slate-800 mt-0.5">00:00</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Lượt thi trên máy</div>
+            <div id="stat-attempt" class="text-lg font-extrabold text-blue-700 mt-0.5">#1</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs text-slate-500">Rời màn hình</div>
+            <div id="stat-violations" class="text-lg font-extrabold text-rose-700 mt-0.5">0 lần</div>
+          </div>
+        </div>
+
+        <!-- Phân tích chẩn đoán theo mức độ & theo bài học -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200">
+            <h3 class="text-xs font-extrabold uppercase text-blue-900 mb-2">📊 Phân tích theo Mức độ tư duy</h3>
+            <div id="diagnostic-level" class="space-y-1.5 text-sm"></div>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <h3 class="text-xs font-extrabold uppercase text-indigo-900 mb-2">📚 Phân tích theo Bài học</h3>
+            <div id="diagnostic-lesson" class="space-y-1.5 text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Trạng thái đồng bộ Google Sheets -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span id="sync-status-text" class="text-xs sm:text-sm font-semibold text-slate-700">⏳ Đang gửi kết quả về hệ thống thống kê của Thầy...</span>
+          <button id="btn-retry-sync" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            🔄 Gửi lại kết quả
+          </button>
+        </div>
+
+        <!-- Lịch sử các lần làm bài trên thiết bị -->
+        <div id="history-box" class="hidden">
+          <h3 class="text-xs font-extrabold uppercase text-slate-600 mb-2">🕒 Lịch sử làm bài này trên thiết bị</h3>
+          <div id="history-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Nút làm đề mới (chỉ hiện khi STRICT_EXAM_MODE = false) -->
+        <div id="retake-container" class="hidden pt-2">
+          <button id="btn-new-exam" type="button" class="w-full py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm sm:text-base shadow transition">
+            🔄 LÀM ĐỀ MỚI (BỐC NGẪU NHIÊN 50% CÂU KHÁC)
+          </button>
+        </div>
+      </div>
+
+      <!-- Bảng Điều Hướng Câu Hỏi (Question Palette) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800">🧭 Bảng điều hướng câu hỏi (<span id="answered-counter">0/0</span> câu đã trả lời)</span>
+          <div id="palette-legend-doing" class="flex items-center gap-3 text-xs text-slate-600">
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-blue-600 inline-block"></i> Đã làm</span>
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-200 inline-block"></i> Chưa làm</span>
+          </div>
+          <div id="palette-legend-graded" class="hidden flex items-center gap-3 text-xs text-slate-600">
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-600 inline-block"></i> Đúng</span>
+            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-rose-600 inline-block"></i> Sai / Bỏ trống</span>
+          </div>
+        </div>
+        <div id="question-palette" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Danh Sách Toàn Bộ Câu Hỏi -->
+      <div id="questions-container" class="space-y-5"></div>
+
+      <!-- Nút Nộp Bài Ở Cuối Đề -->
+      <div id="bottom-submit-wrap" class="pt-2 pb-8">
+        <button id="btn-submit-bottom" type="button" class="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg transition">
+          📥 NỘP BÀI & CHẤM ĐIỂM
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Xác Nhận Nộp Bài -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">Xác nhận nộp bài kiểm tra</h3>
+      <p id="confirm-modal-text" class="text-sm text-slate-700 leading-relaxed"></p>
+      <div id="confirm-unanswered-list" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold"></div>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="btn-cancel-submit" type="button" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold">
+          Quay lại làm tiếp
+        </button>
+        <button id="btn-confirm-submit" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+          Xác nhận Nộp bài
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. CẤU HÌNH CA THI & CHỐNG GIAN LẬN =================
+    const STRICT_EXAM_MODE = true;       // true: Kiểm tra lấy điểm (khóa 1 lượt, bắt lỗi chuyển tab); false: Luyện tập tự do
+    const EXAM_PIN = "";                 // Đặt mã PIN mở ca thi (VD: "2026") hoặc "" nếu không dùng PIN
+    const MAX_VIOLATIONS = 3;            // Số lần rời màn hình tối đa trước khi tự động thu bài
+    const EXAM_DURATION_MINUTES = 10;    // Tổng thời gian làm bài (phút)
+    const LESSON_ID = "VL12_Bai10";      // Mã định danh bài kiểm tra (không dấu, nối _)
+    const LESSON_TITLE = "Vật lí 12 (KNTT) - Bài 10: Định luật Charles";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwWwsnOvIhuYJf3bFgVRVIJUlIFTnYJM3Yyn4H8quvsbtGLCsbemv6Z1d4sqt6QOVLRBg/exec";
+
+    // ================= 2. NGÂN HÀNG CÂU HỎI GỐC =================
+    const questionBank = [
+      {
+        id: "Q01",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "biết",
+        question: String.raw`Quá trình biến đổi trạng thái của một lượng khí xác định trong đó áp suất được giữ không đổi gọi là`,
+        options: [
+          String.raw`quá trình đẳng nhiệt.`,
+          String.raw`quá trình đẳng tích.`,
+          String.raw`quá trình đẳng áp.`,
+          String.raw`quá trình đoạn nhiệt.`
+        ],
+        ans: "P7C",
+        explanation: String.raw`Theo định nghĩa trong SGK Vật lí 12, quá trình đẳng áp là quá trình biến đổi trạng thái của một khối lượng khí xác định khi áp suất không đổi.`
+      },
+      {
+        id: "Q02",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "biết",
+        question: String.raw`Nội dung nào sau đây đúng với định luật Charles?`,
+        options: [
+          String.raw`Khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó.`,
+          String.raw`Khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ nghịch với nhiệt độ tuyệt đối của nó.`,
+          String.raw`Khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ Celsius của nó.`,
+          String.raw`Khi thể tích của một khối lượng khí xác định giữ không đổi thì áp suất của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó.`
+        ],
+        ans: "K9A",
+        explanation: String.raw`Định luật Charles phát biểu: Ở áp suất không đổi, thể tích của một khối lượng khí xác định tỉ lệ thuận với nhiệt độ tuyệt đối của khí ($\frac{V}{T} = \mathrm{const}$).`
+      },
+      {
+        id: "Q03",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "biết",
+        question: String.raw`Hệ thức nào sau đây diễn tả đúng định luật Charles cho một lượng khí xác định biến đổi đẳng áp từ trạng thái $(V_1, T_1)$ sang trạng thái $(V_2, T_2)$?`,
+        options: [
+          String.raw`$V_1 T_1 = V_2 T_2$.`,
+          String.raw`$\frac{V_1}{T_1} = \frac{V_2}{T_2}$.`,
+          String.raw`$\frac{V_1}{V_2} = \frac{T_2}{T_1}$.`,
+          String.raw`$V_1 + T_1 = V_2 + T_2$.`
+        ],
+        ans: "M4B",
+        explanation: String.raw`Trong quá trình đẳng áp của một lượng khí xác định, thương số $\frac{V}{T}$ không đổi nên $\frac{V_1}{T_1} = \frac{V_2}{T_2}$.`
+      },
+      {
+        id: "Q04",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "biết",
+        question: String.raw`Trong hệ tọa độ $(V, T)$ với $T$ là nhiệt độ tuyệt đối, đường đẳng áp của một lượng khí xác định là`,
+        options: [
+          String.raw`đường thẳng song song với trục $OV$.`,
+          String.raw`đường thẳng song song với trục $OT$.`,
+          String.raw`đường thẳng có đường kéo dài đi qua gốc tọa độ $O$.`,
+          String.raw`đường hypebol.`
+        ],
+        ans: "P7C",
+        explanation: String.raw`Vì $V = k \cdot T$ ($k$ là hằng số dương) nên đồ thị biểu diễn sự phụ thuộc của $V$ theo $T$ là đoạn thẳng có đường kéo dài đi qua gốc tọa độ $O$.`
+      },
+      {
+        id: "Q05",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "biết",
+        question: String.raw`Trong thí nghiệm kiểm chứng định luật Charles của một lượng khí xác định, đại lượng vật lí nào sau đây được giữ không đổi trong suốt quá trình đo?`,
+        options: [
+          String.raw`Thể tích của khối khí.`,
+          String.raw`Áp suất của khối khí.`,
+          String.raw`Nhiệt độ tuyệt đối của khối khí.`,
+          String.raw`Khối lượng riêng của khối khí.`
+        ],
+        ans: "M4B",
+        explanation: String.raw`Thí nghiệm khảo sát mối liên hệ giữa thể tích $V$ và nhiệt độ tuyệt đối $T$ khi áp suất $p$ của khối khí được giữ không đổi.`
+      },
+      {
+        id: "Q06",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "hiểu",
+        question: String.raw`Một lượng khí lí tưởng xác định thực hiện quá trình biến đổi đẳng áp. Nếu nhiệt độ tuyệt đối của khối khí tăng lên $1,5$ lần thì thể tích của khối khí sẽ`,
+        options: [
+          String.raw`giảm đi $1,5$ lần.`,
+          String.raw`tăng lên $3$ lần.`,
+          String.raw`không thay đổi.`,
+          String.raw`tăng lên $1,5$ lần.`
+        ],
+        ans: "X2D",
+        explanation: String.raw`Áp dụng định luật Charles $\frac{V_1}{T_1} = \frac{V_2}{T_2}$. Khi $T_2 = 1,5 T_1$ thì $V_2 = 1,5 V_1$, tức thể tích tăng lên $1,5$ lần.`
+      },
+      {
+        id: "Q07",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "hiểu",
+        question: String.raw`Một khối khí xác định có thể tích $2,4$ lít ở nhiệt độ $27^\circ\mathrm{C}$. Giữ áp suất của khối khí không đổi, đun nóng khí đến nhiệt độ $127^\circ\mathrm{C}$ thì thể tích của khối khí lúc này là`,
+        options: [
+          String.raw`$3,2$ lít.`,
+          String.raw`$1,8$ lít.`,
+          String.raw`$11,3$ lít.`,
+          String.raw`$3,0$ lít.`
+        ],
+        ans: "K9A",
+        explanation: String.raw`Đổi nhiệt độ: $T_1 = 27 + 273 = 300$ K; $T_2 = 127 + 273 = 400$ K. Theo định luật Charles: $V_2 = V_1 \cdot \frac{T_2}{T_1} = 2,4 \cdot \frac{400}{300} = 3,2$ lít.`
+      },
+      {
+        id: "Q08",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "hiểu",
+        question: String.raw`Trong một buổi thực hành tại phòng thí nghiệm Vật lí Trường THPT Nguyễn Chí Thanh (Tây Ninh), một học sinh giữ áp suất của một lượng khí trong xi-lanh không đổi và làm lạnh khí từ $87^\circ\mathrm{C}$ xuống còn $27^\circ\mathrm{C}$. So với thể tích ban đầu, thể tích của khối khí sau khi làm lạnh đã`,
+        options: [
+          String.raw`giảm đi $\frac{1}{6}$ lần.`,
+          String.raw`giảm bớt $\frac{1}{6}$ thể tích ban đầu.`,
+          String.raw`tăng thêm $\frac{1}{5}$ thể tích ban đầu.`,
+          String.raw`giảm còn $\frac{1}{3}$ thể tích ban đầu.`
+        ],
+        ans: "M4B",
+        explanation: String.raw`Ta có $T_1 = 87 + 273 = 360$ K; $T_2 = 27 + 273 = 300$ K. Suy ra $\frac{V_2}{V_1} = \frac{T_2}{T_1} = \frac{300}{360} = \frac{5}{6}$. Độ giảm thể tích: $\Delta V = V_1 - V_2 = \frac{1}{6}V_1$.`
+      },
+      {
+        id: "Q09",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "hiểu",
+        question: String.raw`Một bình cầu dung tích $400\ \mathrm{cm}^3$ được gắn một ống thủy tinh nhỏ nằm ngang có tiết diện trong $0,2\ \mathrm{cm}^2$, bên trong ống có một giọt thủy ngân ngăn cách không khí trong bình với khí quyển. Ở nhiệt độ $27^\circ\mathrm{C}$, giọt thủy ngân cách miệng bình $10$ cm. Khi nhiệt độ không khí tăng đẳng áp lên đến $33^\circ\mathrm{C}$, giọt thủy ngân dịch chuyển ra phía ngoài một đoạn bằng`,
+        options: [
+          String.raw`$40,2$ cm.`,
+          String.raw`$4,02$ cm.`,
+          String.raw`$40,0$ cm.`,
+          String.raw`$20,1$ cm.`
+        ],
+        ans: "K9A",
+        explanation: String.raw`Thể tích ban đầu: $V_1 = 400 + 0,2 \cdot 10 = 402\ \mathrm{cm}^3$ ở $T_1 = 300$ K. Khi $T_2 = 306$ K, $\Delta V = 402 \cdot \frac{6}{300} = 8,04\ \mathrm{cm}^3$. Đoạn dịch chuyển: $\Delta l = \frac{8,04}{0,2} = 40,2$ cm.`
+      },
+      {
+        id: "Q10",
+        lesson: "Bài 10",
+        type: "mcq",
+        level: "hiểu",
+        question: String.raw`Xét hai đường đẳng áp của cùng một khối lượng khí xác định trên hệ tọa độ $(V, T)$ ứng với hai giá trị áp suất $p_1$ và $p_2$. Biết đường đẳng áp ứng với $p_1$ nằm phía trên (có độ dốc lớn hơn) đường đẳng áp ứng với $p_2$. Kết luận nào sau đây đúng?`,
+        options: [
+          String.raw`$p_1 > p_2$.`,
+          String.raw`$p_1 < p_2$.`,
+          String.raw`$p_1 = p_2$.`,
+          String.raw`Không đủ cơ sở để so sánh $p_1$ và $p_2$.`
+        ],
+        ans: "M4B",
+        explanation: String.raw`Xét cùng một nhiệt độ $T_0$, đường đẳng áp $p_1$ nằm trên nên có thể tích $V_1 > V_2$. Ở nhiệt độ không đổi, theo định luật Boyle ($p_1 V_1 = p_2 V_2$), vì $V_1 > V_2$ nên $p_1 < p_2$.`
+      }
+    ];
+
+    // ================= 3. KHO LƯU TRỮ AN TOÀN & GIẢI MÃ NỘI BỘ =================
+    const memoryFallback = new Map();
+    const safeStorage = {
+      get(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memoryFallback.get(key) || null; }
+      },
+      set(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) { memoryFallback.set(key, val); }
+      }
+    };
+
+    const ANSWER_VAULT = new Map();
+    function decodeRawAns(type, rawAns) {
+      if (type === "mcq") {
+        const map = { K9A: 0, M4B: 1, P7C: 2, X2D: 3 };
+        return typeof rawAns === "number" ? rawAns : (map[rawAns] ?? 0);
+      }
+      if (type === "tf") {
+        if (typeof rawAns === "boolean") return rawAns;
+        return rawAns === "T8V" || rawAns === true;
+      }
+      return String(rawAns ?? "").trim();
+    }
+
+    function getDeviceId() {
+      let devId = safeStorage.get("nct_device_uuid");
+      if (!devId) {
+        devId = "DEV-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase();
+        safeStorage.set("nct_device_uuid", devId);
+      }
+      return devId;
+    }
+
+    function getProfile() {
+      const raw = safeStorage.get("nct_physics_student_profile");
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+
+    function saveProfile(name, className) {
+      const existing = getProfile();
+      const profile = {
+        name,
+        className,
+        deviceId: existing?.deviceId || getDeviceId(),
+        attemptsByLesson: existing?.attemptsByLesson || {}
+      };
+      safeStorage.set("nct_physics_student_profile", JSON.stringify(profile));
+      return profile;
+    }
+
+    // ================= 4. ÂM THANH WEB AUDIO API (HỖ TRỢ iOS SAFARI) =================
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(type) {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "warn5") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        } else if (type === "warn1" || type === "violation") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(380, now + 0.15);
+          osc.frequency.setValueAtTime(520, now + 0.30);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now); osc.stop(now + 0.55);
+        } else if (type === "success") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.12);
+          osc.frequency.setValueAtTime(783.99, now + 0.24);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          osc.start(now); osc.stop(now + 0.6);
+        }
+      } catch (e) {}
+    }
+
+    // ================= 5. CHUẨN HÓA LATEX & RÚT TRÍCH ĐỀ 50% =================
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRandomExamSession(bank) {
+      ANSWER_VAULT.clear();
+      const totalBank = bank.length;
+      const targetTotal = Math.max(1, Math.round(totalBank * 0.5));
+      const targetBiet = Math.ceil(targetTotal * 0.5);
+      const targetHieu = targetTotal - targetBiet;
+
+      const isBiet = (q) => (q.level || "").toLowerCase().includes("biết") || (q.level || "").toLowerCase().includes("biet");
+      const types = ["mcq", "tf", "short"];
+
+      let selectedBiet = [];
+      let selectedHieu = [];
+      let leftoverBiet = [];
+      let leftoverHieu = [];
+
+      types.forEach((t) => {
+        const typeItems = bank.filter((q) => q.type === t);
+        if (typeItems.length === 0) return;
+
+        const lessons = [...new Set(typeItems.map((q) => q.lesson || "Chung"))];
+        let typeBietPool = [];
+        let typeHieuPool = [];
+
+        lessons.forEach((ls) => {
+          const lsItems = typeItems.filter((q) => (q.lesson || "Chung") === ls);
+          typeBietPool.push(...fisherYatesShuffle(lsItems.filter((q) => isBiet(q))));
+          typeHieuPool.push(...fisherYatesShuffle(lsItems.filter((q) => !isBiet(q))));
+        });
+
+        const quotaType = Math.max(1, Math.round(typeItems.length * 0.5));
+        const takeB = Math.min(typeBietPool.length, Math.ceil(quotaType * 0.5));
+        const takeH = Math.min(typeHieuPool.length, quotaType - takeB);
+
+        selectedBiet.push(...typeBietPool.slice(0, takeB));
+        leftoverBiet.push(...typeBietPool.slice(takeB));
+
+        selectedHieu.push(...typeHieuPool.slice(0, takeH));
+        leftoverHieu.push(...typeHieuPool.slice(takeH));
+      });
+
+      leftoverBiet = fisherYatesShuffle(leftoverBiet);
+      leftoverHieu = fisherYatesShuffle(leftoverHieu);
+
+      while (selectedBiet.length < targetBiet && leftoverBiet.length > 0) {
+        selectedBiet.push(leftoverBiet.shift());
+      }
+      while (selectedHieu.length < targetHieu && leftoverHieu.length > 0) {
+        selectedHieu.push(leftoverHieu.shift());
+      }
+
+      let combined = [...selectedBiet.slice(0, targetBiet), ...selectedHieu.slice(0, targetHieu)];
+      const allRemaining = fisherYatesShuffle([...leftoverBiet, ...leftoverHieu]);
+      while (combined.length < targetTotal && allRemaining.length > 0) {
+        combined.push(allRemaining.shift());
+      }
+
+      const orderMap = { mcq: 1, tf: 2, short: 3 };
+      const shuffledSession = fisherYatesShuffle(combined).sort(
+        (a, b) => (orderMap[a.type] || 9) - (orderMap[b.type] || 9)
+      );
+
+      return shuffledSession.map((q) => {
+        const decoded = decodeRawAns(q.type, q.ans);
+        const cloned = {
+          id: q.id,
+          lesson: q.lesson || "Chung",
+          type: q.type,
+          level: q.level,
+          question: q.question,
+          explanation: q.explanation
+        };
+
+        if (q.type === "mcq" && Array.isArray(q.options)) {
+          const cleanOpts = q.options.map((opt) => String(opt).replace(/^[A-Da-d][\.\)]\s*/, ""));
+          const correctText = cleanOpts[decoded];
+          const mixedOpts = fisherYatesShuffle(cleanOpts);
+          cloned.options = mixedOpts;
+          ANSWER_VAULT.set(q.id, mixedOpts.indexOf(correctText));
+        } else {
+          ANSWER_VAULT.set(q.id, decoded);
+        }
+        return cloned;
+      });
+    }
+
+    function normalizeMath(str) {
+      if (typeof str !== "string" || !str) return "";
+      let s = str;
+      s = s.replace(/\x08/g, "\\b").replace(/\x0c/g, "\\f").replace(/\t/g, "\\t");
+      s = s.replace(/\\text\{\s*([^{}]*?)\s*\}/g, " $1 ");
+      s = s.replace(/\$\$/g, "$");
+
+      let prev;
+      do {
+        prev = s;
+        s = s.replace(/\{([^{}$]*)\$([^{}$]+)\$([^{}$]*)\}/g, "{$1$2$3}");
+      } while (s !== prev);
+
+      const parts = s.split("$");
+      if (parts.length % 2 === 0) {
+        const lastText = parts.pop();
+        parts[parts.length - 1] = (parts[parts.length - 1] || "") + lastText;
+      }
+      return parts.join("$");
+    }
+
+    function renderMath(element) {
+      if (window.renderMathInElement && element) {
+        window.renderMathInElement(element, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false },
+            { left: "\\[", right: "\\]", display: true }
+          ],
+          throwOnError: false,
+          strict: false
+        });
+      }
+    }
+
+    // ================= 6. TRẠNG THÁI PHIÊN THI & CHỐNG GIAN LẬN =================
+    let activeQuestions = [];
+    let userAnswers = {};
+    let isExamRunning = false;
+    let isExamSubmitted = false;
+    let remainingSeconds = EXAM_DURATION_MINUTES * 60;
+    let timerInterval = null;
+    let examStartTime = 0;
+    let violationCount = 0;
+    let hiddenGraceTimer = null;
+    let lastSyncPayload = null;
+
+    function showFloatingAlert(msg, level) {
+      const box = document.getElementById("floating-alert");
+      const text = document.getElementById("floating-alert-text");
+      text.textContent = msg;
+      box.className = "fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-xl px-4 py-3 rounded-xl shadow-xl border-2 font-semibold text-sm flex items-center justify-between gap-3 ";
+      if (level === "danger") {
+        box.className += "bg-rose-600 border-rose-800 text-white";
+      } else {
+        box.className += "bg-amber-400 border-amber-600 text-slate-950";
+      }
+      box.classList.remove("hidden");
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, sec);
+      const mm = String(Math.floor(s / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function normalizeName(str) {
+      return str.trim().replace(/\s+/g, " ").split(" ")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+    }
+
+    (function checkMobileEnvironment() {
+      const ua = navigator.userAgent || "";
+      if (/Zalo|FBAN|FBAV|Messenger|Line/i.test(ua) || window.location.protocol === "file:") {
+        document.getElementById("inapp-warning").classList.remove("hidden");
+      }
+    })();
+
+    document.addEventListener("contextmenu", (e) => { if (isExamRunning) e.preventDefault(); });
+    document.addEventListener("keydown", (e) => {
+      if (!isExamRunning) return;
+      if (
+        e.key === "F12" ||
+        (e.ctrlKey && e.shiftKey && ["I", "J", "C", "i", "j", "c"].includes(e.key)) ||
+        (e.ctrlKey && ["u", "U", "c", "C", "s", "S"].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!isExamRunning || isExamSubmitted || !STRICT_EXAM_MODE) return;
+      if (document.hidden) {
+        hiddenGraceTimer = setTimeout(() => {
+          if (!isExamRunning || isExamSubmitted) return;
+          violationCount++;
+          document.getElementById("violation-count-text").textContent = violationCount;
+          playTone("violation");
+          if (violationCount >= MAX_VIOLATIONS) {
+            finalizeAndGradeExam(`Vi phạm rời màn hình ${violationCount} lần`);
+          } else {
+            showFloatingAlert(
+              `⚠️ CẢNH BÁO VI PHẠM (${violationCount}/${MAX_VIOLATIONS}): Phát hiện bạn rời khỏi màn hình thi! Nếu đủ ${MAX_VIOLATIONS} lần hệ thống sẽ tự động thu bài.`,
+              "danger"
+            );
+          }
+        }, 2000);
+      } else if (hiddenGraceTimer) {
+        clearTimeout(hiddenGraceTimer);
+        hiddenGraceTimer = null;
+      }
+    });
+
+    // ================= 7. KHỞI TẠO MÀN HÌNH CHÀO MỪNG =================
+    function initApp() {
+      flushPendingSync();
+      document.getElementById("header-lesson-title").textContent = LESSON_TITLE;
+      document.getElementById("welcome-title").textContent = LESSON_TITLE;
+      const sampleCount = Math.max(1, Math.round(questionBank.length * 0.5));
+      document.getElementById("welcome-meta").textContent =
+        `Đề thi ngẫu nhiên: ${sampleCount}/${questionBank.length} câu từ Ngân hàng (50% Biết - 50% Hiểu • Thời gian: ${EXAM_DURATION_MINUTES} phút • Đã đảo câu & đảo A, B, C, D)`;
+
+      const modeBadge = document.getElementById("header-mode-badge");
+      if (STRICT_EXAM_MODE) {
+        modeBadge.textContent = "KIỂM TRA LẤY ĐIỂM";
+        document.getElementById("rule-max-v").textContent = MAX_VIOLATIONS;
+      } else {
+        modeBadge.textContent = "LUYỆN TẬP TỰ DO";
+        modeBadge.className = "px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-700";
+        document.getElementById("strict-rules-box").classList.add("hidden");
+      }
+
+      const lockedReceiptRaw = STRICT_EXAM_MODE ? safeStorage.get(`nct_submitted_${LESSON_ID}`) : null;
+      if (lockedReceiptRaw) {
+        try {
+          const receipt = JSON.parse(lockedReceiptRaw);
+          renderLockedReceipt(receipt);
+          return;
+        } catch (e) {}
+      }
+
+      const profile = getProfile();
+      if (!profile || !profile.name || !profile.className) {
+        document.getElementById("profile-form").classList.remove("hidden");
+      } else {
+        showRecognizedProfile(profile);
+      }
+    }
+
+    function showRecognizedProfile(profile) {
+      document.getElementById("profile-form").classList.add("hidden");
+      document.getElementById("profile-recognized").classList.remove("hidden");
+      const prevAttempts = profile.attemptsByLesson?.[LESSON_ID] || 0;
+      document.getElementById("recognized-name-class").textContent = `${profile.name} — Lớp ${profile.className}`;
+      document.getElementById("recognized-attempt-info").textContent = `Lần làm thứ ${prevAttempts + 1} trên thiết bị này`;
+      if (EXAM_PIN && EXAM_PIN.trim() !== "") {
+        document.getElementById("pin-entry-box").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = document.getElementById("input-fullname").value;
+      const rawClass = document.getElementById("input-classname").value.trim().toUpperCase();
+      const errEl = document.getElementById("profile-error");
+
+      const cleanName = normalizeName(rawName);
+      if (cleanName.split(" ").length < 2) {
+        errEl.textContent = "Vui lòng nhập đầy đủ Họ và Tên (ít nhất 2 từ).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!rawClass) {
+        errEl.textContent = "Vui lòng nhập tên Lớp (ví dụ: 12A1).";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+      const profile = saveProfile(cleanName, rawClass);
+      showRecognizedProfile(profile);
+    });
+
+    document.getElementById("btn-switch-student").addEventListener("click", () => {
+      if (confirm("Bạn muốn đổi sang thông tin của học sinh khác trên thiết bị này?")) {
+        document.getElementById("profile-recognized").classList.add("hidden");
+        document.getElementById("profile-form").classList.remove("hidden");
+        document.getElementById("input-fullname").value = "";
+        document.getElementById("input-classname").value = "";
+      }
+    });
+
+    // ================= 8. BẮT ĐẦU PHIÊN THI & ĐỒNG HỒ ĐẾM NGƯỢC =================
+    document.getElementById("btn-start-exam").addEventListener("click", () => {
+      if (EXAM_PIN && EXAM_PIN.trim() !== "") {
+        const enteredPin = document.getElementById("input-exam-pin").value.trim();
+        const pinErr = document.getElementById("pin-error");
+        if (enteredPin !== EXAM_PIN.trim()) {
+          pinErr.textContent = "Mã PIN mở ca thi chưa chính xác. Vui lòng hỏi lại giáo viên!";
+          pinErr.classList.remove("hidden");
+          return;
+        }
+        pinErr.classList.add("hidden");
+      }
+      unlockAudio();
+      startNewExamSession();
+    });
+
+    function startNewExamSession() {
+      const profile = getProfile();
+      if (!profile) return;
+
+      activeQuestions = buildRandomExamSession(questionBank);
+      userAnswers = {};
+      isExamRunning = true;
+      isExamSubmitted = false;
+      violationCount = 0;
+      remainingSeconds = EXAM_DURATION_MINUTES * 60;
+      examStartTime = Date.now();
+
+      document.getElementById("screen-welcome").classList.add("hidden");
+      document.getElementById("screen-exam").classList.remove("hidden");
+      document.getElementById("result-summary-card").classList.add("hidden");
+      document.getElementById("bottom-submit-wrap").classList.remove("hidden");
+      document.getElementById("palette-legend-doing").classList.remove("hidden");
+      document.getElementById("palette-legend-graded").classList.add("hidden");
+
+      const studentHeader = document.getElementById("header-student-info");
+      studentHeader.textContent = `Thí sinh: ${profile.name} • Lớp ${profile.className}`;
+      studentHeader.classList.remove("hidden");
+
+      document.getElementById("exam-hud").classList.remove("hidden");
+      document.getElementById("time-progress-wrap").classList.remove("hidden");
+      if (STRICT_EXAM_MODE) {
+        document.getElementById("violation-badge").classList.remove("hidden");
+        document.getElementById("violation-count-text").textContent = "0";
+        document.getElementById("max-violation-text").textContent = MAX_VIOLATIONS;
+      }
+
+      renderExamQuestions();
+      updatePaletteAndCounter();
+      startExamTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startExamTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      const totalSec = EXAM_DURATION_MINUTES * 60;
+      const timerDisplay = document.getElementById("timer-display");
+      const timerBox = document.getElementById("timer-box");
+      const progressBar = document.getElementById("time-progress-bar");
+
+      timerDisplay.textContent = formatMMSS(remainingSeconds);
+      timerBox.className = "px-3 py-1.5 rounded-xl bg-slate-900 text-white font-mono text-base sm:text-lg font-bold tracking-wider shadow-inner";
+      progressBar.style.width = "100%";
+      progressBar.className = "h-full bg-blue-600 transition-all duration-1000";
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        timerDisplay.textContent = formatMMSS(remainingSeconds);
+        const pct = Math.max(0, (remainingSeconds / totalSec) * 100);
+        progressBar.style.width = `${pct}%`;
+
+        if (remainingSeconds === 300) {
+          playTone("warn5");
+          timerBox.className = "px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-mono text-base sm:text-lg font-extrabold tracking-wider shadow-inner";
+          progressBar.className = "h-full bg-amber-500 transition-all duration-1000";
+          showFloatingAlert("⚠️ CẢNH BÁO THỜI GIAN: Thời gian làm bài chỉ còn đúng 5 phút! Hãy kiểm tra lại các câu chưa làm.", "warn");
+        }
+
+        if (remainingSeconds === 60) {
+          playTone("warn1");
+          timerBox.className = "px-3 py-1.5 rounded-xl bg-rose-600 text-white font-mono text-base sm:text-lg font-extrabold tracking-wider shadow-inner animate-pulse";
+          progressBar.className = "h-full bg-rose-600 transition-all duration-1000";
+          showFloatingAlert("🚨 CẢNH BÁO KHẨN (LẦN 2): Chỉ còn 1 phút cuối cùng! Hệ thống sẽ tự động thu bài khi hết giờ.", "danger");
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          playTone("warn1");
+          showFloatingAlert("⏰ ĐÃ HẾT THỜI GIAN LÀM BÀI! Hệ thống tự động khóa bài và chấm điểm.", "danger");
+          finalizeAndGradeExam("Hết giờ tự thu");
+        }
+      }, 1000);
+    }
+
+    // ================= 9. RENDER CÂU HỎI & TƯƠNG TÁC LÀM BÀI =================
+    function renderExamQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      activeQuestions.forEach((q, idx) => {
+        const card = document.createElement("article");
+        card.id = `q-card-${idx}`;
+        card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 transition scroll-mt-24";
+
+        const typeLabel = q.type === "mcq" ? "Trắc nghiệm 4 phương án" : (q.type === "tf" ? "Đúng / Sai" : "Trả lời ngắn");
+        const levelBadgeClass = (q.level || "").toLowerCase().includes("biết")
+          ? "bg-sky-100 text-sky-800"
+          : "bg-purple-100 text-purple-800";
+
+        let interactiveHtml = "";
+        if (q.type === "mcq") {
+          interactiveHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4" id="opts-${idx}">` +
+            q.options.map((opt, oIdx) => `
+              <button type="button" data-qidx="${idx}" data-oidx="${oIdx}"
+                onclick="selectMcqOption(${idx}, ${oIdx})"
+                class="mcq-btn text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white transition flex items-start gap-3">
+                <span class="opt-letter shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center">${labels[oIdx]}</span>
+                <span class="opt-text text-sm sm:text-base text-slate-800 leading-snug pt-0.5">${normalizeMath(opt)}</span>
+              </button>
+            `).join("") + `</div>`;
+        } else if (q.type === "tf") {
+          interactiveHtml = `
+            <div class="grid grid-cols-2 gap-3 mt-4 max-w-md" id="opts-${idx}">
+              <button type="button" data-qidx="${idx}" data-val="true" onclick="selectTfOption(${idx}, true)"
+                class="tf-btn py-3.5 px-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white font-extrabold text-base text-slate-800 transition">
+                ĐÚNG
+              </button>
+              <button type="button" data-qidx="${idx}" data-val="false" onclick="selectTfOption(${idx}, false)"
+                class="tf-btn py-3.5 px-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white font-extrabold text-base text-slate-800 transition">
+                SAI
+              </button>
+            </div>`;
+        } else {
+          interactiveHtml = `
+            <div class="mt-4" id="opts-${idx}">
+              <p class="text-xs text-slate-500 mb-2">Nhập tối đa 4 ký tự (số 0-9, dấu trừ "-", dấu phẩy ","):</p>
+              <div class="flex items-center gap-2">
+                ${[0, 1, 2, 3].map((boxIdx) => `
+                  <input type="text" maxlength="1" autocomplete="off"
+                    data-qidx="${idx}" data-bidx="${boxIdx}"
+                    oninput="handleShortInput(${idx}, ${boxIdx}, this)"
+                    onkeydown="handleShortKeydown(${idx}, ${boxIdx}, event)"
+                    onpaste="handleShortPaste(${idx}, event)"
+                    class="short-box w-12 h-14 text-center text-xl font-mono font-extrabold rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none bg-slate-50" />
+                `).join("")}
+              </div>
+              <div class="flex items-center gap-2 mt-2.5">
+                <button type="button" onclick="insertShortChar(${idx}, '-')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 text-xs font-extrabold transition">
+                  Chèn dấu trừ ( - )
+                </button>
+                <button type="button" onclick="insertShortChar(${idx}, ',')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 text-xs font-extrabold transition">
+                  Chèn dấu phẩy ( , )
+                </button>
+              </div>
+              <div id="short-feedback-${idx}" class="hidden mt-3"></div>
+            </div>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs sm:text-sm font-extrabold">Câu ${idx + 1}</span>
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${levelBadgeClass}">${q.level}</span>
+              <span class="text-xs text-slate-500 font-medium">• ${typeLabel}</span>
+            </div>
+            <span id="q-grade-badge-${idx}" class="hidden px-2.5 py-1 rounded-lg text-xs font-extrabold"></span>
+          </div>
+          <div class="text-base sm:text-[17px] text-slate-900 leading-relaxed font-medium">${normalizeMath(q.question)}</div>
+          ${interactiveHtml}
+          <div id="q-exp-${idx}" class="hidden mt-4 p-4 rounded-xl bg-amber-50/90 border border-amber-200 text-sm text-slate-800 leading-relaxed">
+            <p class="font-extrabold text-amber-900 mb-1">💡 Lời giải chi tiết:</p>
+            <div>${normalizeMath(q.explanation)}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      renderMath(container);
+    }
+
+    function selectMcqOption(qIdx, oIdx) {
+      if (!isExamRunning || isExamSubmitted) return;
+      userAnswers[qIdx] = oIdx;
+      const buttons = document.querySelectorAll(`#opts-${qIdx} .mcq-btn`);
+      buttons.forEach((btn, i) => {
+        const badge = btn.querySelector(".opt-letter");
+        if (i === oIdx) {
+          btn.className = "mcq-btn text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50 transition flex items-start gap-3 shadow-xs";
+          badge.className = "opt-letter shrink-0 w-7 h-7 rounded-lg bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center";
+        } else {
+          btn.className = "mcq-btn text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white transition flex items-start gap-3";
+          badge.className = "opt-letter shrink-0 w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center";
+        }
+      });
+      updatePaletteAndCounter();
+    }
+
+    function selectTfOption(qIdx, val) {
+      if (!isExamRunning || isExamSubmitted) return;
+      userAnswers[qIdx] = val;
+      const buttons = document.querySelectorAll(`#opts-${qIdx} .tf-btn`);
+      buttons.forEach((btn) => {
+        const btnVal = btn.getAttribute("data-val") === "true";
+        if (btnVal === val) {
+          btn.className = "tf-btn py-3.5 px-4 rounded-xl border-2 border-blue-600 bg-blue-600 text-white font-extrabold text-base shadow-xs transition";
+        } else {
+          btn.className = "tf-btn py-3.5 px-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 bg-white font-extrabold text-base text-slate-800 transition";
+        }
+      });
+      updatePaletteAndCounter();
+    }
+
+    function syncShortValue(qIdx) {
+      const inputs = document.querySelectorAll(`#opts-${qIdx} .short-box`);
+      const combined = Array.from(inputs).map((inp) => inp.value.trim()).join("");
+      if (combined.length > 0) {
+        userAnswers[qIdx] = combined;
+      } else {
+        delete userAnswers[qIdx];
+      }
+      updatePaletteAndCounter();
+    }
+
+    function insertShortChar(qIdx, ch) {
+      if (!isExamRunning || isExamSubmitted) return;
+      const inputs = Array.from(document.querySelectorAll(`#opts-${qIdx} .short-box`));
+      if (!inputs.length) return;
+      if (ch === "-") {
+        if (inputs[0].value === "-") {
+          inputs[0].value = "";
+        } else if (!inputs[0].value) {
+          inputs[0].value = "-";
+          if (inputs[1]) inputs[1].focus();
+        } else {
+          const shifted = ["-", ...inputs.slice(0, 3).map((i) => i.value)];
+          inputs.forEach((inp, idx) => { inp.value = shifted[idx] || ""; });
+        }
+        syncShortValue(qIdx);
+        return;
+      }
+      const emptyIdx = inputs.findIndex((inp) => !inp.value);
+      const targetIdx = emptyIdx !== -1 ? emptyIdx : 3;
+      inputs[targetIdx].value = ch;
+      if (targetIdx < 3) inputs[targetIdx + 1].focus();
+      syncShortValue(qIdx);
+    }
+
+    function handleShortInput(qIdx, boxIdx, el) {
+      if (!isExamRunning || isExamSubmitted) return;
+      const cleaned = el.value.replace(/[^0-9.,\-]/g, "");
+      el.value = cleaned.slice(-1);
+      if (el.value && boxIdx < 3) {
+        const next = document.querySelector(`#opts-${qIdx} .short-box[data-bidx="${boxIdx + 1}"]`);
+        if (next) next.focus();
+      }
+      syncShortValue(qIdx);
+    }
+
+    function handleShortKeydown(qIdx, boxIdx, e) {
+      if (!isExamRunning || isExamSubmitted) return;
+      if (e.key === "Backspace" && !e.target.value && boxIdx > 0) {
+        const prev = document.querySelector(`#opts-${qIdx} .short-box[data-bidx="${boxIdx - 1}"]`);
+        if (prev) {
+          prev.focus();
+          prev.value = "";
+          syncShortValue(qIdx);
+        }
+      }
+    }
+
+    function handleShortPaste(qIdx, e) {
+      if (!isExamRunning || isExamSubmitted) return;
+      e.preventDefault();
+      const pasted = (e.clipboardData || window.clipboardData).getData("text") || "";
+      const chars = pasted.replace(/[^0-9.,\-]/g, "").slice(0, 4).split("");
+      const inputs = document.querySelectorAll(`#opts-${qIdx} .short-box`);
+      inputs.forEach((inp, i) => { inp.value = chars[i] || ""; });
+      syncShortValue(qIdx);
+    }
+
+    function updatePaletteAndCounter() {
+      const palette = document.getElementById("question-palette");
+      palette.innerHTML = "";
+      let answeredCount = 0;
+
+      activeQuestions.forEach((q, idx) => {
+        const hasAns = userAnswers[idx] !== undefined && userAnswers[idx] !== "";
+        if (hasAns) answeredCount++;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = idx + 1;
+        btn.onclick = () => document.getElementById(`q-card-${idx}`)?.scrollIntoView({ behavior: "smooth" });
+        btn.className = hasAns
+          ? "w-9 h-9 rounded-lg bg-blue-600 text-white font-bold text-xs shadow-xs transition"
+          : "w-9 h-9 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition";
+        palette.appendChild(btn);
+      });
+
+      document.getElementById("answered-counter").textContent = `${answeredCount}/${activeQuestions.length}`;
+    }
+
+    // ================= 10. XÁC NHẬN & CHẤM ĐIỂM TOÀN BÀI =================
+    function openConfirmModal() {
+      if (!isExamRunning || isExamSubmitted) return;
+      const unanswered = [];
+      activeQuestions.forEach((_, idx) => {
+        if (userAnswers[idx] === undefined || userAnswers[idx] === "") unanswered.push(`Câu ${idx + 1}`);
+      });
+      const answered = activeQuestions.length - unanswered.length;
+      document.getElementById("confirm-modal-text").innerHTML =
+        `Bạn đã hoàn thành <strong>${answered}/${activeQuestions.length}</strong> câu hỏi (thời gian còn lại: <strong>${formatMMSS(remainingSeconds)}</strong>). Bạn có chắc chắn muốn nộp bài ngay không?`;
+
+      const listEl = document.getElementById("confirm-unanswered-list");
+      if (unanswered.length > 0) {
+        listEl.textContent = `⚠️ Các câu còn bỏ trống: ${unanswered.join(", ")}`;
+        listEl.classList.remove("hidden");
+      } else {
+        listEl.classList.add("hidden");
+      }
+      document.getElementById("confirm-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-submit-top").addEventListener("click", openConfirmModal);
+    document.getElementById("btn-submit-bottom").addEventListener("click", openConfirmModal);
+    document.getElementById("btn-cancel-submit").addEventListener("click", () => {
+      document.getElementById("confirm-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-confirm-submit").addEventListener("click", () => {
+      document.getElementById("confirm-modal").classList.add("hidden");
+      finalizeAndGradeExam("Chủ động nộp");
+    });
+
+    function normalizeNumberStr(val) {
+      return String(val ?? "").trim().replace(/,/g, ".");
+    }
+
+    function isShortAnswerCorrect(userRaw, correctRaw) {
+      const uStr = normalizeNumberStr(userRaw);
+      const cStr = normalizeNumberStr(correctRaw);
+      if (!uStr || !cStr) return false;
+      if (uStr === cStr) return true;
+      const uNum = Number(uStr);
+      const cNum = Number(cStr);
+      if (
+        Number.isFinite(uNum) &&
+        Number.isFinite(cNum) &&
+        /^[-+]?\d+(\.\d+)?$/.test(uStr) &&
+        /^[-+]?\d+(\.\d+)?$/.test(cStr)
+      ) {
+        return Math.abs(uNum - cNum) < 1e-6;
+      }
+      return false;
+    }
+
+    function finalizeAndGradeExam(submitReason) {
+      if (isExamSubmitted) return;
+      isExamSubmitted = true;
+      isExamRunning = false;
+      if (timerInterval) clearInterval(timerInterval);
+      if (hiddenGraceTimer) clearTimeout(hiddenGraceTimer);
+
+      const durationSeconds = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
+      const profile = getProfile();
+      const currentAttempt = (profile.attemptsByLesson?.[LESSON_ID] || 0) + 1;
+      profile.attemptsByLesson[LESSON_ID] = currentAttempt;
+      safeStorage.set("nct_physics_student_profile", JSON.stringify(profile));
+
+      document.querySelectorAll("#questions-container button, #questions-container input").forEach((el) => {
+        el.disabled = true;
+      });
+      document.getElementById("exam-hud").classList.add("hidden");
+      document.getElementById("time-progress-wrap").classList.add("hidden");
+      document.getElementById("bottom-submit-wrap").classList.add("hidden");
+      document.getElementById("palette-legend-doing").classList.add("hidden");
+      document.getElementById("palette-legend-graded").classList.remove("hidden");
+
+      let correctCount = 0;
+      const levelStats = { biet: { ok: 0, total: 0 }, hieu: { ok: 0, total: 0 } };
+      const lessonStats = {};
+      const answerLogs = [];
+      const palette = document.getElementById("question-palette");
+      palette.innerHTML = "";
+
+      activeQuestions.forEach((q, idx) => {
+        const correctVal = ANSWER_VAULT.get(q.id);
+        const userVal = userAnswers[idx];
+        const isBlank = userVal === undefined || userVal === "";
+        let isCorrect = false;
+
+        if (!isBlank) {
+          if (q.type === "mcq") isCorrect = Number(userVal) === Number(correctVal);
+          else if (q.type === "tf") isCorrect = Boolean(userVal) === Boolean(correctVal);
+          else isCorrect = isShortAnswerCorrect(userVal, correctVal);
+        }
+
+        if (isCorrect) correctCount++;
+
+        const isBiet = (q.level || "").toLowerCase().includes("biết") || (q.level || "").toLowerCase().includes("biet");
+        const lKey = isBiet ? "biet" : "hieu";
+        levelStats[lKey].total++;
+        if (isCorrect) levelStats[lKey].ok++;
+
+        const lsName = q.lesson || "Chung";
+        if (!lessonStats[lsName]) lessonStats[lsName] = { ok: 0, total: 0 };
+        lessonStats[lsName].total++;
+        if (isCorrect) lessonStats[lsName].ok++;
+
+        const labels = ["A", "B", "C", "D"];
+        let loggedChoice = "Trống";
+        if (!isBlank) {
+          if (q.type === "mcq") loggedChoice = labels[userVal] || "?";
+          else if (q.type === "tf") loggedChoice = userVal ? "Đúng" : "Sai";
+          else loggedChoice = String(userVal);
+        }
+        answerLogs.push(`${q.id}:${loggedChoice}`);
+
+        const card = document.getElementById(`q-card-${idx}`);
+        const badge = document.getElementById(`q-grade-badge-${idx}`);
+        badge.classList.remove("hidden");
+
+        if (isCorrect) {
+          card.classList.add("border-emerald-400", "bg-emerald-50/20");
+          badge.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800";
+          badge.textContent = "✓ CHÍNH XÁC (+100 XP)";
+        } else if (isBlank) {
+          card.classList.add("border-rose-300", "bg-rose-50/20");
+          badge.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-200 text-slate-700";
+          badge.textContent = "⚪ CHƯA TRẢ LỜI (0 XP)";
+        } else {
+          card.classList.add("border-rose-400", "bg-rose-50/20");
+          badge.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-100 text-rose-800";
+          badge.textContent = "✗ BẠN CHỌN SAI (0 XP)";
+        }
+
+        if (q.type === "mcq") {
+          const btns = document.querySelectorAll(`#opts-${idx} .mcq-btn`);
+          btns.forEach((btn, oIdx) => {
+            if (oIdx === correctVal) {
+              btn.className = "mcq-btn text-left p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-100 flex items-start justify-between gap-2";
+              btn.insertAdjacentHTML("beforeend", `<span class="shrink-0 text-xs font-extrabold text-emerald-800 bg-white px-2 py-0.5 rounded">✓ Đáp án đúng</span>`);
+            } else if (!isBlank && oIdx === userVal && !isCorrect) {
+              btn.className = "mcq-btn text-left p-3.5 rounded-xl border-2 border-rose-500 bg-rose-100 flex items-start justify-between gap-2";
+            }
+          });
+        } else if (q.type === "tf") {
+          const btns = document.querySelectorAll(`#opts-${idx} .tf-btn`);
+          btns.forEach((btn) => {
+            const bVal = btn.getAttribute("data-val") === "true";
+            if (bVal === correctVal) {
+              btn.className = "tf-btn py-3.5 px-4 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-extrabold text-base";
+              btn.textContent += " ✓ Đáp án đúng";
+            } else if (!isBlank && bVal === userVal && !isCorrect) {
+              btn.className = "tf-btn py-3.5 px-4 rounded-xl border-2 border-rose-600 bg-rose-600 text-white font-extrabold text-base";
+            }
+          });
+        } else {
+          const inputs = document.querySelectorAll(`#opts-${idx} .short-box`);
+          inputs.forEach((inp) => {
+            inp.classList.add(isCorrect ? "border-emerald-600" : "border-rose-500", isCorrect ? "bg-emerald-50" : "bg-rose-50");
+          });
+          if (!isCorrect) {
+            const fb = document.getElementById(`short-feedback-${idx}`);
+            fb.className = "mt-3 inline-block px-3.5 py-2 rounded-xl bg-emerald-100 border border-emerald-400 text-emerald-900 text-sm font-extrabold";
+            fb.textContent = `✓ Đáp án chính xác là: ${correctVal}`;
+            fb.classList.remove("hidden");
+          }
+        }
+
+        document.getElementById(`q-exp-${idx}`).classList.remove("hidden");
+
+        const pBtn = document.createElement("button");
+        pBtn.type = "button";
+        pBtn.textContent = idx + 1;
+        pBtn.onclick = () => card.scrollIntoView({ behavior: "smooth" });
+        pBtn.className = isCorrect
+          ? "w-9 h-9 rounded-lg bg-emerald-600 text-white font-bold text-xs shadow-xs"
+          : "w-9 h-9 rounded-lg bg-rose-600 text-white font-bold text-xs shadow-xs";
+        palette.appendChild(pBtn);
+      });
+
+      const score = correctCount * 100;
+      const maxScore = activeQuestions.length * 100;
+      const percentage = Number(((score / maxScore) * 100).toFixed(1));
+
+      if (percentage >= 70) {
+        playTone("success");
+        if (window.confetti) window.confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      }
+
+      const summaryCard = document.getElementById("result-summary-card");
+      summaryCard.classList.remove("hidden");
+      document.getElementById("result-student-heading").textContent = `${profile.name} — Lớp ${profile.className}`;
+      document.getElementById("result-meta-sub").textContent = `Hình thức kết thúc: ${submitReason}`;
+      document.getElementById("result-percentage").textContent = `${percentage}%`;
+      document.getElementById("result-xp").textContent = `${score}/${maxScore}`;
+      document.getElementById("stat-correct").textContent = `${correctCount}/${activeQuestions.length}`;
+      document.getElementById("stat-duration").textContent = formatMMSS(durationSeconds);
+      document.getElementById("stat-attempt").textContent = `#${currentAttempt}`;
+      document.getElementById("stat-violations").textContent = `${violationCount} lần`;
+
+      document.getElementById("diagnostic-level").innerHTML = `
+        <div class="flex justify-between"><span>• Mức Biết:</span><strong>${levelStats.biet.ok}/${levelStats.biet.total} câu đúng</strong></div>
+        <div class="flex justify-between"><span>• Mức Hiểu:</span><strong>${levelStats.hieu.ok}/${levelStats.hieu.total} câu đúng</strong></div>
+      `;
+      document.getElementById("diagnostic-lesson").innerHTML = Object.entries(lessonStats)
+        .map(([ls, st]) => `<div class="flex justify-between"><span>• ${ls}:</span><strong>${st.ok}/${st.total} câu đúng</strong></div>`)
+        .join("");
+
+      const histKey = `nct_history_${LESSON_ID}`;
+      let history = [];
+      try { history = JSON.parse(safeStorage.get(histKey) || "[]"); } catch (e) {}
+      history.push({ attempt: currentAttempt, percentage, score, maxScore, time: new Date().toLocaleTimeString("vi-VN") });
+      safeStorage.set(histKey, JSON.stringify(history));
+
+      const histBox = document.getElementById("history-box");
+      const histList = document.getElementById("history-list");
+      histBox.classList.remove("hidden");
+      histList.innerHTML = history.map((h) =>
+        `<span class="px-3 py-1 rounded-lg bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">Lần ${h.attempt}: ${h.percentage}% (${h.time})</span>`
+      ).join("");
+
+      if (STRICT_EXAM_MODE) {
+        safeStorage.set(`nct_submitted_${LESSON_ID}`, JSON.stringify({
+          studentName: profile.name,
+          className: profile.className,
+          percentage,
+          score,
+          maxScore,
+          correctCount,
+          totalQuestions: activeQuestions.length,
+          durationSeconds,
+          violationCount,
+          submitReason,
+          submittedAt: new Date().toLocaleString("vi-VN")
+        }));
+      } else {
+        document.getElementById("retake-container").classList.remove("hidden");
+      }
+
+      lastSyncPayload = {
+        studentName: profile.name,
+        className: profile.className,
+        lessonId: LESSON_ID,
+        lessonTitle: LESSON_TITLE,
+        correctCount,
+        totalQuestions: activeQuestions.length,
+        score,
+        maxScore,
+        percentage,
+        durationSeconds,
+        attemptNumber: currentAttempt,
+        violationCount,
+        submitReason,
+        deviceId: profile.deviceId || getDeviceId(),
+        answerLog: answerLogs.join(" | ")
+      };
+      submitResultToTeacher(lastSyncPayload);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const PENDING_SYNC_KEY = "nct_pending_sync";
+    function getSyncSig(p) {
+      return `${p.lessonId}_${p.attemptNumber}_${p.deviceId}`;
+    }
+
+    function savePendingSync(payload) {
+      let queue = [];
+      try { queue = JSON.parse(safeStorage.get(PENDING_SYNC_KEY) || "[]"); } catch (e) {}
+      const sig = getSyncSig(payload);
+      queue = queue.filter((item) => getSyncSig(item) !== sig);
+      queue.push(payload);
+      safeStorage.set(PENDING_SYNC_KEY, JSON.stringify(queue));
+    }
+
+    function removePendingSync(payload) {
+      let queue = [];
+      try { queue = JSON.parse(safeStorage.get(PENDING_SYNC_KEY) || "[]"); } catch (e) {}
+      const sig = getSyncSig(payload);
+      const nextQueue = queue.filter((item) => getSyncSig(item) !== sig);
+      safeStorage.set(PENDING_SYNC_KEY, JSON.stringify(nextQueue));
+    }
+
+    function flushPendingSync() {
+      if (!GOOGLE_SHEET_WEBHOOK_URL || !GOOGLE_SHEET_WEBHOOK_URL.startsWith("https://")) return;
+      let queue = [];
+      try { queue = JSON.parse(safeStorage.get(PENDING_SYNC_KEY) || "[]"); } catch (e) {}
+      if (!Array.isArray(queue) || queue.length === 0) return;
+      queue.forEach((item) => {
+        fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(item)
+        })
+          .then(() => removePendingSync(item))
+          .catch(() => {});
+      });
+    }
+
+    window.addEventListener("online", flushPendingSync);
+
+    function submitResultToTeacher(payload) {
+      const statusEl = document.getElementById("sync-status-text");
+      if (!GOOGLE_SHEET_WEBHOOK_URL || !GOOGLE_SHEET_WEBHOOK_URL.startsWith("https://")) {
+        statusEl.textContent = "⚠️ Chưa cấu hình đường dẫn Webhook Google Sheets.";
+        return;
+      }
+      savePendingSync(payload);
+      statusEl.textContent = "⏳ Đang tự động gửi kết quả về bảng điểm của Thầy...";
+      fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(() => {
+          removePendingSync(payload);
+          statusEl.innerHTML = `✅ Đã tự động gửi kết quả (<strong>${payload.percentage}%</strong>) về hệ thống thống kê của Thầy!`;
+          statusEl.className = "text-xs sm:text-sm font-bold text-emerald-700";
+        })
+        .catch(() => {
+          statusEl.textContent = "❌ Mạng chập chờn chưa gửi được điểm (đã lưu tạm trên máy). Hãy bấm nút 'Gửi lại kết quả' khi có mạng!";
+          statusEl.className = "text-xs sm:text-sm font-bold text-rose-700";
+        });
+    }
+
+    document.getElementById("btn-retry-sync").addEventListener("click", () => {
+      if (lastSyncPayload) submitResultToTeacher(lastSyncPayload);
+    });
+
+    document.getElementById("btn-new-exam").addEventListener("click", () => {
+      if (!STRICT_EXAM_MODE) startNewExamSession();
+    });
+
+    function renderLockedReceipt(receipt) {
+      document.getElementById("screen-welcome").innerHTML = `
+        <div class="text-center space-y-4">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 text-2xl font-bold">🔒</div>
+          <h2 class="text-xl font-extrabold text-slate-900">Thiết bị này đã hoàn thành bài kiểm tra</h2>
+          <p class="text-sm text-slate-600">Chế độ kiểm tra lấy điểm chỉ công nhận 1 lần nộp bài duy nhất trên mỗi thiết bị.</p>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-sm space-y-1.5">
+            <p><strong>Thí sinh:</strong> ${receipt.studentName} — Lớp ${receipt.className}</p>
+            <p><strong>Kết quả:</strong> <span class="text-emerald-700 font-extrabold">${receipt.percentage}%</span> (${receipt.correctCount}/${receipt.totalQuestions} câu đúng • ${receipt.score}/${receipt.maxScore} XP)</p>
+            <p><strong>Thời gian làm:</strong> ${formatMMSS(receipt.durationSeconds)} • <strong>Rời màn hình:</strong> ${receipt.violationCount} lần</p>
+            <p><strong>Thời điểm nộp:</strong> ${receipt.submittedAt}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
