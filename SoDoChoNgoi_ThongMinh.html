@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sơ Đồ Chỗ Ngồi Thông Minh — Quản Lý Lớp Học</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #2b5282;
+    --accent: #0ea5e9;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --ok: #16a34a;
+    --ok-bg: #f0fdf4;
+    --myopia: #2563eb;
+    --mtt: #ea580c;
+    --to1: #0284c7;
+    --to2: #059669;
+    --to3: #7c3aed;
+    --to4: #db2777;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    min-height: 100vh;
+    padding-bottom: 32px;
+  }
+
+  /* Header Bar */
+  .app-header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f294a 100%);
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-icon {
+    width: 36px; height: 36px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.14);
+    display: grid; place-items: center;
+    font-size: 20px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand p { font-size: 11.5px; color: #cbd5e1; }
+
+  .meta-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .meta-inputs input {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color .15s, background .15s;
+  }
+  .meta-inputs input::placeholder { color: rgba(255,255,255,0.65); }
+  .meta-inputs input:focus { background: rgba(255,255,255,0.2); border-color: #7dd3fc; }
+  #inputSchool { width: 210px; }
+  #inputClass { width: 95px; }
+  #inputTeacher { width: 155px; }
+
+  /* Main Container */
+  .container {
+    max-width: 1420px;
+    margin: 12px auto;
+    padding: 0 12px;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .tool-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .divider {
+    width: 1px;
+    height: 26px;
+    background: #e2e8f0;
+    margin: 0 2px;
+  }
+
+  button, .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+  button:hover { background: #f8fafc; border-color: #94a3b8; }
+  button:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-light); border-color: var(--primary-light); }
+  .btn-accent { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .btn-accent:hover { background: #0369a1; border-color: #0369a1; }
+  .btn-success { background: #15803d; color: #fff; border-color: #15803d; }
+  .btn-success:hover { background: #166534; border-color: #166534; }
+  .btn-soft { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .btn-soft:hover { background: #dbeafe; }
+  .btn-active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-active:hover { background: #1e293b; }
+
+  /* Cycle Control Pill */
+  .cycle-box {
+    display: inline-flex;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 4px;
+  }
+  .cycle-box button {
+    border: none;
+    background: transparent;
+    padding: 5px 9px;
+    font-size: 12.5px;
+  }
+  .cycle-box button:hover { background: #e2e8f0; }
+  .cycle-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0 6px;
+    min-width: 118px;
+    text-align: center;
+  }
+  .date-input {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+    width: 185px;
+    color: var(--text);
+  }
+
+  /* Toggle Switch Label */
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .check-pill input { cursor: pointer; accent-color: var(--primary); }
+
+  /* Health Dashboard (Sáng kiến highlight #2) */
+  .health-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .stat-card.score-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+    border-color: #93c5fd;
+  }
+  .stat-title { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .stat-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 2px; display: flex; align-items: baseline; gap: 6px; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .score-good { color: #15803d; }
+  .score-mid { color: #d97706; }
+  .score-bad { color: #dc2626; }
+
+  .alert-banner {
+    background: var(--warn-bg);
+    border: 1px solid #fcd34d;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    display: none;
+  }
+  .alert-banner.has-danger { background: var(--danger-bg); border-color: #fca5a5; }
+  .alert-banner-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 700; margin-bottom: 4px;
+  }
+  .alert-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .alert-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; border: 1px solid transparent; transition: transform .12s;
+  }
+  .alert-chip:hover { transform: scale(1.03); }
+  .alert-chip.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .alert-chip.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+  .alert-chip.info { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+
+  /* Classroom Stage */
+  .stage-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+    overflow-x: auto;
+  }
+
+  .stage-header-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .view-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 99px;
+    font-size: 12px; font-weight: 700;
+    background: #e0f2fe; color: #0369a1;
+  }
+  .view-badge.student-view { background: #ede9fe; color: #5b21b6; }
+  .swap-hint { font-size: 12px; color: var(--muted); }
+
+  /* Print-only formal header */
+  .print-header { display: none; }
+  .print-footer { display: none; }
+
+  /* Classroom Grid */
+  .classroom-board {
+    min-width: 980px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Front of Room Bar (Teacher Desk, Board, Door) */
+  .front-bar {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .front-item {
+    border-radius: 8px;
+    padding: 9px 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .teacher-desk {
+    background: #fef3c7;
+    border: 2px solid #d97706;
+    color: #92400e;
+  }
+  .blackboard {
+    background: #14532d;
+    border: 3px solid #78350f;
+    color: #f8fafc;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.25);
+  }
+  .door-box {
+    background: #e0f2fe;
+    border: 2px dashed #0284c7;
+    color: #0369a1;
+  }
+
+  /* 4 Columns Grid */
+  .columns-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .day-col {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-radius: 7px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+  .col-header.to-1 { background: var(--to1); }
+  .col-header.to-2 { background: var(--to2); }
+  .col-header.to-3 { background: var(--to3); }
+  .col-header.to-4 { background: var(--to4); }
+  .col-header .day-tag {
+    font-size: 11px;
+    background: rgba(255,255,255,0.22);
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+
+  /* Desk Row */
+  .desk-row {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px;
+    position: relative;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .desk-row.desk-danger {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+    background: #fff5f5;
+  }
+  .desk-row.desk-pulse {
+    animation: pulseGlow 1.1s ease-in-out 2;
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.6); }
+    50% { box-shadow: 0 0 0 7px rgba(220,38,38,0.2); }
+  }
+
+  .desk-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+  }
+  .desk-label .zone-tag {
+    font-size: 9.5px;
+    color: #2563eb;
+    background: #eff6ff;
+    padding: 0 5px;
+    border-radius: 4px;
+  }
+  .desk-seats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  /* Seat Card */
+  .seat-card {
+    min-height: 60px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 5px 6px;
+    background: #ffffff;
+    cursor: grab;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: all .14s ease;
+    user-select: none;
+  }
+  .seat-card:hover {
+    border-color: #60a5fa;
+    background: #f8fafc;
+  }
+  .seat-card.empty-seat {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    color: #94a3b8;
+    align-items: center;
+    font-size: 11px;
+    font-style: italic;
+  }
+  .seat-card.selected {
+    border-color: #0284c7 !important;
+    background: #e0f2fe !important;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.35);
+  }
+  .seat-card.drag-over {
+    border-color: #16a34a !important;
+    background: #dcfce7 !important;
+  }
+  .seat-card.seat-warn {
+    border-color: var(--warn);
+    background: #fffbeb;
+  }
+  .seat-card.seat-danger {
+    border-color: var(--danger);
+    background: #fef2f2;
+  }
+  .seat-card.is-pinned {
+    box-shadow: inset 3px 0 0 #0f172a;
+  }
+
+  .seat-name-line {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    word-break: break-word;
+    padding-right: 14px;
+  }
+  .role-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #dbeafe;
+    color: #1e40af;
+    margin-left: 3px;
+    vertical-align: middle;
+  }
+  .role-badge.role-tt {
+    background: #fce7f3;
+    color: #9d174d;
+  }
+
+  .seat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    margin-top: 4px;
+    font-size: 10px;
+  }
+  .meta-height {
+    color: #475569;
+    font-weight: 600;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .tag-eye {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .tag-mtt {
+    background: #ffedd5;
+    color: #c2410c;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .pin-btn {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    font-size: 11px;
+    opacity: 0.3;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+  }
+  .seat-card:hover .pin-btn, .seat-card.is-pinned .pin-btn { opacity: 1; }
+  .pin-btn:hover { background: #e2e8f0; }
+
+  /* Discreet Dots (Public / Teacher Desk Print Mode) */
+  .discreet-dots {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: none;
+    gap: 3px;
+  }
+  .dot-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-eye { background: #2563eb; }
+  .dot-mtt { background: #ea580c; }
+
+  /* Public Mode Overrides */
+  body.mode-public .seat-meta,
+  body.mode-public .pin-btn,
+  body.mode-public .desk-label .zone-tag {
+    display: none !important;
+  }
+  body.mode-public .seat-card {
+    text-align: center;
+    align-items: center;
+    min-height: 54px;
+    padding: 6px 5px;
+  }
+  body.mode-public .seat-name-line {
+    padding-right: 0;
+    font-size: 12.5px;
+  }
+  body.mode-public .seat-card.seat-warn,
+  body.mode-public .seat-card.seat-danger,
+  body.mode-public .desk-row.desk-danger {
+    border-color: #cbd5e1;
+    background: #ffffff;
+    box-shadow: none;
+  }
+  body.mode-public.show-dots .discreet-dots {
+    display: flex;
+  }
+
+  /* Legend Bar */
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 720px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+  }
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-head h2 { font-size: 16px; color: var(--primary); }
+  .modal-body { padding: 16px 18px; }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .import-tabs {
+    display: flex; gap: 6px; margin-bottom: 12px;
+  }
+  .import-tab {
+    flex: 1; text-align: center; padding: 9px;
+    border-radius: 8px; border: 1.5px solid var(--border);
+    font-weight: 700; font-size: 13px; cursor: pointer; background: #f8fafc;
+  }
+  .import-tab.active {
+    background: #eff6ff; border-color: #2563eb; color: #1d4ed8;
+  }
+  .drop-zone {
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 26px 16px;
+    text-align: center;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  textarea.paste-area {
+    width: 100%;
+    height: 180px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 12px;
+    resize: vertical;
+  }
+  .info-note {
+    background: #f8fafc;
+    border-left: 3px solid #0284c7;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #334155;
+    margin-top: 10px;
+    border-radius: 0 6px 6px 0;
+  }
+
+  /* Report Table inside SKKN Modal */
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 10px;
+  }
+  .report-table th, .report-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .report-table th { background: #f1f5f9; font-weight: 700; color: var(--primary); }
+  .report-table td:first-child { text-align: left; font-weight: 600; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .25s ease;
+    z-index: 2000;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .health-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .health-bar .score-card { grid-column: span 2; }
+  }
+  @media (max-width: 640px) {
+    .app-header { padding: 10px 12px; }
+    #inputSchool, #inputTeacher { width: 100%; }
+    #inputClass { width: 100%; }
+    .meta-inputs { width: 100%; }
+  }
+
+  /* PRINT A4 LANDSCAPE — Strict 1-Page Lock */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 7mm 8mm;
+    }
+    body {
+      background: #fff !important;
+      padding: 0 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .app-header, .toolbar, .health-bar, .alert-banner, .stage-header-info, .legend-bar, .modal-backdrop, .toast {
+      display: none !important;
+    }
+    .container { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .stage-wrapper {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    .print-header {
+      display: flex !important;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid #1e3a5f;
+      font-family: "Times New Roman", Times, serif;
+    }
+    .print-header-left { font-size: 11.5pt; line-height: 1.35; }
+    .print-header-center { text-align: center; flex: 1; padding: 0 10px; }
+    .print-header-center h2 { font-size: 15pt; font-weight: 700; color: #0f172a; margin-bottom: 2px; letter-spacing: 0.5px; }
+    .print-header-center p { font-size: 10.5pt; color: #334155; font-style: italic; }
+    .print-header-right { font-size: 10.5pt; text-align: right; line-height: 1.35; }
+
+    .classroom-board {
+      min-width: 0 !important;
+      width: 100% !important;
+      gap: 6px !important;
+    }
+    .columns-grid { gap: 7px !important; }
+    .day-col {
+      padding: 5px !important;
+      gap: 4px !important;
+      background: #fff !important;
+      border: 1px solid #94a3b8 !important;
+      border-radius: 6px !important;
+    }
+    .col-header {
+      padding: 4px 7px !important;
+      font-size: 10.5pt !important;
+      border-radius: 4px !important;
+    }
+    .desk-row {
+      padding: 3px !important;
+      border: 1px solid #64748b !important;
+      border-radius: 5px !important;
+      background: #fff !important;
+      box-shadow: none !important;
+    }
+    .desk-label {
+      font-size: 7.5pt !important;
+      margin-bottom: 2px !important;
+      color: #475569 !important;
+    }
+    .desk-label .zone-tag { display: none !important; }
+    .desk-seats { gap: 3px !important; }
+    .seat-card {
+      min-height: 41px !important;
+      padding: 3px 4px !important;
+      border: 1px solid #94a3b8 !important;
+      border-radius: 4px !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      text-align: center !important;
+      align-items: center !important;
+    }
+    .seat-card.empty-seat {
+      border: 1px dashed #cbd5e1 !important;
+      color: #94a3b8 !important;
+      font-size: 8.5pt !important;
+    }
+    .seat-name-line {
+      font-size: 9.5pt !important;
+      padding-right: 0 !important;
+      line-height: 1.2 !important;
+    }
+    .role-badge {
+      font-size: 8pt !important;
+      padding: 0 3px !important;
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    /* Always hide sensitive text & pin buttons when printing */
+    .seat-meta, .pin-btn { display: none !important; }
+    /* Show discreet dots ONLY if show-dots class is active */
+    body.show-dots .discreet-dots { display: flex !important; top: 2px; right: 2px; }
+    body:not(.show-dots) .discreet-dots { display: none !important; }
+
+    .front-bar { gap: 8px !important; }
+    .front-item {
+      padding: 5px 8px !important;
+      font-size: 10pt !important;
+      border-radius: 5px !important;
+    }
+    .print-footer {
+      display: flex !important;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 9pt;
+      color: #475569;
+      font-family: "Times New Roman", Times, serif;
+    }
+  }
+</style>
+</head>
+<body class="show-dots">
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-icon">🪑</div>
+    <div>
+      <h1>Sơ Đồ Chỗ Ngồi Thông Minh</h1>
+      <p>Tối ưu đa ràng buộc • Xoay vòng 2 tuần • Chạy 100% Offline</p>
+    </div>
+  </div>
+  <div class="meta-inputs">
+    <input id="inputSchool" type="text" placeholder="Nhập tên trường (để trống nếu chia sẻ)..." oninput="saveState()">
+    <input id="inputClass" type="text" placeholder="Lớp (VD: 10A1)" oninput="saveState()">
+    <input id="inputTeacher" type="text" placeholder="GVCN (tùy chọn)" oninput="saveState()">
+  </div>
+</header>
+
+<main class="container">
+  <!-- Main Toolbar -->
+  <section class="toolbar">
+    <div class="tool-group">
+      <button class="btn-primary" onclick="openImportModal()">📥 Nạp Excel / Dán bảng</button>
+      <button class="btn-soft" onclick="loadSampleData()">🧪 Dữ liệu mẫu (44 HS)</button>
+      <button class="btn-accent" onclick="runAutoArrange(false)" title="Xếp tự động theo Tháp 5 tầng luật, giữ nguyên các vị trí đã ghim">✨ Tự động xếp chỗ</button>
+      <button onclick="openReportModal()" title="Xem chỉ số thống kê định lượng để làm minh chứng SKKN">📊 Minh chứng SKKN</button>
+    </div>
+
+    <div class="tool-group">
+      <div class="cycle-box" title="Xoay vòng 4 tổ mỗi 2 tuần: Tổ 1→Dãy 2, Tổ 2→Dãy 3, Tổ 3→Dãy 4, Tổ 4→Dãy 1">
+        <button onclick="changeCycle(-1)">◀ Đợt trước</button>
+        <span class="cycle-label" id="cycleLabel">Đợt 1 (Tuần 1–2)</span>
+        <button onclick="changeCycle(1)">Đợt sau ▶</button>
+      </div>
+      <input id="inputDateRange" class="date-input" type="text" placeholder="Áp dụng: .../... đến .../..." oninput="saveState()">
+    </div>
+
+    <div class="tool-group">
+      <button id="btnFlipView" onclick="toggleViewMode()">🔄 Lật góc nhìn (GV)</button>
+      <button id="btnDisplayMode" onclick="toggleDisplayMode()">👁️ Chế độ: Quản trị</button>
+      <label class="check-pill" title="Hiện dấu chấm màu siêu nhỏ ở góc ô khi in/chế độ công khai (Xanh: Cận, Cam: Cần lưu ý)">
+        <input type="checkbox" id="chkDiscreetDots" checked onchange="toggleDiscreetDots()">
+        <span>Dấu chấm kín</span>
+      </label>
+      <label class="check-pill" title="Chuyển giữa Tên gọn (N.T. Phương Thảo) và Đầy đủ Họ tên">
+        <input type="checkbox" id="chkShortName" checked onchange="renderAll()">
+        <span>Tên gọn</span>
+      </label>
+      <button class="btn-success" onclick="printSeatingMap()">🖨️ In A4</button>
+      <button onclick="exportBackupJSON()" title="Lưu file dự phòng (.json) để mang sang máy khác">💾 Lưu</button>
+      <button onclick="document.getElementById('jsonFileInput').click()" title="Mở lại file sơ đồ đã lưu (.json)">📂 Mở</button>
+      <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+    </div>
+  </section>
+
+  <!-- Seating Health Dashboard (Sáng kiến Highlight #2) -->
+  <section class="health-bar" id="healthBar">
+    <div class="stat-card score-card">
+      <div class="stat-title">Điểm tối ưu sơ đồ</div>
+      <div class="stat-val"><span id="statTotalScore">--</span><span style="font-size:12px;color:#64748b;font-weight:600">/ 100</span></div>
+      <div class="stat-sub" id="statSummaryText">Chưa có dữ liệu học sinh</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">Bảo vệ thị lực (Bàn 1–3)</div>
+      <div class="stat-val" id="statMyopia">--</div>
+      <div class="stat-sub" id="statMyopiaSub">HS bệnh về mắt ở 3 bàn đầu</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">Tách cặp mất trật tự</div>
+      <div class="stat-val" id="statMtt">--</div>
+      <div class="stat-sub" id="statMttSub">Không ngồi cạnh & ưu tiên đầu dãy</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">Độ hợp lý chiều cao</div>
+      <div class="stat-val" id="statHeight">--</div>
+      <div class="stat-sub" id="statHeightSub">Thấp ngồi trên → Cao ngồi sau</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-title">Tổ & Tổ trưởng (TT1–TT4)</div>
+      <div class="stat-val" id="statGroup">--</div>
+      <div class="stat-sub" id="statGroupSub">Sĩ số cân bằng & đúng tổ</div>
+    </div>
+  </section>
+
+  <!-- Live Pedagogical Alert Banner (Sáng kiến Highlight #1) -->
+  <section class="alert-banner" id="alertBanner">
+    <div class="alert-banner-head">
+      <span id="alertBannerTitle">⚠️ Phát hiện lưu ý sư phạm (bấm vào từng mục để tô sáng vị trí bàn):</span>
+      <button style="padding:3px 8px;font-size:11px" onclick="clearPinsAndRearrange()">🔓 Bỏ ghim & Xếp tối ưu lại</button>
+    </div>
+    <div class="alert-list" id="alertList"></div>
+  </section>
+
+  <!-- Classroom Visual Stage -->
+  <section class="stage-wrapper">
+    <!-- Formal Print Header -->
+    <div class="print-header">
+      <div class="print-header-left">
+        <div><strong id="printSchool">TRƯỜNG: ........................................</strong></div>
+        <div><strong id="printClass">LỚP: ......................</strong> &nbsp;|&nbsp; <span id="printCount">Sĩ số: ...</span></div>
+      </div>
+      <div class="print-header-center">
+        <h2 id="printTitle">SƠ ĐỒ CHỖ NGỒI LỚP HỌC — ĐỢT 1</h2>
+        <p id="printSubtitle">Góc nhìn Giáo viên • Áp dụng: ........................................</p>
+      </div>
+      <div class="print-header-right">
+        <div id="printTeacher">GVCN: ..................................</div>
+        <div id="printCycleInfo">Chu kỳ xoay: Tuần 1–2</div>
+      </div>
+    </div>
+
+    <div class="stage-header-info">
+      <span class="view-badge" id="viewBadge">👁️ GÓC NHÌN GIÁO VIÊN (Đứng bục giảng nhìn xuống lớp)</span>
+      <span class="swap-hint">💡 <strong>Mẹo thao tác:</strong> Kéo-thả thẻ (PC) hoặc <strong>chạm ghế 1 → chạm ghế 2</strong> (điện thoại/Surface) để đổi chỗ tức thì. Bấm 📌 để khóa cố định.</span>
+    </div>
+
+    <div class="classroom-board" id="classroomBoard">
+      <!-- Rendered dynamically by JS -->
+    </div>
+
+    <!-- Print Footer -->
+    <div class="print-footer">
+      <span id="printDotLegend"></span>
+      <span>Lưu ý: Cứ sau 2 tuần, các tổ luân phiên chuyển sang dãy kế tiếp (Tổ 1→2→3→4→1), giữ nguyên vị trí bàn trong tổ.</span>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items">
+        <span class="legend-item"><span class="dot-indicator dot-eye"></span> Bệnh về mắt (ưu tiên Bàn 1–3)</span>
+        <span class="legend-item"><span class="dot-indicator dot-mtt"></span> Lưu ý nề nếp (ưu tiên Bàn 1, tách cặp)</span>
+        <span class="legend-item"><span class="role-badge">LT</span> Cán sự lớp</span>
+        <span class="legend-item"><span class="role-badge role-tt">TT1</span> Tổ trưởng (khóa đúng Tổ)</span>
+        <span class="legend-item">📌 Đã ghim cố định</span>
+      </div>
+      <div id="footerStats">Sĩ số: 0 / 48 chỗ</div>
+    </div>
+  </section>
+</main>
+
+<!-- Import Modal -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📥 Nạp danh sách lớp học (100% Offline)</h2>
+      <button onclick="closeModal('importModal')" style="padding:4px 9px">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="import-tabs">
+        <div class="import-tab active" id="tabFile" onclick="switchImportTab('file')">📁 Chọn file Excel (.xlsx / .csv)</div>
+        <div class="import-tab" id="tabPaste" onclick="switchImportTab('paste')">📋 Dán trực tiếp từ Excel (Ctrl+V)</div>
+      </div>
+
+      <div id="paneFile">
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('excelFileInput').click()">
+          <div style="font-size:32px;margin-bottom:6px">📊</div>
+          <div style="font-weight:700;font-size:14px;color:var(--primary)">Bấm để chọn file .xlsx hoặc .csv (hoặc kéo thả vào đây)</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Đọc trực tiếp trên trình duyệt, không cần kết nối mạng, không tải dữ liệu lên máy chủ</div>
+          <input type="file" id="excelFileInput" accept=".xlsx,.csv,.txt" style="display:none" onchange="handleFileUpload(event)">
+        </div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span style="font-size:12px;color:var(--muted)">Chưa có file đúng cột? Tải file mẫu CSV mở bằng Excel:</span>
+          <button onclick="downloadCsvTemplate()">📄 Tải bảng mẫu (.csv)</button>
+        </div>
+      </div>
+
+      <div id="panePaste" style="display:none">
+        <p style="font-size:12.5px;margin-bottom:6px;color:#334155">Bôi đen toàn bộ bảng trong Excel (gồm cả dòng tiêu đề cột) → nhấn <strong>Ctrl+C</strong> → dán vào ô dưới đây:</p>
+        <textarea id="pasteTextarea" class="paste-area" placeholder="STT	Họ và tên	Giới tính	Cân nặng	Chiều cao	Biết bơi	Bệnh về mắt	Tổ	Ghi chú mất trật tự	Chức vụ&#10;1	Nguyễn Thị Minh Anh	Nữ	45	1.54	Có	Cận 1.5 độ			LT"></textarea>
+        <div style="margin-top:8px;text-align:right">
+          <button class="btn-primary" onclick="handlePasteImport()">✅ Đọc dữ liệu vừa dán & Xếp chỗ</button>
+        </div>
+      </div>
+
+      <div class="info-note">
+        <strong>Cơ chế đọc thông minh:</strong>
+        Tự bỏ qua dòng tiêu đề gộp ô phía trên • Tự bỏ qua cột <em>Cân nặng</em> và <em>Biết bơi</em> • Tự đổi chiều cao mét (<code>1.65</code>) sang <code>165 cm</code> • Trống cột <em>Tổ</em> sẽ tự chia đều 4 tổ • Bắt cứng Tổ trưởng <code>TT1–TT4</code> đúng tổ và nhận diện đủ bộ cán sự (<code>LT, LPHT, LPVTM, BT, TQ, TT1–TT4</code>).
+      </div>
+      <div id="importError" style="color:var(--danger);font-size:12.5px;font-weight:600;margin-top:8px;display:none"></div>
+    </div>
+    <div class="modal-foot">
+      <button onclick="closeModal('importModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- SKKN Report Modal -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📊 Bảng Phân Tích Định Lượng & Minh Chứng Sáng Kiến</h2>
+      <button onclick="closeModal('reportModal')" style="padding:4px 9px">✕</button>
+    </div>
+    <div class="modal-body" id="reportContent"></div>
+    <div class="modal-foot">
+      <button class="btn-soft" onclick="copyReportSummary()">📋 Chép tóm tắt số liệu</button>
+      <button class="btn-primary" onclick="closeModal('reportModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE & CONSTANTS ====================
+const STORAGE_KEY = 'so_do_cho_ngoi_thong_minh_v1';
+const NEGATIVE_WORDS = new Set(['', '-', '--', '0', 'khong', 'ko', 'k', 'bt', 'binh thuong', 'tot', 'khong co', 'none', 'no', 'binhthuong']);
+const KNOWN_OFFICERS = new Set(['LT', 'LPHT', 'LPVTM', 'BT', 'TQ', 'LP', 'PBT', 'TT1', 'TT2', 'TT3', 'TT4', 'TP1', 'TP2', 'TP3', 'TP4']);
+
+let state = {
+  school: '',
+  className: '',
+  teacher: '',
+  dateRange: '',
+  cycle: 1, // 1..∞ (cycles modulo 4 for lane shift)
+  viewMode: 'teacher', // 'teacher' | 'student'
+  displayMode: 'admin', // 'admin' | 'public'
+  showDots: true,
+  students: [], // array of student objects
+  // groups[0..3] = Tổ 1..4; each has 6 desks [0..5] (Bàn 1..6); each desk has 2 seats [0..1]
+  groups: createEmptyGroups()
+};
+
+let selectedSeat = null; // { groupIdx, deskIdx, seatIdx }
+let dragSource = null;
+
+function createEmptyGroups() {
+  return Array.from({ length: 4 }, () =>
+    Array.from({ length: 6 }, () => [null, null])
+  );
+}
+
+// ==================== UTILITIES ====================
+function normalizeStr(s) {
+  return String(s == null ? '' : s)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function formatStudentName(fullName, useShort) {
+  const parts = String(fullName || '').trim().split(/\s+/).filter(Boolean);
+  if (!useShort || parts.length <= 2) return parts.join(' ');
+  // Option B: N.T. Phương Thảo (keep last 2 words full, abbreviate leading surname/middle words)
+  const lead = parts.slice(0, parts.length - 2).map(w => w[0].toUpperCase() + '.').join('');
+  const tail = parts.slice(parts.length - 2).join(' ');
+  return `${lead} ${tail}`;
+}
+
+function getStudentById(id) {
+  if (!id) return null;
+  return state.students.find(s => s.id === id) || null;
+}
+
+// ==================== PURE-JS 100% OFFLINE XLSX PARSER ====================
+async function parseXlsxArrayBuffer(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const view = new DataView(buffer);
+
+  // Locate End of Central Directory (0x06054b50)
+  let eocdOffset = -1;
+  const minOffset = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minOffset; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) {
+    throw new Error('File không đúng định dạng .xlsx hợp lệ. Vui lòng thử lưu lại hoặc dùng tab Dán trực tiếp.');
+  }
+
+  const cdCount = view.getUint16(eocdOffset + 10, true);
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const decoder = new TextDecoder('utf-8');
+  const entries = {};
+
+  let ptr = cdOffset;
+  for (let i = 0; i < cdCount; i++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localOffset = view.getUint32(ptr + 42, true);
+    const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+    entries[name] = { method, compSize, localOffset };
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+
+  async function readZipText(fileName) {
+    const e = entries[fileName];
+    if (!e) return null;
+    const lOff = e.localOffset;
+    if (view.getUint32(lOff, true) !== 0x04034b50) return null;
+    const lNameLen = view.getUint16(lOff + 26, true);
+    const lExtraLen = view.getUint16(lOff + 28, true);
+    const dataStart = lOff + 30 + lNameLen + lExtraLen;
+    const slice = bytes.subarray(dataStart, dataStart + e.compSize);
+
+    if (e.method === 0) {
+      return decoder.decode(slice);
+    } else if (e.method === 8) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('Trình duyệt quá cũ không hỗ trợ giải nén offline. Hãy dùng tab "Dán trực tiếp từ Excel".');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = new Blob([slice]).stream().pipeThrough(ds);
+      return await new Response(stream).text();
+    }
+    throw new Error('Phương thức nén ZIP không được hỗ trợ.');
+  }
+
+  const domParser = new DOMParser();
+
+  // 1. Read shared strings
+  const sharedStrings = [];
+  const ssXml = await readZipText('xl/sharedStrings.xml');
+  if (ssXml) {
+    const ssDoc = domParser.parseFromString(ssXml, 'application/xml');
+    const siNodes = ssDoc.getElementsByTagName('si');
+    for (let i = 0; i < siNodes.length; i++) {
+      const tNodes = siNodes[i].getElementsByTagName('t');
+      let txt = '';
+      for (let j = 0; j < tNodes.length; j++) txt += tNodes[j].textContent || '';
+      sharedStrings.push(txt);
+    }
+  }
+
+  // 2. Resolve first sheet path
+  let sheetPath = 'xl/worksheets/sheet1.xml';
+  const wbXml = await readZipText('xl/workbook.xml');
+  const relsXml = await readZipText('xl/_rels/workbook.xml.rels');
+  if (wbXml && relsXml) {
+    const wbDoc = domParser.parseFromString(wbXml, 'application/xml');
+    const relsDoc = domParser.parseFromString(relsXml, 'application/xml');
+    const firstSheet = wbDoc.getElementsByTagName('sheet')[0];
+    if (firstSheet) {
+      const rId = firstSheet.getAttribute('r:id') || firstSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const rels = relsDoc.getElementsByTagName('Relationship');
+      for (let i = 0; i < rels.length; i++) {
+        if (rels[i].getAttribute('Id') === rId) {
+          let target = rels[i].getAttribute('Target') || '';
+          target = target.replace(/^\/+/, '');
+          sheetPath = target.startsWith('xl/') ? target : 'xl/' + target;
+          break;
+        }
+      }
+    }
+  }
+  if (!entries[sheetPath]) {
+    const fallback = Object.keys(entries).find(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k));
+    if (fallback) sheetPath = fallback;
+  }
+
+  const sheetXml = await readZipText(sheetPath);
+  if (!sheetXml) throw new Error('Không tìm thấy trang tính dữ liệu trong file Excel.');
+
+  const sheetDoc = domParser.parseFromString(sheetXml, 'application/xml');
+  const rowNodes = sheetDoc.getElementsByTagName('row');
+  const matrix = [];
+
+  function colLettersToIndex(letters) {
+    let idx = 0;
+    for (let i = 0; i < letters.length; i++) {
+      idx = idx * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return idx - 1;
+  }
+
+  for (let i = 0; i < rowNodes.length; i++) {
+    const cells = rowNodes[i].getElementsByTagName('c');
+    const rowArr = [];
+    for (let j = 0; j < cells.length; j++) {
+      const c = cells[j];
+      const ref = c.getAttribute('r') || '';
+      const match = ref.match(/^([A-Z]+)/i);
+      const colIdx = match ? colLettersToIndex(match[1].toUpperCase()) : j;
+      const type = c.getAttribute('t') || '';
+      let val = '';
+
+      if (type === 's') {
+        const vNode = c.getElementsByTagName('v')[0];
+        const sIdx = vNode ? parseInt(vNode.textContent, 10) : -1;
+        val = (sIdx >= 0 && sIdx < sharedStrings.length) ? sharedStrings[sIdx] : '';
+      } else if (type === 'inlineStr') {
+        const tNodes = c.getElementsByTagName('t');
+        for (let k = 0; k < tNodes.length; k++) val += tNodes[k].textContent || '';
+      } else {
+        const vNode = c.getElementsByTagName('v')[0];
+        val = vNode ? (vNode.textContent || '') : '';
+      }
+      rowArr[colIdx] = val.trim();
+    }
+    // Fill undefined gaps with empty string
+    for (let k = 0; k < rowArr.length; k++) {
+      if (rowArr[k] === undefined) rowArr[k] = '';
+    }
+    if (rowArr.some(v => v !== '')) matrix.push(rowArr);
+  }
+  return matrix;
+}
+
+// ==================== CSV / TSV PARSER ====================
+function parseDelimitedText(text) {
+  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = clean.split('\n').filter(l => l.trim() !== '');
+  if (!lines.length) return [];
+
+  // Detect delimiter: tab > semicolon > comma
+  const sample = lines.slice(0, 5).join('\n');
+  let delim = '\t';
+  if (!sample.includes('\t')) {
+    const semis = (sample.match(/;/g) || []).length;
+    const commas = (sample.match(/,/g) || []).length;
+    delim = semis > commas ? ';' : ',';
+  }
+
+  return lines.map(line => {
+    const cols = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === delim && !inQuotes) {
+        cols.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    return cols;
+  });
+}
+
+// ==================== SMART STUDENT MATRIX PARSER ====================
+function parseStudentsFromMatrix(matrix) {
+  if (!matrix || matrix.length < 2) {
+    throw new Error('Bảng dữ liệu quá ít dòng hoặc trống.');
+  }
+
+  // Locate header row within first 15 rows
+  let headerIdx = -1;
+  let colMap = null;
+
+  for (let r = 0; r < Math.min(15, matrix.length); r++) {
+    const row = matrix[r];
+    const map = {};
+    row.forEach((cell, idx) => {
+      const n = normalizeStr(cell);
+      if (!n) return;
+      if ((n === 'stt' || n === 'so tt' || n === 'so thu tu') && map.stt === undefined) map.stt = idx;
+      else if ((n.includes('ho va ten') || n.includes('ho ten') || n === 'hoc sinh' || n === 'ten hoc sinh') && map.name === undefined) map.name = idx;
+      else if ((n.includes('gioi tinh') || n === 'gt' || n === 'nam/nu') && map.gender === undefined) map.gender = idx;
+      else if ((n.includes('chieu cao') || n === 'cao') && map.height === undefined) map.height = idx;
+      else if ((n.includes('benh ve mat') || n.includes('can thi') || n.includes('thi luc') || n === 'mat' || n === 'can') && map.eye === undefined) map.eye = idx;
+      else if ((n === 'to' || /^to\b/.test(n)) && !n.includes('tong') && !n.includes('tot') && map.group === undefined) map.group = idx;
+      else if ((n.includes('trat tu') || n.includes('ghi chu') || n.includes('ky luat') || n.includes('luu y')) && map.disorder === undefined) map.disorder = idx;
+      else if ((n.includes('chuc vu') || n.includes('can su') || n.includes('vai tro')) && map.role === undefined) map.role = idx;
+      // Cân nặng & Biết bơi deliberately ignored
+    });
+
+    if (map.name !== undefined && Object.keys(map).length >= 2) {
+      headerIdx = r;
+      colMap = map;
+      break;
+    }
+  }
+
+  if (headerIdx === -1) {
+    throw new Error('Không tìm thấy dòng tiêu đề chứa cột "Họ và tên". Hãy đảm bảo copy/nạp kèm hàng tiêu đề cột.');
+  }
+
+  const rawStudents = [];
+  const validHeights = [];
+
+  for (let r = headerIdx + 1; r < matrix.length; r++) {
+    const row = matrix[r];
+    const name = String(row[colMap.name] || '').trim();
+    if (!name || normalizeStr(name) === 'ho va ten' || normalizeStr(name).startsWith('tong')) continue;
+
+    const sttVal = colMap.stt !== undefined ? String(row[colMap.stt] || '').trim() : String(rawStudents.length + 1);
+    const gender = colMap.gender !== undefined ? String(row[colMap.gender] || '').trim() : '';
+
+    // Normalize Height
+    let heightRaw = colMap.height !== undefined ? String(row[colMap.height] || '').trim() : '';
+    let heightNum = null;
+    if (heightRaw) {
+      const cleaned = heightRaw.replace(',', '.').replace(/[^0-9.]/g, '');
+      const f = parseFloat(cleaned);
+      if (!isNaN(f)) {
+        if (f >= 0.8 && f <= 2.5) heightNum = Math.round(f * 100);
+        else if (f >= 80 && f <= 250) heightNum = Math.round(f);
+      }
+    }
+    if (heightNum !== null) validHeights.push(heightNum);
+
+    // Eye / Myopia
+    const eyeNote = colMap.eye !== undefined ? String(row[colMap.eye] || '').trim() : '';
+    const isMyopia = !NEGATIVE_WORDS.has(normalizeStr(eyeNote));
+
+    // Disorder / MTT
+    const disorderNote = colMap.disorder !== undefined ? String(row[colMap.disorder] || '').trim() : '';
+    const isDisruptive = !NEGATIVE_WORDS.has(normalizeStr(disorderNote));
+
+    // Role & Hard Lock TT1-TT4
+    const roleRaw = colMap.role !== undefined ? String(row[colMap.role] || '').trim() : '';
+    const roleUpper = roleRaw.toUpperCase().replace(/\s+/g, '');
+    let lockedGroup = null;
+    const ttMatch = roleUpper.match(/^TT([1-4])$/);
+    if (ttMatch) lockedGroup = parseInt(ttMatch[1], 10);
+    const isOfficer = roleUpper !== '' && (KNOWN_OFFICERS.has(roleUpper) || roleUpper.length >= 2);
+
+    // Group column
+    const groupRaw = colMap.group !== undefined ? String(row[colMap.group] || '').trim() : '';
+    let fixedGroup = null;
+    if (groupRaw) {
+      const gm = groupRaw.match(/([1-4])/);
+      if (gm) fixedGroup = parseInt(gm[1], 10);
+    }
+    if (lockedGroup !== null) {
+      fixedGroup = lockedGroup; // Rule 5: TT1-TT4 strictly overrides group
+    }
+
+    rawStudents.push({
+      id: 'hs_' + (rawStudents.length + 1) + '_' + Math.random().toString(36).slice(2, 6),
+      stt: sttVal || String(rawStudents.length + 1),
+      name,
+      gender,
+      height: heightNum,
+      heightMissing: heightNum === null,
+      eyeNote,
+      isMyopia,
+      disorderNote,
+      isDisruptive,
+      role: roleRaw,
+      roleUpper,
+      isOfficer,
+      lockedGroup,
+      fixedGroup,
+      pinned: false
+    });
+  }
+
+  if (rawStudents.length === 0) {
+    throw new Error('Không đọc được học sinh nào từ bảng dữ liệu.');
+  }
+  if (rawStudents.length > 48) {
+    throw new Error(`Danh sách có ${rawStudents.length} học sinh, vượt quá sức chứa tối đa 48 chỗ ngồi (4 dãy × 6 bàn × 2 chỗ).`);
+  }
+
+  // Assign average height to missing height entries
+  const avgH = validHeights.length ? Math.round(validHeights.reduce((a, b) => a + b, 0) / validHeights.length) : 162;
+  rawStudents.forEach(s => {
+    if (s.height === null) s.height = avgH;
+  });
+
+  // Check if any fixed group exceeds 12 students
+  const fixedCounts = [0, 0, 0, 0];
+  rawStudents.forEach(s => { if (s.fixedGroup) fixedCounts[s.fixedGroup - 1]++; });
+  for (let g = 0; g < 4; g++) {
+    if (fixedCounts[g] > 12) {
+      throw new Error(`Tổ ${g + 1} đang có ${fixedCounts[g]} học sinh trong file Excel (vượt quá tối đa 12 chỗ/tổ). Vui lòng điều chỉnh lại cột Tổ.`);
+    }
+  }
+
+  return rawStudents;
+}
+
+// ==================== 5-TIER PRIORITY AUTO-SOLVER ====================
+function runAutoArrange(clearAllPins = false) {
+  if (!state.students.length) {
+    showToast('Vui lòng nạp danh sách lớp hoặc bấm "Dữ liệu mẫu" trước!');
+    return;
+  }
+
+  if (clearAllPins) {
+    state.students.forEach(s => s.pinned = false);
+  }
+
+  // Collect pinned positions
+  const pinnedPos = new Map(); // studentId -> { g, d, s }
+  for (let g = 0; g < 4; g++) {
+    for (let d = 0; d < 6; d++) {
+      for (let s = 0; s < 2; s++) {
+        const sid = state.groups[g][d][s];
+        const st = getStudentById(sid);
+        if (st && st.pinned) {
+          pinnedPos.set(sid, { g, d, s });
+        }
+      }
+    }
+  }
+
+  // TIER 1: Group Assignment (Hard Lock TT1-TT4, Fixed Group, Balanced Auto-Distribution)
+  const groupMembers = [[], [], [], []];
+  const unassigned = [];
+
+  state.students.forEach(st => {
+    if (pinnedPos.has(st.id)) {
+      groupMembers[pinnedPos.get(st.id).g].push(st);
+    } else if (st.lockedGroup) {
+      groupMembers[st.lockedGroup - 1].push(st);
+    } else if (st.fixedGroup) {
+      groupMembers[st.fixedGroup - 1].push(st);
+    } else {
+      unassigned.push(st);
+    }
+  });
+
+  // Compute target sizes per group (evenly balanced, max 12)
+  const totalN = state.students.length;
+  const targets = groupMembers.map(arr => arr.length);
+  let remainingToAssign = unassigned.length;
+  while (remainingToAssign > 0) {
+    // Give +1 to the group with lowest current target (< 12)
+    let minVal = 99, minIdx = -1;
+    for (let g = 0; g < 4; g++) {
+      if (targets[g] < 12 && targets[g] < minVal) {
+        minVal = targets[g];
+        minIdx = g;
+      }
+    }
+    if (minIdx === -1) break;
+    targets[minIdx]++;
+    remainingToAssign--;
+  }
+
+  const pickBestGroup = (metricFn) => {
+    let bestG = -1;
+    let bestTuple = null;
+    for (let g = 0; g < 4; g++) {
+      if (groupMembers[g].length >= targets[g]) continue;
+      const tuple = metricFn(g);
+      if (!bestTuple) {
+        bestTuple = tuple; bestG = g;
+      } else {
+        for (let k = 0; k < tuple.length; k++) {
+          if (tuple[k] < bestTuple[k]) { bestTuple = tuple; bestG = g; break; }
+          if (tuple[k] > bestTuple[k]) break;
+        }
+      }
+    }
+    return bestG;
+  };
+
+  // Distribute unassigned MTT evenly first
+  const uMtt = unassigned.filter(s => s.isDisruptive).sort((a, b) => a.height - b.height);
+  uMtt.forEach(st => {
+    const g = pickBestGroup(gi => [
+      groupMembers[gi].filter(x => x.isDisruptive).length,
+      groupMembers[gi].filter(x => x.isMyopia).length,
+      groupMembers[gi].length
+    ]);
+    if (g !== -1) groupMembers[g].push(st);
+  });
+
+  // Distribute unassigned Myopia evenly next
+  const uMyopia = unassigned.filter(s => !s.isDisruptive && s.isMyopia).sort((a, b) => a.height - b.height);
+  uMyopia.forEach(st => {
+    const g = pickBestGroup(gi => [
+      groupMembers[gi].filter(x => x.isMyopia).length,
+      groupMembers[gi].length
+    ]);
+    if (g !== -1) groupMembers[g].push(st);
+  });
+
+  // Distribute unassigned Officers evenly so every group has leaders for pairing
+  const uOfficers = unassigned.filter(s => !s.isDisruptive && !s.isMyopia && s.isOfficer).sort((a, b) => a.height - b.height);
+  uOfficers.forEach(st => {
+    const g = pickBestGroup(gi => [
+      groupMembers[gi].filter(x => x.isOfficer).length,
+      groupMembers[gi].length
+    ]);
+    if (g !== -1) groupMembers[g].push(st);
+  });
+
+  // Distribute remaining normal students by snake-draft height
+  const uNormal = unassigned.filter(s => !s.isDisruptive && !s.isMyopia && !s.isOfficer).sort((a, b) => a.height - b.height);
+  let dir = 1, curG = 0;
+  uNormal.forEach(st => {
+    // Find available group with lowest fill ratio / snake preference
+    let placed = false;
+    for (let step = 0; step < 4; step++) {
+      const g = (curG + step * dir + 8) % 4;
+      if (groupMembers[g].length < targets[g]) {
+        groupMembers[g].push(st);
+        curG = g + dir;
+        if (curG >= 4) { curG = 3; dir = -1; }
+        else if (curG < 0) { curG = 0; dir = 1; }
+        placed = true;
+        break;
+      }
+    }
+    if (!placed) {
+      const g = pickBestGroup(gi => [groupMembers[gi].length]);
+      if (g !== -1) groupMembers[g].push(st);
+    }
+  });
+
+  // TIER 2..5: Per-Group Seat Optimization
+  const newGroups = createEmptyGroups();
+
+  for (let g = 0; g < 4; g++) {
+    const members = groupMembers[g];
+    const n = members.length;
+    const grid = Array.from({ length: 6 }, () => [null, null]);
+    const isActive = Array.from({ length: 6 }, () => [false, false]);
+
+    // Place pinned students first
+    let activeCount = 0;
+    const unpinned = [];
+    members.forEach(st => {
+      const pos = pinnedPos.get(st.id);
+      if (pos && pos.g === g) {
+        grid[pos.d][pos.s] = st;
+        isActive[pos.d][pos.s] = true;
+        activeCount++;
+      } else {
+        unpinned.push(st);
+      }
+    });
+
+    // TIER 2: Activate slots front-to-back (Desk 0 -> Desk 5) so empty seats stay at Desk 6
+    for (let d = 0; d < 6 && activeCount < n; d++) {
+      for (let s = 0; s < 2 && activeCount < n; s++) {
+        if (!isActive[d][s]) {
+          isActive[d][s] = true;
+          activeCount++;
+        }
+      }
+    }
+
+    const pool = [...unpinned];
+    const removeFromPool = (st) => {
+      const idx = pool.findIndex(x => x.id === st.id);
+      if (idx !== -1) pool.splice(idx, 1);
+    };
+
+    // TIER 3: Place MTT students at Desk 1 (row 0), staggered diagonally for 2nd+ MTT, NEVER adjacent
+    const mttList = pool.filter(s => s.isDisruptive).sort((a, b) => {
+      if (a.isMyopia !== b.isMyopia) return a.isMyopia ? -1 : 1;
+      return a.height - b.height;
+    });
+
+    const mttDesks = [];
+    let lastMttSeatSide = 1; // so first prefers side 0
+
+    mttList.forEach(mtt => {
+      // Find lowest desk d with an open active seat and NO MTT already in that desk
+      let placed = false;
+      for (let d = 0; d < 6; d++) {
+        const hasMttHere = (grid[d][0] && grid[d][0].isDisruptive) || (grid[d][1] && grid[d][1].isDisruptive);
+        if (hasMttHere) continue;
+        // Prefer opposite side from previous desk's MTT (diagonal staggering)
+        const prefSide = 1 - lastMttSeatSide;
+        const altSide = lastMttSeatSide;
+        let chosenS = -1;
+        if (isActive[d][prefSide] && !grid[d][prefSide]) chosenS = prefSide;
+        else if (isActive[d][altSide] && !grid[d][altSide]) chosenS = altSide;
+        if (chosenS !== -1) {
+          grid[d][chosenS] = mtt;
+          removeFromPool(mtt);
+          lastMttSeatSide = chosenS;
+          mttDesks.push({ d, mttSide: chosenS, partnerSide: 1 - chosenS, mtt });
+          placed = true;
+          break;
+        }
+      }
+      // Edge case fallback (only if >6 MTT in one group — practically impossible)
+      if (!placed) {
+        for (let d = 0; d < 6 && !placed; d++) {
+          for (let s = 0; s < 2 && !placed; s++) {
+            if (isActive[d][s] && !grid[d][s]) {
+              grid[d][s] = mtt;
+              removeFromPool(mtt);
+              placed = true;
+            }
+          }
+        }
+      }
+    });
+
+    // TIER 3b: Smart Pairing for each MTT desk (prefer Officer / well-behaved with close height)
+    mttDesks.forEach(info => {
+      const { d, partnerSide, mtt } = info;
+      if (!isActive[d][partnerSide] || grid[d][partnerSide]) return;
+
+      const nonMttCandidates = pool.filter(s => !s.isDisruptive);
+      if (!nonMttCandidates.length) return;
+
+      // Count open seats in front zone (Desks 0..2) vs remaining myopia students
+      let openFrontSlots = 0;
+      for (let fd = 0; fd <= 2; fd++) {
+        for (let fs = 0; fs < 2; fs++) {
+          if (isActive[fd][fs] && !grid[fd][fs]) openFrontSlots++;
+        }
+      }
+      const remMyopiaCount = nonMttCandidates.filter(s => s.isMyopia).length;
+      const myopiaTight = (d <= 2 && remMyopiaCount >= openFrontSlots);
+      const minPoolHeight = Math.min(...nonMttCandidates.map(s => s.height));
+
+      let bestCand = null;
+      let bestScore = -1e9;
+      nonMttCandidates.forEach(cand => {
+        let score = 0;
+        if (myopiaTight && cand.isMyopia) score += 200;
+        else if (d <= 2 && cand.isMyopia) score += 30;
+        else if (d > 2 && cand.isMyopia) score -= 200; // keep myopia in front 3 desks
+
+        if (cand.isOfficer) score += 45;
+        score -= Math.abs(cand.height - mtt.height) * 1.4;
+        if (d === 0) score -= (cand.height - minPoolHeight) * 0.9; // avoid putting very tall student in Desk 1
+        if (score > bestScore) {
+          bestScore = score;
+          bestCand = cand;
+        }
+      });
+
+      if (bestCand) {
+        grid[d][partnerSide] = bestCand;
+        removeFromPool(bestCand);
+      }
+    });
+
+    // TIER 4 & 5: Front Zone (Desks 0..2) Myopia Protection + Smooth Height Integration
+    const frontSlots = [];
+    const backSlots = [];
+    for (let d = 0; d < 6; d++) {
+      for (let s = 0; s < 2; s++) {
+        if (isActive[d][s] && !grid[d][s]) {
+          if (d <= 2) frontSlots.push({ d, s });
+          else backSlots.push({ d, s });
+        }
+      }
+    }
+
+    const remMyopia = pool.filter(s => s.isMyopia).sort((a, b) => a.height - b.height);
+    const remNormal = pool.filter(s => !s.isMyopia).sort((a, b) => a.height - b.height);
+
+    // Select who sits in Front Zone (Desks 1-3):
+    // Take as many Myopia students as fit in frontSlots (shortest first),
+    // then top up with shortest Normal students.
+    const frontGroup = [];
+    const backGroup = [];
+
+    if (remMyopia.length <= frontSlots.length) {
+      frontGroup.push(...remMyopia);
+      const needNormal = frontSlots.length - frontGroup.length;
+      frontGroup.push(...remNormal.slice(0, needNormal));
+      backGroup.push(...remNormal.slice(needNormal));
+    } else {
+      // Rare overflow: >6 myopia students in one group -> tallest myopia spills to Desk 4
+      frontGroup.push(...remMyopia.slice(0, frontSlots.length));
+      backGroup.push(...remMyopia.slice(frontSlots.length));
+      backGroup.push(...remNormal);
+    }
+
+    // Sort frontGroup ascending by height so tall myopic students land in Desk 3 (not Desk 1!)
+    frontGroup.sort((a, b) => a.height - b.height);
+    frontSlots.forEach((slot, idx) => {
+      if (frontGroup[idx]) grid[slot.d][slot.s] = frontGroup[idx];
+    });
+
+    // Sort backGroup: any overflow myopia first (Desk 4), then strictly ascending by height
+    backGroup.sort((a, b) => {
+      if (a.isMyopia !== b.isMyopia) return a.isMyopia ? -1 : 1;
+      return a.height - b.height;
+    });
+    backSlots.forEach((slot, idx) => {
+      if (backGroup[idx]) grid[slot.d][slot.s] = backGroup[idx];
+    });
+
+    // Store IDs into newGroups
+    for (let d = 0; d < 6; d++) {
+      for (let s = 0; s < 2; s++) {
+        newGroups[g][d][s] = grid[d][s] ? grid[d][s].id : null;
+      }
+    }
+  }
+
+  state.groups = newGroups;
+  selectedSeat = null;
+  saveState();
+  renderAll();
+  showToast('✨ Đã xếp sơ đồ tối ưu theo Tháp 5 tầng luật!');
+}
+
+function clearPinsAndRearrange() {
+  runAutoArrange(true);
+}
+
+// ==================== PEDAGOGICAL AUDITOR & HEALTH SCORE ====================
+function evaluateSeatingHealth() {
+  const alerts = [];
+  const seatFlags = {}; // key "g-d-s" -> 'danger' | 'warn'
+  const deskFlags = {}; // key "g-d" -> 'danger'
+
+  let totalMyopia = 0, myopiaOk = 0;
+  let totalMtt = 0, mttSeparated = 0, mttFrontCount = 0;
+  let heightPairsTotal = 0, heightPairsOk = 0;
+  let ttTotal = 0, ttOk = 0;
+
+  const rowHeightSums = [0,0,0,0,0,0];
+  const rowHeightCounts = [0,0,0,0,0,0];
+
+  for (let g = 0; g < 4; g++) {
+    let prevDeskAvg = null;
+    for (let d = 0; d < 6; d++) {
+      const s0 = getStudentById(state.groups[g][d][0]);
+      const s1 = getStudentById(state.groups[g][d][1]);
+      const pair = [s0, s1].filter(Boolean);
+
+      // Check 2 MTT side-by-side (HARD RULE VIOLATION)
+      if (s0 && s1 && s0.isDisruptive && s1.isDisruptive) {
+        deskFlags[`${g}-${d}`] = 'danger';
+        seatFlags[`${g}-${d}-0`] = 'danger';
+        seatFlags[`${g}-${d}-1`] = 'danger';
+        alerts.push({
+          type: 'danger',
+          deskKey: `${g}-${d}`,
+          text: `2 HS mất trật tự ngồi cạnh nhau: ${formatStudentName(s0.name, true)} & ${formatStudentName(s1.name, true)} (Tổ ${g+1} - Bàn ${d+1})`
+        });
+      }
+
+      pair.forEach((st, idxInPair) => {
+        const sIdx = (st === s0) ? 0 : 1;
+        rowHeightSums[d] += st.height;
+        rowHeightCounts[d]++;
+
+        // TT1-TT4 check
+        if (st.lockedGroup) {
+          ttTotal++;
+          if (st.lockedGroup === g + 1) ttOk++;
+          else {
+            seatFlags[`${g}-${d}-${sIdx}`] = 'danger';
+            alerts.push({
+              type: 'danger',
+              deskKey: `${g}-${d}`,
+              text: `Tổ trưởng ${st.role} (${formatStudentName(st.name, true)}) đang ngồi sai sang Tổ ${g+1}`
+            });
+          }
+        }
+
+        // Myopia check (Desks 0..2 = Bàn 1..3)
+        if (st.isMyopia) {
+          totalMyopia++;
+          if (d <= 2) myopiaOk++;
+          else {
+            if (!seatFlags[`${g}-${d}-${sIdx}`]) seatFlags[`${g}-${d}-${sIdx}`] = 'warn';
+            alerts.push({
+              type: 'warn',
+              deskKey: `${g}-${d}`,
+              text: `HS cận thị ngồi xa bảng: ${formatStudentName(st.name, true)} (Tổ ${g+1} - Bàn ${d+1})`
+            });
+          }
+        }
+
+        // MTT check
+        if (st.isDisruptive) {
+          totalMtt++;
+          const other = sIdx === 0 ? s1 : s0;
+          if (!other || !other.isDisruptive) mttSeparated++;
+          if (d <= 1) mttFrontCount++;
+        }
+      });
+
+      // Height progression check (front desk <= back desk, tolerance +4cm for myopia/MTT)
+      if (pair.length > 0) {
+        const curAvg = pair.reduce((acc, x) => acc + x.height, 0) / pair.length;
+        if (prevDeskAvg !== null) {
+          heightPairsTotal++;
+          if (prevDeskAvg <= curAvg + 4) {
+            heightPairsOk++;
+          } else if (prevDeskAvg - curAvg >= 12) {
+            alerts.push({
+              type: 'info',
+              deskKey: `${g}-${d}`,
+              text: `Chênh chiều cao lớn tại Tổ ${g+1} (Bàn ${d} cao hơn Bàn ${d+1} là ${Math.round(prevDeskAvg - curAvg)}cm)`
+            });
+          }
+        }
+        prevDeskAvg = curAvg;
+      }
+    }
+  }
+
+  const myopiaPct = totalMyopia ? Math.round((myopiaOk / totalMyopia) * 100) : 100;
+  const mttSepPct = totalMtt ? Math.round((mttSeparated / totalMtt) * 100) : 100;
+  const mttFrontPct = totalMtt ? Math.round((mttFrontCount / totalMtt) * 100) : 100;
+  const mttScorePct = totalMtt ? Math.round(mttSepPct * 0.75 + mttFrontPct * 0.25) : 100;
+  const heightPct = heightPairsTotal ? Math.round((heightPairsOk / heightPairsTotal) * 100) : 100;
+  const ttPct = ttTotal ? Math.round((ttOk / ttTotal) * 100) : 100;
+
+  const totalScore = state.students.length
+    ? Math.round(myopiaPct * 0.30 + mttScorePct * 0.35 + heightPct * 0.25 + ttPct * 0.10)
+    : 0;
+
+  const rowAvgHeights = rowHeightSums.map((sum, idx) =>
+    rowHeightCounts[idx] ? (sum / rowHeightCounts[idx]).toFixed(1) : '—'
+  );
+
+  return {
+    totalScore,
+    totalMyopia, myopiaOk, myopiaPct,
+    totalMtt, mttSeparated, mttFrontCount, mttSepPct,
+    heightPct, heightPairsOk, heightPairsTotal,
+    ttTotal, ttOk, ttPct,
+    alerts, seatFlags, deskFlags, rowAvgHeights
+  };
+}
+
+// ==================== RENDER ENGINE ====================
+function getToIdxForDay(dayIdx) {
+  // dayIdx: 0 = Dãy 1 (sát cửa), 1 = Dãy 2, 2 = Dãy 3, 3 = Dãy 4
+  // Đợt 1 (cycle=1, shift=0): Dãy 1=Tổ 1, Dãy 2=Tổ 2, Dãy 3=Tổ 3, Dãy 4=Tổ 4
+  // Đợt 2 (cycle=2, shift=1): Tổ 1->Dãy 2, Tổ 2->Dãy 3, Tổ 3->Dãy 4, Tổ 4->Dãy 1
+  const shift = ((state.cycle - 1) % 4 + 4) % 4;
+  return (dayIdx - shift + 4) % 4;
+}
+
+function renderAll() {
+  const isTeacher = state.viewMode === 'teacher';
+  const useShort = document.getElementById('chkShortName').checked;
+  const evalData = evaluateSeatingHealth();
+
+  // Sync body classes
+  document.body.classList.toggle('mode-public', state.displayMode === 'public');
+  document.body.classList.toggle('show-dots', state.showDots);
+  document.getElementById('chkDiscreetDots').checked = state.showDots;
+
+  // Update buttons & cycle label
+  const weekStart = (state.cycle - 1) * 2 + 1;
+  const weekEnd = weekStart + 1;
+  document.getElementById('cycleLabel').textContent = `Đợt ${state.cycle} (Tuần ${weekStart}–${weekEnd})`;
+  document.getElementById('btnFlipView').textContent = isTeacher ? '🔄 Lật góc nhìn (GV)' : '🔄 Lật góc nhìn (HS)';
+  document.getElementById('btnDisplayMode').textContent = state.displayMode === 'admin' ? '👁️ Chế độ: Quản trị' : '👁️ Chế độ: Công khai';
+  document.getElementById('btnDisplayMode').classList.toggle('btn-active', state.displayMode === 'public');
+
+  const viewBadge = document.getElementById('viewBadge');
+  if (isTeacher) {
+    viewBadge.textContent = '👁️ GÓC NHÌN GIÁO VIÊN (Đứng bục giảng nhìn xuống lớp • Dãy 1 sát cửa bên phải)';
+    viewBadge.classList.remove('student-view');
+  } else {
+    viewBadge.textContent = '🎓 GÓC NHÌN HỌC SINH (Từ cuối lớp nhìn lên bảng • Dãy 1 sát cửa bên trái)';
+    viewBadge.classList.add('student-view');
+  }
+
+  // Update Health Dashboard
+  if (!state.students.length) {
+    document.getElementById('statTotalScore').textContent = '--';
+    document.getElementById('statTotalScore').className = '';
+    document.getElementById('statSummaryText').textContent = 'Chưa nạp danh sách lớp';
+    document.getElementById('statMyopia').textContent = '--';
+    document.getElementById('statMtt').textContent = '--';
+    document.getElementById('statHeight').textContent = '--';
+    document.getElementById('statGroup').textContent = '--';
+  } else {
+    const scoreEl = document.getElementById('statTotalScore');
+    scoreEl.textContent = evalData.totalScore;
+    scoreEl.className = evalData.totalScore >= 90 ? 'score-good' : (evalData.totalScore >= 75 ? 'score-mid' : 'score-bad');
+    document.getElementById('statSummaryText').textContent =
+      evalData.totalScore >= 90 ? 'Sơ đồ rất tối ưu, an toàn sư phạm' :
+      evalData.totalScore >= 75 ? 'Khá tốt, nên xem các lưu ý bên dưới' : 'Cần điều chỉnh các mục cảnh báo đỏ';
+
+    document.getElementById('statMyopia').textContent = `${evalData.myopiaOk}/${evalData.totalMyopia} (${evalData.myopiaPct}%)`;
+    document.getElementById('statMtt').textContent = `${evalData.mttSeparated}/${evalData.totalMtt} (${evalData.mttSepPct}%)`;
+    document.getElementById('statMttSub').textContent = `${evalData.mttFrontCount}/${evalData.totalMtt} HS ngồi Bàn 1–2`;
+    document.getElementById('statHeight').textContent = `${evalData.heightPct}%`;
+    document.getElementById('statGroup').textContent = `${evalData.ttOk}/${evalData.ttTotal} TT chuẩn`;
+    document.getElementById('statGroupSub').textContent = `Tổng ${state.students.length} HS / 48 chỗ`;
+  }
+
+  // Render Alerts Banner (only shown in Admin mode)
+  const banner = document.getElementById('alertBanner');
+  if (state.displayMode === 'admin' && evalData.alerts.length > 0) {
+    banner.style.display = 'block';
+    const hasDanger = evalData.alerts.some(a => a.type === 'danger');
+    banner.classList.toggle('has-danger', hasDanger);
+    document.getElementById('alertList').innerHTML = evalData.alerts.map(a => `
+      <span class="alert-chip ${a.type}" onclick="highlightDesk('${a.deskKey}')">
+        ${a.type === 'danger' ? '🚨' : a.type === 'warn' ? '⚠️' : 'ℹ️'} ${escapeHtml(a.text)}
+      </span>
+    `).join('');
+  } else {
+    banner.style.display = 'none';
+  }
+
+  // Build Classroom Geometry (Exact 180-degree physical flip!)
+  // Teacher view: Columns left->right = Dãy 4, Dãy 3, Dãy 2, Dãy 1; Desks top->bottom = Bàn 6..Bàn 1; Seats left->right = [0, 1]; Front bar at BOTTOM: [Bàn GV | Bảng | Cửa vào]
+  // Student view: Columns left->right = Dãy 1, Dãy 2, Dãy 3, Dãy 4; Desks top->bottom = Bàn 1..Bàn 6; Seats left->right = [1, 0]; Front bar at TOP: [Cửa vào | Bảng | Bàn GV]
+  const dayOrder = isTeacher ? [3, 2, 1, 0] : [0, 1, 2, 3];
+  const deskOrder = isTeacher ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5];
+  const seatOrder = isTeacher ? [0, 1] : [1, 0];
+
+  const frontBarHtml = isTeacher ? `
+    <div class="front-bar">
+      <div class="front-item teacher-desk">👩‍🏫 BÀN GIÁO VIÊN</div>
+      <div class="front-item blackboard">BẢNG VIẾT</div>
+      <div class="front-item door-box">CỬA VÀO 🚪</div>
+    </div>
+  ` : `
+    <div class="front-bar">
+      <div class="front-item door-box">🚪 CỬA VÀO</div>
+      <div class="front-item blackboard">BẢNG VIẾT</div>
+      <div class="front-item teacher-desk">BÀN GIÁO VIÊN 👨‍🏫</div>
+    </div>
+  `;
+
+  let colsHtml = '<div class="columns-grid">';
+  dayOrder.forEach(dayIdx => {
+    const toIdx = getToIdxForDay(dayIdx);
+    const toNum = toIdx + 1;
+    const dayNum = dayIdx + 1;
+
+    let colHtml = `<div class="day-col">`;
+    const headerBlock = `
+      <div class="col-header to-${toNum}">
+        <span>TỔ ${toNum}</span>
+        <span class="day-tag">Dãy ${dayNum}${dayNum === 1 ? ' • Sát cửa' : ''}</span>
+      </div>
+    `;
+    if (isTeacher) colHtml += headerBlock;
+
+    deskOrder.forEach(deskIdx => {
+      const deskKey = `${toIdx}-${deskIdx}`;
+      const isDeskDanger = evalData.deskFlags[deskKey] === 'danger';
+      colHtml += `
+        <div class="desk-row ${isDeskDanger ? 'desk-danger' : ''}" id="desk-${deskKey}">
+          <div class="desk-label">
+            <span>Bàn ${deskIdx + 1}</span>
+            ${deskIdx <= 2 ? '<span class="zone-tag">Vùng ưu tiên cận</span>' : ''}
+          </div>
+          <div class="desk-seats">
+      `;
+
+      seatOrder.forEach(seatIdx => {
+        const sid = state.groups[toIdx][deskIdx][seatIdx];
+        const st = getStudentById(sid);
+        const isSel = selectedSeat && selectedSeat.groupIdx === toIdx && selectedSeat.deskIdx === deskIdx && selectedSeat.seatIdx === seatIdx;
+        const flag = evalData.seatFlags[`${toIdx}-${deskIdx}-${seatIdx}`] || '';
+
+        if (!st) {
+          colHtml += `
+            <div class="seat-card empty-seat ${isSel ? 'selected' : ''}"
+                 draggable="false"
+                 onclick="handleSeatClick(${toIdx}, ${deskIdx}, ${seatIdx})"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event, ${toIdx}, ${deskIdx}, ${seatIdx})">
+              Trống
+            </div>
+          `;
+        } else {
+          const displayName = formatStudentName(st.name, useShort);
+          const isTT = /^TT[1-4]$/.test(st.roleUpper);
+          const roleHtml = st.role
+            ? `<span class="role-badge ${isTT ? 'role-tt' : ''}">${escapeHtml(st.role)}</span>`
+            : '';
+          const tooltipParts = [
+            `Họ tên: ${st.name}`,
+            st.role ? `Chức vụ: ${st.role}` : '',
+            `Chiều cao: ${st.height} cm${st.heightMissing ? ' (mặc định TB)' : ''}`,
+            st.isMyopia ? `Bệnh về mắt: ${st.eyeNote}` : '',
+            st.isDisruptive ? `Lưu ý nề nếp: ${st.disorderNote}` : ''
+          ].filter(Boolean).join('\n');
+
+          const dotsHtml = (st.isMyopia || st.isDisruptive) ? `
+            <div class="discreet-dots">
+              ${st.isMyopia ? '<span class="dot-indicator dot-eye"></span>' : ''}
+              ${st.isDisruptive ? '<span class="dot-indicator dot-mtt"></span>' : ''}
+            </div>
+          ` : '';
+
+          colHtml += `
+            <div class="seat-card ${isSel ? 'selected' : ''} ${flag === 'danger' ? 'seat-danger' : flag === 'warn' ? 'seat-warn' : ''} ${st.pinned ? 'is-pinned' : ''}"
+                 title="${escapeHtml(tooltipParts)}"
+                 draggable="true"
+                 onclick="handleSeatClick(${toIdx}, ${deskIdx}, ${seatIdx})"
+                 ondragstart="handleDragStart(event, ${toIdx}, ${deskIdx}, ${seatIdx})"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event, ${toIdx}, ${deskIdx}, ${seatIdx})">
+              <button class="pin-btn" title="${st.pinned ? 'Bỏ ghim vị trí' : 'Ghim cố định vị trí này'}" onclick="togglePin(event, '${st.id}')">${st.pinned ? '📌' : '📍'}</button>
+              ${dotsHtml}
+              <div class="seat-name-line">${escapeHtml(displayName)}${roleHtml}</div>
+              <div class="seat-meta">
+                <span class="meta-height">${st.height}cm</span>
+                ${st.isMyopia ? '<span class="tag-eye">👓 Cận</span>' : ''}
+                ${st.isDisruptive ? '<span class="tag-mtt">⚠️ MTT</span>' : ''}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      colHtml += `</div></div>`;
+    });
+
+    if (!isTeacher) colHtml += headerBlock;
+    colHtml += `</div>`;
+    colsHtml += colHtml;
+  });
+  colsHtml += '</div>';
+
+  document.getElementById('classroomBoard').innerHTML = isTeacher
+    ? colsHtml + frontBarHtml
+    : frontBarHtml + colsHtml;
+
+  document.getElementById('footerStats').textContent = `Sĩ số: ${state.students.length} / 48 chỗ • Trống: ${48 - state.students.length} chỗ`;
+
+  // Update Print Header & Footer strings
+  const schoolVal = document.getElementById('inputSchool').value.trim();
+  const classVal = document.getElementById('inputClass').value.trim();
+  const teacherVal = document.getElementById('inputTeacher').value.trim();
+  const dateVal = document.getElementById('inputDateRange').value.trim();
+
+  document.getElementById('printSchool').textContent = schoolVal ? schoolVal.toUpperCase() : 'TRƯỜNG: ........................................';
+  document.getElementById('printClass').textContent = classVal ? `LỚP: ${classVal}` : 'LỚP: ................';
+  document.getElementById('printCount').textContent = `Sĩ số: ${state.students.length}`;
+  document.getElementById('printTitle').textContent = `SƠ ĐỒ CHỖ NGỒI — ĐỢT ${state.cycle}`;
+  document.getElementById('printSubtitle').textContent =
+    `${isTeacher ? 'Góc nhìn Giáo viên (Đặt trên bàn GV)' : 'Góc nhìn Học sinh (Dán bảng tin lớp)'}` +
+    (dateVal ? ` • Áp dụng: ${dateVal}` : ' • Áp dụng từ ngày ..../.... đến ..../....');
+  document.getElementById('printTeacher').textContent = teacherVal ? `GVCN: ${teacherVal}` : 'GVCN: ..................................';
+  document.getElementById('printCycleInfo').textContent = `Chu kỳ luân phiên: Tuần ${weekStart}–${weekEnd}`;
+  document.getElementById('printDotLegend').textContent = state.showDots
+    ? 'Ký hiệu kín góc ô (dành cho GV): ● Xanh: Lưu ý thị lực   ● Cam: Lưu ý nề nếp'
+    : 'Bản công khai dán lớp học';
+}
+
+// ==================== INTERACTIONS (DRAG/DROP + TAP-TO-SWAP + PIN) ====================
+function swapSeats(a, b) {
+  if (a.groupIdx === b.groupIdx && a.deskIdx === b.deskIdx && a.seatIdx === b.seatIdx) return;
+  const tmp = state.groups[a.groupIdx][a.deskIdx][a.seatIdx];
+  state.groups[a.groupIdx][a.deskIdx][a.seatIdx] = state.groups[b.groupIdx][b.deskIdx][b.seatIdx];
+  state.groups[b.groupIdx][b.deskIdx][b.seatIdx] = tmp;
+  selectedSeat = null;
+  saveState();
+  renderAll();
+  showToast('🔄 Đã đổi chỗ ngồi!');
+}
+
+function handleSeatClick(g, d, s) {
+  if (!selectedSeat) {
+    // Do not start selecting from an empty seat unless swapping
+    if (!state.groups[g][d][s]) return;
+    selectedSeat = { groupIdx: g, deskIdx: d, seatIdx: s };
+    renderAll();
+  } else {
+    if (selectedSeat.groupIdx === g && selectedSeat.deskIdx === d && selectedSeat.seatIdx === s) {
+      selectedSeat = null;
+      renderAll();
+    } else {
+      swapSeats(selectedSeat, { groupIdx: g, deskIdx: d, seatIdx: s });
+    }
+  }
+}
+
+function handleDragStart(e, g, d, s) {
+  dragSource = { groupIdx: g, deskIdx: d, seatIdx: s };
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', JSON.stringify(dragSource));
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+}
+
+function handleDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function handleDrop(e, g, d, s) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragSource) {
+    swapSeats(dragSource, { groupIdx: g, deskIdx: d, seatIdx: s });
+    dragSource = null;
+  }
+}
+
+function togglePin(e, studentId) {
+  e.stopPropagation();
+  const st = getStudentById(studentId);
+  if (!st) return;
+  st.pinned = !st.pinned;
+  saveState();
+  renderAll();
+  showToast(st.pinned ? `📌 Đã ghim cố định ${formatStudentName(st.name, true)}` : `🔓 Đã bỏ ghim ${formatStudentName(st.name, true)}`);
+}
+
+function highlightDesk(deskKey) {
+  const el = document.getElementById('desk-' + deskKey);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('desk-pulse');
+  void el.offsetWidth;
+  el.classList.add('desk-pulse');
+}
+
+// ==================== CONTROLS ====================
+function changeCycle(delta) {
+  state.cycle = Math.max(1, state.cycle + delta);
+  saveState();
+  renderAll();
+  showToast(`🔁 Đã chuyển sang Đợt ${state.cycle} (luân phiên 4 tổ)`);
+}
+
+function toggleViewMode() {
+  state.viewMode = state.viewMode === 'teacher' ? 'student' : 'teacher';
+  // Smart pedagogical default: Student view turns off discreet dots for classroom board posting; Teacher view turns dots back on
+  state.showDots = (state.viewMode === 'teacher');
+  saveState();
+  renderAll();
+}
+
+function toggleDisplayMode() {
+  state.displayMode = state.displayMode === 'admin' ? 'public' : 'admin';
+  saveState();
+  renderAll();
+}
+
+function toggleDiscreetDots() {
+  state.showDots = document.getElementById('chkDiscreetDots').checked;
+  saveState();
+  renderAll();
+}
+
+function printSeatingMap() {
+  if (!state.students.length) {
+    showToast('Chưa có sơ đồ để in!');
+    return;
+  }
+  renderAll();
+  window.print();
+}
+
+// ==================== IMPORT / EXPORT / SAMPLE ====================
+function openImportModal() {
+  document.getElementById('importError').style.display = 'none';
+  document.getElementById('importModal').classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function switchImportTab(tab) {
+  document.getElementById('tabFile').classList.toggle('active', tab === 'file');
+  document.getElementById('tabPaste').classList.toggle('active', tab === 'paste');
+  document.getElementById('paneFile').style.display = tab === 'file' ? 'block' : 'none';
+  document.getElementById('panePaste').style.display = tab === 'paste' ? 'block' : 'none';
+  document.getElementById('importError').style.display = 'none';
+}
+
+function showImportError(msg) {
+  const el = document.getElementById('importError');
+  el.textContent = '❌ ' + msg;
+  el.style.display = 'block';
+}
+
+async function handleFileUpload(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  await processUploadedFile(file);
+}
+
+async function processUploadedFile(file) {
+  try {
+    let matrix;
+    if (/\.xlsx$/i.test(file.name)) {
+      const buf = await file.arrayBuffer();
+      matrix = await parseXlsxArrayBuffer(buf);
+    } else {
+      const text = await file.text();
+      matrix = parseDelimitedText(text);
+    }
+    const students = parseStudentsFromMatrix(matrix);
+    applyImportedStudents(students);
+    closeModal('importModal');
+  } catch (err) {
+    showImportError(err.message || 'Không thể đọc file này.');
+  }
+}
+
+function handlePasteImport() {
+  try {
+    const text = document.getElementById('pasteTextarea').value.trim();
+    if (!text) throw new Error('Vui lòng dán dữ liệu từ Excel vào ô trống.');
+    const matrix = parseDelimitedText(text);
+    const students = parseStudentsFromMatrix(matrix);
+    applyImportedStudents(students);
+    closeModal('importModal');
+  } catch (err) {
+    showImportError(err.message || 'Dữ liệu dán vào không hợp lệ.');
+  }
+}
+
+function applyImportedStudents(students) {
+  state.students = students;
+  state.groups = createEmptyGroups();
+  state.cycle = 1;
+  runAutoArrange(true);
+  showToast(`✅ Đã nạp ${students.length} học sinh và xếp chỗ tự động!`);
+}
+
+function downloadCsvTemplate() {
+  const header = 'STT,Họ và tên,Giới tính,Cân nặng,Chiều cao,Biết bơi,Bệnh về mắt,Tổ,Ghi chú mất trật tự,Chức vụ\n';
+  const rows = [
+    '1,Nguyễn Thị Minh Anh,Nữ,45,1.54,Có,Cận 1.5 độ,,,LT',
+    '2,Trần Hoàng Bảo,Nam,54,162,Có,,,Hay nói chuyện,',
+    '3,Phan Ngọc Khánh,Nữ,48,160,Có,,,,TT2',
+    '4,Bùi Minh Quân,Nam,58,169,Có,,,,TT1',
+    '5,Bùi Ngọc Thiên Ân,Nữ,48,161,Có,,,,TT3',
+    '6,Đặng Quốc Nam,Nam,61,173,Có,,,,TT4'
+  ].join('\n');
+  const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Mau_Danh_Sach_Lop.csv';
+  a.click();
+}
+
+function loadSampleData() {
+  const raw = [
+    ['STT','Họ và tên','Giới tính','Cân nặng','Chiều cao','Biết bơi','Bệnh về mắt','Tổ','Ghi chú mất trật tự','Chức vụ'],
+    [1,'Nguyễn Thị Minh Anh','Nữ',45,'1.54','Có','Cận 1.5 độ','','','LT'],
+    [2,'Trần Hoàng Bảo','Nam',54,162,'Có','','','Hay nói chuyện',''],
+    [3,'Lê Ngọc Bảo Châu','Nữ',43,152,'Không','Cận 2 độ','','',''],
+    [4,'Phạm Quốc Dũng','Nam',60,174,'Có','','','',''],
+    [5,'Võ Thị Thùy Dương','Nữ',47,158,'Không','','','',''],
+    [6,'Đặng Minh Đạt','Nam',58,169,'Có','Cận 1 độ','','Hay quay xuống',''],
+    [7,'Huỳnh Gia Hân','Nữ',44,155,'Có','','','','LPHT'],
+    [8,'Nguyễn Đức Hiếu','Nam',62,176,'Có','','','',''],
+    [9,'Trương Thị Kim Hoa','Nữ',46,156,'Không','Cận 2.5 độ','','',''],
+    [10,'Bùi Tuấn Huy','Nam',55,165,'Có','','','Mất tập trung',''],
+    [11,'Phan Ngọc Khánh','Nữ',48,160,'Có','','','','TT2'],
+    [12,'Đỗ Thanh Khôi','Nam',52,161,'Không','','','','TQ'],
+    [13,'Ngô Thị Mỹ Linh','Nữ',45,153,'Có','Cận nhẹ','','',''],
+    [14,'Dương Nhật Long','Nam',65,178,'Có','Cận 2 độ','','',''],
+    [15,'Lý Hoàng Minh','Nam',57,168,'Có','','','',''],
+    [16,'Vũ Thị Hồng Ngọc','Nữ',49,'1.59','Không','','','',''],
+    [17,'Nguyễn Tấn Phát','Nam',59,171,'Có','','','Nói chuyện riêng',''],
+    [18,'Trần Thị Phương Thảo','Nữ',46,157,'Có','','','','LPVTM'],
+    [19,'Lê Quang Phúc','Nam',61,175,'Có','','','',''],
+    [20,'Phạm Thị Quỳnh Như','Nữ',44,154,'Không','Cận 1.5 độ','','',''],
+    [21,'Võ Thành Sang','Nam',56,167,'Có','','','',''],
+    [22,'Đặng Thị Thanh Tâm','Nữ',47,158,'Có','','','',''],
+    [23,'Huỳnh Minh Tân','Nam',63,177,'Có','','','',''],
+    [24,'Nguyễn Thị Bảo Trâm','Nữ',45,156,'Không','','','',''],
+    [25,'Trương Quốc Thịnh','Nam',58,170,'Có','','','Hay chọc bạn',''],
+    [26,'Bùi Ngọc Thiên Ân','Nữ',48,161,'Có','','','','TT3'],
+    [27,'Phan Văn Tiến','Nam',60,172,'Có','','','',''],
+    [28,'Đỗ Thị Kim Tuyền','Nữ',46,157,'Có','Cận 1 độ','','',''],
+    [29,'Ngô Hoàng Trọng','Nam',55,166,'Có','','','','BT'],
+    [30,'Dương Thị Thu Uyên','Nữ',44,153,'Không','','','',''],
+    [31,'Lý Minh Vương','Nam',64,179,'Có','','','',''],
+    [32,'Vũ Thị Hải Yến','Nữ',47,159,'Có','','','',''],
+    [33,'Nguyễn Gia Bảo','Nam',53,163,'Có','','','Hay đùa giỡn',''],
+    [34,'Trần Ngọc Diệp','Nữ',45,155,'Không','Cận 2 độ','','',''],
+    [35,'Lê Hoàng Gia Huy','Nam',59,172,'Có','','','',''],
+    [36,'Phạm Minh Khang','Nam',56,166,'Có','','','',''],
+    [37,'Võ Thị Lan Anh','Nữ',48,160,'Có','','','',''],
+    [38,'Đặng Quốc Nam','Nam',61,173,'Có','','','','TT4'],
+    [39,'Huỳnh Thị Ngọc Hân','Nữ',43,151,'Không','','','',''],
+    [40,'Nguyễn Thành Nhân','Nam',57,168,'Có','','','Hay nói chuyện',''],
+    [41,'Trương Thị Phương Nhi','Nữ',46,158,'Có','Cận 1.5 độ','','',''],
+    [42,'Bùi Minh Quân','Nam',58,169,'Có','','','','TT1'],
+    [43,'Phan Thị Thu Thảo','Nữ',47,160,'Không','','','',''],
+    [44,'Đỗ Hoàng Việt','Nam',62,175,'Có','','','','']
+  ];
+  const students = parseStudentsFromMatrix(raw);
+  applyImportedStudents(students);
+}
+
+// ==================== SKKN QUANTITATIVE REPORT MODAL ====================
+function openReportModal() {
+  if (!state.students.length) {
+    showToast('Cần nạp danh sách lớp trước để xem thống kê minh chứng!');
+    return;
+  }
+  const ev = evaluateSeatingHealth();
+  const groupStats = [0, 1, 2, 3].map(g => {
+    const list = [];
+    for (let d = 0; d < 6; d++) {
+      for (let s = 0; s < 2; s++) {
+        const st = getStudentById(state.groups[g][d][s]);
+        if (st) list.push(st);
+      }
+    }
+    const avgH = list.length ? (list.reduce((a, b) => a + b.height, 0) / list.length).toFixed(1) : '—';
+    return {
+      to: g + 1,
+      count: list.length,
+      myopia: list.filter(x => x.isMyopia).length,
+      mtt: list.filter(x => x.isDisruptive).length,
+      officers: list.filter(x => x.isOfficer).length,
+      avgH
+    };
+  });
+
+  document.getElementById('reportContent').innerHTML = `
+    <p style="font-size:13px;color:#334155">Số liệu định lượng tự động phục vụ đánh giá hiệu quả sắp xếp sơ đồ lớp (có thể sao chép trực tiếp vào báo cáo SKKN):</p>
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Tiêu chí đánh giá</th>
+          <th>Kết quả đạt được</th>
+          <th>Tỉ lệ (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tổng điểm tối ưu sơ đồ (Seating Health Score)</td><td><strong>${ev.totalScore} / 100 điểm</strong></td><td><strong>${ev.totalScore}%</strong></td></tr>
+        <tr><td>Học sinh bệnh về mắt ngồi khu vực ưu tiên (Bàn 1–3)</td><td>${ev.myopiaOk} / ${ev.totalMyopia} học sinh</td><td>${ev.myopiaPct}%</td></tr>
+        <tr><td>Học sinh cần quản lý nề nếp được tách cặp hoàn toàn</td><td>${ev.mttSeparated} / ${ev.totalMtt} học sinh</td><td>${ev.mttSepPct}%</td></tr>
+        <tr><td>Học sinh cần quản lý nề nếp ngồi khu vực đầu dãy (Bàn 1–2)</td><td>${ev.mttFrontCount} / ${ev.totalMtt} học sinh</td><td>${ev.totalMtt ? Math.round(ev.mttFrontCount/ev.totalMtt*100) : 100}%</td></tr>
+        <tr><td>Độ hợp lý chiều cao giữa các bàn trước → bàn sau</td><td>${ev.heightPairsOk} / ${ev.heightPairsTotal} cặp bàn</td><td>${ev.heightPct}%</td></tr>
+        <tr><td>Tổ trưởng (TT1–TT4) đúng tổ quản lý</td><td>${ev.ttOk} / ${ev.ttTotal} tổ trưởng</td><td>${ev.ttPct}%</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-size:13.5px;margin-top:14px;color:var(--primary)">1. Cân bằng giữa 4 Tổ (Tổng sĩ số: ${state.students.length} HS)</h3>
+    <table class="report-table">
+      <thead>
+        <tr><th>Đơn vị</th><th>Sĩ số</th><th>Cận thị</th><th>Cần lưu ý nề nếp</th><th>Cán sự lớp</th><th>Chiều cao TB (cm)</th></tr>
+      </thead>
+      <tbody>
+        ${groupStats.map(r => `
+          <tr>
+            <td>Tổ ${r.to}</td><td>${r.count}</td><td>${r.myopia}</td><td>${r.mtt}</td><td>${r.officers}</td><td>${r.avgH}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+
+    <h3 style="font-size:13.5px;margin-top:14px;color:var(--primary)">2. Phân bố chiều cao trung bình từ Bàn 1 → Bàn 6 (cm)</h3>
+    <table class="report-table">
+      <thead>
+        <tr><th>Bàn 1</th><th>Bàn 2</th><th>Bàn 3</th><th>Bàn 4</th><th>Bàn 5</th><th>Bàn 6</th></tr>
+      </thead>
+      <tbody>
+        <tr>${ev.rowAvgHeights.map(v => `<td><strong>${v}</strong></td>`).join('')}</tr>
+      </tbody>
+    </table>
+  `;
+  document.getElementById('reportModal').classList.add('open');
+}
+
+function copyReportSummary() {
+  const ev = evaluateSeatingHealth();
+  const txt = [
+    `BÁO CÁO CHỈ SỐ TỐI ƯU SƠ ĐỒ CHỖ NGỒI (ĐỢT ${state.cycle})`,
+    `- Sĩ số lớp: ${state.students.length} HS / 48 chỗ ngồi`,
+    `- Điểm tối ưu tổng thể: ${ev.totalScore}/100`,
+    `- Học sinh bệnh về mắt ngồi Bàn 1–3: ${ev.myopiaOk}/${ev.totalMyopia} (${ev.myopiaPct}%)`,
+    `- Tách cặp học sinh cần lưu ý nề nếp: ${ev.mttSeparated}/${ev.totalMtt} (${ev.mttSepPct}%)`,
+    `- Độ hợp lý trật tự chiều cao (Bàn 1→6): ${ev.heightPct}%`,
+    `- Chiều cao TB theo dãy bàn (Bàn 1→6): ${ev.rowAvgHeights.join(' -> ')} cm`
+  ].join('\n');
+  navigator.clipboard.writeText(txt).then(() => showToast('📋 Đã chép số liệu định lượng vào bộ nhớ tạm!'));
+}
+
+// ==================== PERSISTENCE (LOCALSTORAGE + JSON BACKUP) ====================
+function saveState() {
+  state.school = document.getElementById('inputSchool').value;
+  state.className = document.getElementById('inputClass').value;
+  state.teacher = document.getElementById('inputTeacher').value;
+  state.dateRange = document.getElementById('inputDateRange').value;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.groups) && parsed.groups.length === 4) {
+        state = Object.assign(state, parsed);
+      }
+    }
+  } catch (e) {}
+  document.getElementById('inputSchool').value = state.school || '';
+  document.getElementById('inputClass').value = state.className || '';
+  document.getElementById('inputTeacher').value = state.teacher || '';
+  document.getElementById('inputDateRange').value = state.dateRange || '';
+}
+
+function exportBackupJSON() {
+  saveState();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const cls = (state.className || 'Lop').replace(/[^a-zA-Z0-9_-]/g, '');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SoDoChoNgoi_${cls}_Dot${state.cycle}.json`;
+  a.click();
+  showToast('💾 Đã tải file sao lưu (.json)');
+}
+
+function importBackupJSON(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !Array.isArray(parsed.students) || !Array.isArray(parsed.groups)) {
+        throw new Error('File JSON không đúng cấu trúc sơ đồ.');
+      }
+      state = Object.assign(state, parsed);
+      document.getElementById('inputSchool').value = state.school || '';
+      document.getElementById('inputClass').value = state.className || '';
+      document.getElementById('inputTeacher').value = state.teacher || '';
+      document.getElementById('inputDateRange').value = state.dateRange || '';
+      saveState();
+      renderAll();
+      showToast(`📂 Đã khôi phục sơ đồ (${state.students.length} HS • Đợt ${state.cycle})`);
+    } catch (e) {
+      showToast('❌ File sao lưu không hợp lệ!');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Drag & Drop File onto DropZone
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+    processUploadedFile(e.dataTransfer.files[0]);
+  }
+});
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(mb => {
+  mb.addEventListener('click', e => { if (e.target === mb) mb.classList.remove('open'); });
+});
+
+// Init
+loadState();
+renderAll();
+</script>
+</body>
+</html>
