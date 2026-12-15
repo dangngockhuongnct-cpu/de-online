@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đấu Trường Vật Lí Tương Tác Lớp Học</title>
+<style>
+:root{--primary:#1d4ed8;--primary-dark:#1e3a8a;--accent:#f59e0b;--success:#16a34a;--danger:#dc2626;--bg:#f1f5f9;--card:#fff;--surface:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#cbd5e1;--opt-bg:#fff;--opt-hover:#eff6ff;--banner-bg:linear-gradient(90deg,#eff6ff,#fef3c7);--banner-border:#93c5fd;--hint-bg:#fef9c3;--explain-bg:#f0fdf4;--scale:1;--stage-max:1120px}
+body.dark-mode{--primary:#3b82f6;--primary-dark:#0f172a;--accent:#fbbf24;--success:#22c55e;--danger:#ef4444;--bg:#0b1220;--card:#131c31;--surface:#1e293b;--text:#f8fafc;--muted:#cbd5e1;--border:#334155;--opt-bg:#1e293b;--opt-hover:#1e3a5f;--banner-bg:linear-gradient(90deg,#172554,#422006);--banner-border:#3b82f6;--hint-bg:#422006;--explain-bg:#052e16}
+body.tv-mode{--stage-max:97vw}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background .2s,color .2s}
+header{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+body.tv-mode header{padding:7px 16px}
+.brand h1{font-size:1.18rem;font-weight:800}.brand p{font-size:.84rem;opacity:.9;margin-top:2px}
+body.tv-mode .brand p{display:none}body.tv-mode .brand h1{font-size:1.08rem}
+.toolbar,.tv-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tv-strip{background:var(--card);border-bottom:1.5px solid var(--border);padding:7px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.zoom-pill{display:inline-flex;align-items:center;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.zoom-pill button{border:none;background:transparent;color:var(--text);font-weight:800;padding:5px 10px;cursor:pointer;font-size:.88rem}
+.zoom-pill button:hover{background:var(--opt-hover)}
+.zoom-pill span{padding:0 8px;font-weight:700;font-size:.85rem;color:var(--primary);border-left:1px solid var(--border);border-right:1px solid var(--border);cursor:pointer}
+.btn{border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;transition:.14s;font-size:.88rem;display:inline-flex;align-items:center;gap:5px;user-select:none}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.06)}.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+.btn-light{background:#fff;color:#1e3a8a}.btn-accent{background:var(--accent);color:#111827}.btn-success{background:var(--success);color:#fff}.btn-danger{background:var(--danger);color:#fff}.btn-primary{background:var(--primary);color:#fff}.btn-outline{background:var(--surface);border:1.5px solid var(--border);color:var(--text)}
+.btn-active{background:var(--primary)!important;color:#fff!important;border-color:var(--primary)!important}.btn-warn-active{background:var(--accent)!important;color:#111827!important;border-color:var(--accent)!important}
+.team-bar{background:var(--card);border-bottom:1.5px solid var(--border);padding:8px 16px;display:none;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.team-bar.active{display:flex}
+.team-card{border:2px solid var(--border);border-radius:10px;padding:6px 14px;min-width:145px;text-align:center;cursor:pointer;transition:.18s;background:var(--surface)}
+.team-card.selected{border-color:var(--accent);background:rgba(245,158,11,.16);box-shadow:0 0 0 3px rgba(245,158,11,.28)}
+.team-name{font-weight:800;font-size:calc(.95rem * min(var(--scale),1.35));color:var(--primary)}body.dark-mode .team-name{color:#93c5fd}
+.team-score{font-size:calc(1.35rem * min(var(--scale),1.35));font-weight:900;color:var(--success);margin:2px 0}
+.team-adj button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:5px;padding:2px 8px;font-size:.8rem;font-weight:700;cursor:pointer;margin:0 2px}
+.qr-bar{background:linear-gradient(90deg,#1e3a8a,#0369a1);color:#fff;padding:8px 16px;display:none;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:1.5px solid #0284c7}
+.qr-bar.active{display:flex}
+.qr-pill{background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px;font-weight:800;font-size:.94rem;cursor:pointer}
+.qr-count{background:#facc15;color:#111827;padding:5px 14px;border-radius:999px;font-weight:900;font-size:1.02rem}
+main{max-width:var(--stage-max);width:100%;margin:14px auto;padding:0 14px;flex:1;transition:max-width .2s}body.tv-mode main{margin:10px auto;padding:0 10px}
+.card{background:var(--card);border-radius:14px;padding:20px 24px;box-shadow:0 4px 18px rgba(15,23,42,.08);margin-bottom:14px;border:1px solid var(--border)}body.tv-mode .card{padding:18px 26px}
+.active-student-banner{background:var(--banner-bg);border:1.5px solid var(--banner-border);border-radius:10px;padding:9px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.student-badge{font-size:calc(1.08rem * var(--scale));font-weight:800;color:var(--primary-dark)}body.dark-mode .student-badge{color:#fde68a}body.tv-mode .student-badge{font-size:calc(1.28rem * var(--scale))}
+.q-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px;margin-bottom:6px}
+.q-counter{font-size:calc(1.12rem * var(--scale));font-weight:800}body.tv-mode .q-counter{font-size:calc(1.32rem * var(--scale))}
+.tag{padding:4px 11px;border-radius:999px;font-size:calc(.84rem * min(var(--scale),1.35));font-weight:800;text-transform:uppercase}
+.tag-level{background:#dbeafe;color:#1e40af}.tag-type{background:#f3e8ff;color:#6b21a8}body.dark-mode .tag-level{background:#1e3a8a;color:#bfdbfe}body.dark-mode .tag-type{background:#4c1d95;color:#e9d5ff}
+.timer-box{display:flex;align-items:center;gap:8px;font-weight:900;font-size:calc(1.2rem * var(--scale));color:var(--danger)}body.tv-mode .timer-box{font-size:calc(1.45rem * var(--scale))}
+.timer-bar-wrap{width:100%;height:9px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.timer-bar-fill{height:100%;width:100%;background:var(--success);transition:width .35s linear,background .3s}
+.timer-bar-fill.warn{background:var(--accent)}.timer-bar-fill.crit{background:var(--danger);animation:pulseBar .6s infinite alternate}
+@keyframes pulseBar{from{opacity:1}to{opacity:.45}}
+.q-text{font-size:calc(1.26rem * var(--scale));line-height:1.62;margin-bottom:16px;font-weight:600}body.tv-mode .q-text{font-size:calc(1.75rem * var(--scale));line-height:1.5;margin-bottom:18px}
+.svg-box{text-align:center;margin:14px 0 18px}.svg-box:empty{display:none}
+.svg-wrap{display:inline-block;background:#fff;border:2px solid var(--border);border-radius:12px;padding:10px 14px;cursor:zoom-in;max-width:100%;transition:.2s}
+.svg-wrap:hover{box-shadow:0 6px 20px rgba(29,78,216,.22);border-color:var(--primary)}
+.svg-wrap svg{display:block;width:auto;height:auto;max-width:100%;max-height:330px;min-height:200px}body.tv-mode .svg-wrap svg{max-height:40vh;min-height:240px}
+.svg-zoom-hint{font-size:.78rem;font-weight:700;color:#1d4ed8;margin-top:6px;display:block}
+.math-expr{font-family:Cambria,'Times New Roman',serif;font-style:normal;display:inline}.math-expr i{font-style:italic}.m-rm{font-style:normal!important}
+.m-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.1;font-size:.92em}
+.m-num{border-bottom:1.6px solid currentColor;padding:0 4px 2px;text-align:center}.m-den{padding:2px 4px 0;text-align:center}
+.m-over{display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.05}
+.m-vec{display:inline-block;position:relative;padding-top:.25em}.m-vec::before{content:"→";position:absolute;top:-.45em;left:50%;transform:translateX(-50%);font-size:.72em;font-style:normal}
+.m-sqrt{display:inline-flex;align-items:stretch}.m-rad{font-style:normal;font-weight:700;margin-right:1px}.m-rad-body{border-top:1.6px solid currentColor;padding:0 3px}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.options-grid{grid-template-columns:1fr}}
+.opt-btn{text-align:left;padding:14px 18px;border:2.5px solid var(--border);border-radius:12px;background:var(--opt-bg);color:var(--text);font-size:calc(1.12rem * var(--scale));cursor:pointer;transition:.15s;line-height:1.48;display:flex;align-items:flex-start;gap:12px}
+body.tv-mode .opt-btn{font-size:calc(1.52rem * var(--scale));padding:16px 20px;border-radius:14px}
+.opt-btn:hover:not(:disabled){border-color:var(--primary);background:var(--opt-hover)}
+.opt-letter{flex-shrink:0;min-width:1.9em;height:1.9em;border-radius:8px;background:var(--primary);color:#fff;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.opt-btn.pending{border-color:var(--accent);background:rgba(245,158,11,.18);box-shadow:0 0 0 3px rgba(245,158,11,.28)}.opt-btn.pending .opt-letter{background:var(--accent);color:#111827}
+.opt-btn.correct{border-color:var(--success);background:#dcfce7;color:#14532d;font-weight:700}.opt-btn.correct .opt-letter{background:var(--success);color:#fff}body.dark-mode .opt-btn.correct{background:#14532d;color:#dcfce7}
+.opt-btn.wrong{border-color:var(--danger);background:#fee2e2;color:#7f1d1d}.opt-btn.wrong .opt-letter{background:var(--danger);color:#fff}body.dark-mode .opt-btn.wrong{background:#7f1d1d;color:#fee2e2}
+.short-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.short-input{font-size:calc(1.35rem * var(--scale));font-weight:800;padding:12px 16px;border:2.5px solid var(--primary);border-radius:10px;width:220px;text-align:center;background:var(--opt-bg);color:var(--text)}body.tv-mode .short-input{font-size:calc(1.65rem * var(--scale));width:260px}
+.inline-action-bar{margin-top:14px;padding:12px 16px;border-radius:10px;display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:calc(1rem * var(--scale));font-weight:700}
+.reveal-bar{background:rgba(245,158,11,.18);border:2px solid var(--accent)}.steal-bar{background:rgba(220,38,38,.12);border:2px solid var(--danger)}
+.analytics-box{margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--surface);border:2px solid var(--primary);display:none}
+.analytics-title{font-weight:800;font-size:calc(1.02rem * var(--scale));color:var(--primary);margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}body.dark-mode .analytics-title{color:#93c5fd}
+.bar-row{display:grid;grid-template-columns:125px 1fr 95px;align-items:center;gap:10px;margin-bottom:8px;font-weight:700;font-size:calc(.96rem * var(--scale))}
+.bar-track{height:22px;background:var(--border);border-radius:8px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary);transition:width .45s ease;border-radius:8px}.bar-fill.is-ok{background:var(--success)}.bar-fill.is-trap{background:var(--danger)}
+.hint-box,.explain-box{margin-top:14px;padding:14px 18px;border-radius:10px;line-height:1.6;display:none;font-size:calc(1.06rem * var(--scale))}
+body.tv-mode .hint-box,body.tv-mode .explain-box{font-size:calc(1.32rem * var(--scale))}
+.hint-box{background:var(--hint-bg);border-left:5px solid var(--accent)}.explain-box{background:var(--explain-bg);border-left:5px solid var(--success)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;justify-content:center;align-items:center;z-index:1000;padding:16px}.modal-backdrop.open{display:flex}
+.modal{background:var(--card);color:var(--text);border-radius:16px;max-width:620px;width:100%;padding:22px;box-shadow:0 20px 45px rgba(0,0,0,.35);max-height:92vh;overflow-y:auto;border:1px solid var(--border)}
+.modal.stage-modal{max-width:820px}.modal.lightbox-modal{max-width:92vw;width:92vw;max-height:92vh;text-align:center;background:#fff;color:#0f172a}
+.modal h2{margin-bottom:10px;color:var(--primary)}body.dark-mode .modal h2{color:#93c5fd}.modal.lightbox-modal h2{color:#1e3a8a}
+.lobby-grid{display:grid;grid-template-columns:255px 1fr;gap:20px;align-items:start}@media(max-width:720px){.lobby-grid{grid-template-columns:1fr}}
+.qr-card-box{background:#fff;color:#0f172a;border-radius:14px;padding:14px;text-align:center;border:3px solid var(--primary)}
+.room-big{font-size:2.4rem;font-weight:900;letter-spacing:5px;color:#1d4ed8;margin:4px 0}
+#qrcode{display:flex;justify-content:center;margin:8px auto;padding:6px;background:#fff;border-radius:8px}
+.player-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;max-height:240px;overflow-y:auto}
+.p-chip{background:var(--surface);border:1.5px solid var(--primary);color:var(--text);padding:5px 11px;border-radius:999px;font-weight:700;font-size:.9rem}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0;text-align:center}@media(max-width:680px){.podium{grid-template-columns:1fr}}
+.podium-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:14px}
+.podium-1{border-color:#f59e0b;background:rgba(245,158,11,.15)}.podium-2{border-color:#94a3b8}.podium-3{border-color:#b45309}
+textarea.roster-area{width:100%;height:140px;border:1.5px solid var(--border);border-radius:10px;padding:10px;font-size:.93rem;margin:8px 0;background:var(--surface);color:var(--text)}
+.json-loader{margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--border)}
+.roulette-display{font-size:2.8rem;font-weight:900;text-align:center;color:var(--primary);background:var(--surface);border:4px dashed var(--primary);border-radius:16px;padding:34px 18px;margin:14px 0;min-height:145px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+body.dark-mode .roulette-display{color:#fde68a;border-color:var(--accent)}.roulette-sub{font-size:1.3rem;font-weight:700;color:var(--muted);margin-top:8px}
+.nav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin:14px 0}
+.nav-cell{padding:10px 0;border-radius:9px;border:2px solid var(--border);background:var(--surface);color:var(--text);font-weight:800;font-size:1rem;cursor:pointer;text-align:center}
+.nav-cell.current{border-color:var(--primary);box-shadow:0 0 0 3px rgba(59,130,246,.35)}.nav-cell.st-correct{background:#dcfce7;border-color:var(--success);color:#14532d}.nav-cell.st-wrong{background:#fee2e2;border-color:var(--danger);color:#7f1d1d}
+#lightboxContent svg{width:100%;max-width:82vw;height:auto;max-height:74vh;margin:0 auto;display:block}
+#drawCanvas{position:fixed;inset:0;z-index:900;pointer-events:none;touch-action:none}body.pen-active #drawCanvas{pointer-events:auto;cursor:crosshair}
+#penDock{position:fixed;bottom:18px;right:18px;z-index:950;background:rgba(15,23,42,.94);color:#fff;padding:10px 14px;border-radius:14px;display:none;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,.35);border:1.5px solid #475569}
+body.pen-active #penDock{display:flex;flex-wrap:wrap}.swatch{width:26px;height:26px;border-radius:50%;border:2.5px solid #fff;cursor:pointer}.swatch.active{transform:scale(1.2);box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+table.summary-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:calc(.98rem * var(--scale))}table.summary-table th,table.summary-table td{border:1px solid var(--border);padding:8px 12px;text-align:center}table.summary-table th{background:var(--surface)}
+.shortcut-hint{font-size:.84rem;color:var(--muted);line-height:1.5;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="drawCanvas"></canvas>
+<div id="penDock">
+  <span style="font-weight:800;font-size:.88rem">✏️ Bút bảng:</span>
+  <button class="swatch active" style="background:#ef4444" onclick="setPenColor('#ef4444',this)" title="Đỏ"></button>
+  <button class="swatch" style="background:#facc15" onclick="setPenColor('#facc15',this)" title="Vàng"></button>
+  <button class="swatch" style="background:#2563eb" onclick="setPenColor('#2563eb',this)" title="Xanh dương"></button>
+  <button class="swatch" style="background:#16a34a" onclick="setPenColor('#16a34a',this)" title="Xanh lá"></button>
+  <button class="btn btn-light" style="padding:4px 9px;font-size:.82rem" id="penSizeBtn" onclick="togglePenSize()">Nét: Vừa</button>
+  <button class="btn btn-accent" style="padding:4px 9px;font-size:.82rem" onclick="clearCanvas()">🧹 Xóa nét</button>
+  <button class="btn btn-danger" style="padding:4px 9px;font-size:.82rem" onclick="togglePenMode(false)">✖ Tắt bút</button>
+</div>
+<header>
+  <div class="brand"><h1 id="gameTitle">ĐẤU TRƯỜNG VẬT LÍ THPT</h1><p id="gameSubtitle">Tương tác trực tiếp trên lớp • Trình chiếu TV • Đấu trường QR</p></div>
+  <div class="toolbar">
+    <button class="btn btn-accent" id="qrArenaBtn" onclick="openQrLobby()">📡 Mở phòng QR</button>
+    <button class="btn btn-light" onclick="openRoulette()">🎯 Quay gọi tên</button>
+    <button class="btn btn-light" onclick="openClassModal()">📋 Lớp &amp; Tổ</button>
+    <button class="btn btn-light" id="toggleTeamBtn" onclick="toggleTeamMode()">🏆 Thi đua Tổ: TẮT</button>
+    <button class="btn btn-light" onclick="openNavModal()">🗂 Chọn câu</button>
+    <button class="btn btn-light" onclick="restartGame(true)">🔀 Tráo &amp; Chơi lại</button>
+  </div>
+</header>
+<div class="tv-strip">
+  <div class="tv-group">
+    <button class="btn btn-outline" id="tvModeBtn" onclick="toggleTvMode()">📺 Chế độ TV</button>
+    <div class="zoom-pill" title="Thu phóng cỡ chữ (- / +)"><button onclick="changeScale(-0.1)">A−</button><span id="zoomLabel" onclick="resetScale()" title="Về 100%">100%</span><button onclick="changeScale(0.1)">A+</button></div>
+    <button class="btn btn-outline" id="fsBtn" onclick="toggleFullscreen()">⛶ Toàn màn hình</button>
+    <button class="btn btn-outline" id="darkModeBtn" onclick="toggleDarkMode()">🌙 Chống chói</button>
+  </div>
+  <div class="tv-group">
+    <button class="btn btn-outline" id="penBtn" onclick="togglePenMode()">✏️ Bút bảng</button>
+    <button class="btn btn-outline" id="blindBtn" onclick="toggleBlindMode()">🙈 Chốt ẩn: TẮT</button>
+    <button class="btn btn-outline" id="muteBtn" onclick="toggleMute()">🔊 Loa: BẬT</button>
+  </div>
+</div>
+<div class="team-bar" id="teamBar"></div>
+<div class="qr-bar" id="qrBar">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="qr-pill" id="qrHudRoom" onclick="openQrLobby()" title="Bấm để mở lại mã QR">📡 Phòng: ----</span>
+    <span class="qr-pill" id="qrHudPlayers">👥 Sĩ số: 0 HS</span>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="qr-count" id="qrHudAnswered">📱 Đã chọn: 0 / 0 HS</span>
+    <button class="btn btn-accent" id="qrRevealBtn" onclick="revealQrQuestion()">👁 Chốt &amp; Công bố QR</button>
+    <button class="btn btn-light" onclick="showFinalSummary()">🏆 Bảng vàng QR</button>
+  </div>
+</div>
+<main>
+  <div class="card" id="quizScreen">
+    <div class="active-student-banner" id="studentBanner">
+      <div class="student-badge" id="currentStudentLabel">👤 Lượt trả lời: Cả lớp (Chưa quay gọi tên)</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span style="font-weight:800;color:var(--success);font-size:calc(1.02rem * var(--scale))" id="sessionScoreLabel">Điểm tiết học: 0</span>
+        <button class="btn btn-accent" onclick="openRoulette()">🎲 Gọi bạn khác</button>
+      </div>
+    </div>
+    <div class="q-meta">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="q-counter" id="qCounter">Câu 1 / 10</span><span class="tag tag-level" id="qLevel">Biết</span><span class="tag tag-type" id="qType">Trắc nghiệm</span></div>
+      <div class="timer-box"><span>⏱ <span id="timerText">30</span>s</span><button class="btn btn-primary" id="timerCtrlBtn" onclick="toggleTimer()">▶ Bắt đầu</button><button class="btn btn-outline" onclick="addTime(15)">+15s</button></div>
+    </div>
+    <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+    <div class="q-text" id="qText"></div>
+    <div class="svg-box" id="qSvg"></div>
+    <div id="answerArea"></div>
+    <div class="analytics-box" id="qrAnalyticsBox">
+      <div class="analytics-title"><span>📊 PHÂN TÍCH PHẢN HỒI CỦA CẢ LỚP (ĐIỂM MÙ KIẾN THỨC)</span><span id="qrAnalyticsSummary"></span></div>
+      <div id="qrAnalyticsBars"></div>
+    </div>
+    <div class="inline-action-bar reveal-bar" id="revealBar"><span>🙈 Đã ghi nhận phương án tạm. Cả lớp giơ thẻ xong bấm công bố:</span><button class="btn btn-success" onclick="revealBlindAnswer()">👁 Công bố đáp án</button></div>
+    <div class="inline-action-bar steal-bar" id="stealBar"><span id="stealMsg">⚠️ Chưa chính xác (còn 1 lượt bổ sung)!</span><div id="stealTeams" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div></div>
+    <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-outline" id="hint1Btn" onclick="showHint(1)">💡 Gợi ý 1 (Công thức)</button><button class="btn btn-outline" id="hint2Btn" onclick="showHint(2)" disabled>🧭 Gợi ý 2 (Hướng giải)</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-outline" id="prevBtn" onclick="prevQuestion()">⬅ Câu trước</button><button class="btn btn-success" id="nextBtn" onclick="nextQuestion()">Câu tiếp theo ➡</button></div>
+    </div>
+    <div class="hint-box" id="hintBox"></div>
+    <div class="explain-box" id="explainBox"></div>
+  </div>
+  <div class="card" id="resultScreen" style="display:none">
+    <h2 style="color:var(--primary);margin-bottom:10px">🏁 TỔNG KẾT TIẾT HỌC TƯƠNG TÁC</h2>
+    <p id="finalSummaryText" style="font-size:calc(1.12rem * var(--scale));margin-bottom:14px"></p>
+    <div id="qrPodiumBox"></div>
+    <div id="teamPodiumBox"></div>
+    <h3 style="margin-top:16px">📊 Phân tích kết quả theo mức độ tư duy</h3>
+    <table class="summary-table" id="levelStatsTable"></table>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+      <button class="btn btn-outline" onclick="backToQuiz()">⬅ Quay lại xem câu hỏi</button>
+      <button class="btn btn-success" onclick="copyReport()">📋 Sao chép báo cáo nhanh</button>
+      <button class="btn btn-accent" onclick="restartGame(true)">🔀 Tráo đề &amp; Chơi lại</button>
+    </div>
+  </div>
+</main>
+<div class="modal-backdrop" id="qrLobbyModal"><div class="modal stage-modal">
+  <h2>📡 Đấu Trường QR Thời Gian Thực (Tivi &amp; Điện Thoại)</h2>
+  <div class="lobby-grid">
+    <div class="qr-card-box">
+      <div style="font-weight:800;color:#475569;font-size:.86rem">QUÉT MÃ QR ĐỂ VÀO PHÒNG</div>
+      <div class="room-big" id="qrLobbyCode">----</div>
+      <div id="qrcode"></div>
+      <div style="font-size:.74rem;color:#64748b;word-break:break-all;margin-top:4px" id="qrLobbyUrlText"></div>
+    </div>
+    <div>
+      <p style="font-weight:800;font-size:1.05rem;color:var(--primary)">👥 Học sinh đã vào phòng (<span id="qrLobbyCount">0</span> em):</p>
+      <p style="font-size:.88rem;color:var(--muted);margin-top:3px">Học sinh quét QR bằng Camera/Zalo, nhập STT + Họ tên. Các em được đổi đáp án trước khi hết giờ; Dạng Đúng/Sai 4 ý chấm lũy tiến chuẩn THPT.</p>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <input type="text" id="qrClientBaseUrl" style="flex:1;min-width:190px;padding:6px 9px;border-radius:7px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:.82rem" onchange="updateQrLobbyCode()">
+        <button class="btn btn-outline" style="padding:5px 9px;font-size:.82rem" onclick="updateQrLobbyCode()">🔄 Cập nhật QR</button>
+      </div>
+      <div class="player-chips" id="qrPlayerChips"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-success" onclick="startQrMatch()">🚀 Bắt đầu thi đấu (Câu 1)</button>
+        <button class="btn btn-outline" onclick="closeModal('qrLobbyModal')">Ẩn cửa sổ QR</button>
+        <button class="btn btn-danger" onclick="stopQrArena()">🛑 Tắt chế độ QR</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+<div class="modal-backdrop" id="classModal"><div class="modal">
+  <h2>📋 Quản lý Lớp, Tổ &amp; Nạp bộ đề JSON</h2>
+  <p style="font-size:.9rem;color:var(--muted)">Dán danh sách học sinh (mỗi dòng 1 em, có thể ghi <b>Nguyễn Văn An - Tổ 1</b>):</p>
+  <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">
+    <label><b>Số tổ:</b> <select id="teamCountSelect" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)"><option value="2">2 Tổ</option><option value="3">3 Tổ</option><option value="4" selected>4 Tổ</option><option value="5">5 Tổ</option><option value="6">6 Tổ</option></select></label>
+    <label style="font-size:.92rem"><input type="checkbox" id="shuffleOnStart" checked> Tự tráo câu hỏi &amp; đáp án</label>
+  </div>
+  <textarea class="roster-area" id="rosterInput" placeholder="1. Nguyễn Văn An - Tổ 1&#10;2. Trần Thị Bình - Tổ 2"></textarea>
+  <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn btn-success" onclick="saveClassConfig()">💾 Lưu danh sách lớp</button></div>
+  <div class="json-loader">
+    <h3 style="font-size:1rem;color:var(--primary);margin-bottom:6px">📂 Nạp bộ đề (JSON) cho Khung dùng chung</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+      <input type="file" id="jsonFile" accept=".json,application/json" style="display:none" onchange="importJsonFile(event)">
+      <button class="btn btn-primary" onclick="document.getElementById('jsonFile').click()">📂 Chọn tệp .json</button>
+      <button class="btn btn-accent" onclick="importJsonPaste()">📥 Nạp JSON từ ô dưới</button>
+      <button class="btn btn-outline" onclick="closeModal('classModal')">Đóng</button>
+    </div>
+    <textarea class="roster-area" id="jsonPaste" style="height:95px;font-family:monospace;font-size:.82rem" placeholder='Dán khối JSON bộ đề ({"meta":{...},"questions":[...]}) rồi bấm "Nạp JSON từ ô dưới"'></textarea>
+  </div>
+</div></div>
+<div class="modal-backdrop" id="rouletteModal"><div class="modal stage-modal">
+  <h2>🎯 Quay Gọi Tên Ngẫu Nhiên</h2>
+  <label style="font-size:.95rem;display:block;margin-bottom:6px"><input type="checkbox" id="noRepeatCheck" checked> Không gọi trùng học sinh đã trả lời (<span id="remainingCount">0</span> em còn lại)</label>
+  <div class="roulette-display" id="rouletteBox"><div id="rouletteName">Sẵn sàng quay!</div><div class="roulette-sub" id="rouletteTeam">Bấm QUAY NGAY hoặc phím R</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between">
+    <button class="btn btn-outline" onclick="resetCalledStudents()">🔄 Làm mới lượt gọi</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="closeModal('rouletteModal')">Đóng</button>
+      <button class="btn btn-accent" id="spinBtn" onclick="spinStudent()">🎲 QUAY NGAY</button>
+      <button class="btn btn-success" id="confirmSpinBtn" onclick="confirmStudentAndStart()" style="display:none">✅ Chốt &amp; Bắt đầu giờ</button>
+    </div>
+  </div>
+</div></div>
+<div class="modal-backdrop" id="navModal"><div class="modal stage-modal">
+  <h2>🗂 Bảng Chọn Nhanh Câu Hỏi</h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;margin-bottom:6px"><span>⬜ Chưa làm</span><span style="color:var(--success);font-weight:700">🟩 Đúng</span><span style="color:var(--danger);font-weight:700">🟥 Sai / Hết giờ</span></div>
+  <div class="nav-grid" id="navGrid"></div>
+  <div class="shortcut-hint"><b>⌨️ Phím tắt:</b> <code>1-4</code> chọn A-D | <code>←/→</code> chuyển câu | <code>Space</code> đồng hồ | <code>R</code> quay tên | <code>+/-</code> cỡ chữ | <code>T</code> TV | <code>F</code> toàn màn hình | <code>H</code> gợi ý | <code>P</code> bút bảng | <code>Enter</code> công bố | <code>Esc</code> đóng.</div>
+  <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn btn-primary" onclick="closeModal('navModal');showFinalSummary()">🏁 Xem tổng kết tiết học</button><button class="btn btn-outline" onclick="closeModal('navModal')">Đóng</button></div>
+</div></div>
+<div class="modal-backdrop" id="svgLightbox" onclick="closeModal('svgLightbox')"><div class="modal lightbox-modal" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🔍 Phóng To Đồ Thị / Sơ Đồ</h2><button class="btn btn-danger" onclick="closeModal('svgLightbox')">✖ Đóng (Esc)</button></div>
+  <div id="lightboxContent"></div>
+</div></div>
+<script id="q-data" type="application/json">
+{"meta":{"title":"CHƯƠNG II. KHÍ LÍ TƯỞNG — VẬT LÍ 12","subtitle":"Lớp 12 • Chương II (Bài 8–12) • SGK Kết nối tri thức với cuộc sống"},"questions":[{"id":1,"type":"mcq","level":"biết","question":"Theo mô hình động học phân tử chất khí, đặc điểm chuyển động của các phân tử khí là","options":["dao động xung quanh các vị trí cân bằng cố định.","chuyển động hỗn loạn không ngừng và nhiệt độ càng cao thì chuyển động càng nhanh.","chuyển động thẳng đều theo một phương xác định từ đáy bình lên nắp bình.","đứng yên khi bình chứa khí được đặt cố định trên mặt bàn nằm ngang."],"correct":1,"answer":"","hint1":"Nhớ lại các nội dung cơ bản của mô hình động học phân tử về chuyển động nhiệt của phân tử khí.","hint2":"Các phân tử khí không bị ràng buộc tại vị trí cố định mà luôn chuyển động hỗn loạn, tốc độ tăng theo nhiệt độ.","explanation":"Theo mô hình động học phân tử chất khí, các phân tử khí chuyển động hỗn loạn không ngừng về mọi phía; nhiệt độ của khối khí càng cao thì các phân tử chuyển động càng nhanh.","svg":""},{"id":2,"type":"mcq","level":"biết","question":"So với chất rắn và chất lỏng ở điều kiện thường, lực tương tác giữa các phân tử chất khí có đặc điểm nào sau đây?","options":["Rất yếu nên các phân tử khí chuyển động tự do về mọi phía, chiếm toàn bộ thể tích bình chứa.","Rất lớn nên giữ cho khối khí luôn có hình dạng và thể tích riêng xác định.","Chỉ gồm lực hút mà hoàn toàn không tồn tại lực đẩy dù ở bất kì khoảng cách nào.","Lớn hơn lực tương tác phân tử trong chất lỏng nhưng nhỏ hơn trong chất rắn."],"correct":0,"answer":"","hint1":"So sánh khoảng cách trung bình giữa các phân tử ở thể khí với thể rắn và thể lỏng.","hint2":"Khoảng cách giữa các phân tử khí lớn gấp nhiều lần kích thước của chúng nên lực tương tác không đáng kể.","explanation":"Ở thể khí, khoảng cách trung bình giữa các phân tử rất lớn so với kích thước phân tử, do đó lực tương tác giữa chúng rất yếu. Vì vậy các phân tử chuyển động tự do về mọi phía, làm cho chất khí không có hình dạng và thể tích riêng.","svg":""},{"id":3,"type":"mcq","level":"biết","question":"Định luật Boyle chỉ áp dụng đúng cho quá trình biến đổi trạng thái của một lượng khí lí tưởng xác định khi","options":["áp suất của khối khí được giữ không đổi.","thể tích của khối khí được giữ không đổi.","khối lượng riêng của khối khí được giữ không đổi.","nhiệt độ của khối khí được giữ không đổi."],"correct":3,"answer":"","hint1":"Xác định tên gọi quá trình gắn liền với định luật Boyle.","hint2":"Định luật Boyle mô tả mối liên hệ giữa áp suất và thể tích trong quá trình đẳng nhiệt.","explanation":"Định luật Boyle áp dụng cho quá trình đẳng nhiệt (nhiệt độ không đổi) của một khối lượng khí lí tưởng xác định.","svg":""},{"id":4,"type":"mcq","level":"biết","question":"Trong quá trình đẳng nhiệt của một lượng khí lí tưởng xác định, gọi $p_1, V_1$ và $p_2, V_2$ lần lượt là áp suất và thể tích của khí ở trạng thái 1 và trạng thái 2. Biểu thức nào sau đây đúng?","options":["$\\frac{p_1}{V_1} = \\frac{p_2}{V_2}$","$p_1 + V_1 = p_2 + V_2$","$p_1 V_1 = p_2 V_2$","$\\frac{p_1}{p_2} = \\frac{V_1}{V_2}$"],"correct":2,"answer":"","hint1":"Nhớ lại mối quan hệ tỉ lệ nghịch giữa áp suất và thể tích khi nhiệt độ không đổi.","hint2":"Tích của áp suất và thể tích của một lượng khí xác định ở nhiệt độ không đổi là một hằng số.","explanation":"Theo định luật Boyle, trong quá trình đẳng nhiệt của một lượng khí nhất định, áp suất tỉ lệ nghịch với thể tích nên $p_1 V_1 = p_2 V_2$.","svg":""},{"id":5,"type":"mcq","level":"biết","question":"Theo quy ước chuẩn trong chương trình Vật lí 12, mối liên hệ giữa nhiệt độ tuyệt đối $T$ (đo bằng K) và nhiệt độ $t$ (đo bằng °C) được viết gần đúng là","options":["$T = t + 273$","$T = t - 273$","$T = 273 - t$","$T = 273t$"],"correct":0,"answer":"","hint1":"Xác định giá trị nhiệt độ tuyệt đối tương ứng với điểm đóng băng của nước tinh khiết ($0\\ \\mathrm{^\\circ C}$).","hint2":"Mỗi độ chia trên thang Kelvin bằng một độ chia trên thang Celsius, và $0\\ \\mathrm{^\\circ C}$ ứng với $273\\ \\mathrm{K}$.","explanation":"Công thức chuyển đổi giữa thang nhiệt độ Celsius và thang nhiệt độ Kelvin là $T(\\mathrm{K}) = t(\\mathrm{^\\circ C}) + 273$.","svg":""},{"id":6,"type":"mcq","level":"biết","question":"Nội dung nào sau đây phát biểu đúng định luật Charles?","options":["Khi thể tích của một khối lượng khí xác định giữ không đổi, áp suất tỉ lệ nghịch với nhiệt độ tuyệt đối.","Khi áp suất của một khối lượng khí xác định giữ không đổi, thể tích tỉ lệ thuận với nhiệt độ tuyệt đối.","Khi nhiệt độ của một khối lượng khí xác định giữ không đổi, thể tích tỉ lệ thuận với áp suất.","Khi áp suất của một khối lượng khí xác định giữ không đổi, thể tích tỉ lệ thuận với nhiệt độ Celsius."],"correct":1,"answer":"","hint1":"Định luật Charles mô tả quá trình đẳng áp của một lượng khí xác định.","hint2":"Lưu ý tỉ lệ thuận với nhiệt độ tuyệt đối $T$ (đơn vị K), không phải nhiệt độ Celsius $t$.","explanation":"Theo định luật Charles, khi áp suất của một khối lượng khí xác định giữ không đổi thì thể tích của khí tỉ lệ thuận với nhiệt độ tuyệt đối của nó: $\\frac{V}{T} = \\mathrm{hằng\\ số}$.","svg":""},{"id":7,"type":"mcq","level":"biết","question":"Một lượng khí lí tưởng xác định biến đổi từ trạng thái 1 $(p_1, V_1, T_1)$ sang trạng thái 2 $(p_2, V_2, T_2)$. Phương trình trạng thái của khí lí tưởng là","options":["$\\frac{p_1 T_1}{V_1} = \\frac{p_2 T_2}{V_2}$","$\\frac{V_1 T_1}{p_1} = \\frac{V_2 T_2}{p_2}$","$p_1 V_1 T_1 = p_2 V_2 T_2$","$\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$"],"correct":3,"answer":"","hint1":"Kết hợp hai định luật Boyle ($pV = \\mathrm{const}$ khi $T$ không đổi) và Charles ($\\frac{V}{T} = \\mathrm{const}$ khi $p$ không đổi).","hint2":"Thương số $\\frac{pV}{T}$ không đổi đối với một lượng khí lí tưởng xác định.","explanation":"Phương trình trạng thái của một lượng khí lí tưởng xác định có dạng $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$.","svg":""},{"id":8,"type":"mcq","level":"biết","question":"Trong mô hình khí lí tưởng, các phân tử khí được xem là","options":["những quả cầu đàn hồi có kích thước lớn và luôn hút nhau mạnh.","các hạt mang điện tích dương chuyển động theo quỹ đạo tròn.","các chất điểm và chỉ tương tác với nhau khi va chạm.","các chất điểm đứng yên tại nút mạng tinh thể."],"correct":2,"answer":"","hint1":"Nhớ lại hai giả thiết bỏ qua kích thước riêng và lực tương tác tầm xa của phân tử khí lí tưởng.","hint2":"Khi không va chạm, các phân tử khí lí tưởng chuyển động thẳng đều như chất điểm tự do.","explanation":"Khí lí tưởng là chất khí trong đó các phân tử được coi là các chất điểm và chỉ tương tác với nhau khi va chạm.","svg":""},{"id":9,"type":"mcq","level":"biết","question":"Gọi $\\mu$ là mật độ phân tử khí, $m$ là khối lượng của mỗi phân tử khí và $\\overline{v^2}$ là giá trị trung bình của bình phương tốc độ các phân tử. Áp suất $p$ do chất khí tác dụng lên thành bình được tính bằng công thức","options":["$p = \\frac{1}{2} \\mu m \\overline{v^2}$","$p = \\frac{1}{3} \\mu m \\overline{v^2}$","$p = \\frac{2}{3} \\mu m \\overline{v^2}$","$p = \\frac{3}{2} \\mu m \\overline{v^2}$"],"correct":1,"answer":"","hint1":"Nhớ hệ số phân bố theo 3 phương không gian $Ox, Oy, Oz$ trong mô hình động học phân tử.","hint2":"Vì chuyển động hỗn loạn đẳng hướng theo 3 chiều không gian nên xuất hiện hệ số $\\frac{1}{3}$.","explanation":"Theo mô hình động học phân tử chất khí, áp suất chất khí tác dụng lên thành bình là $p = \\frac{1}{3} \\mu m \\overline{v^2}$.","svg":""},{"id":10,"type":"mcq","level":"biết","question":"Động năng tịnh tiến trung bình $\\overline{E_{\\mathrm{đ}}}$ của phân tử khí lí tưởng ở nhiệt độ tuyệt đối $T$ được xác định bởi biểu thức","options":["$\\overline{E_{\\mathrm{đ}}} = \\frac{1}{2} kT$","$\\overline{E_{\\mathrm{đ}}} = kT$","$\\overline{E_{\\mathrm{đ}}} = 3kT$","$\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$"],"correct":3,"answer":"","hint1":"Thay $\\overline{E_{\\mathrm{đ}}} = \\frac{1}{2} m \\overline{v^2}$ vào công thức áp suất $p = \\frac{1}{3} \\mu m \\overline{v^2}$ và so sánh với $p = \\mu k T$.","hint2":"Ta có $p = \\frac{2}{3} \\mu \\overline{E_{\\mathrm{đ}}} = \\mu k T$.","explanation":"Từ $p = \\frac{2}{3} \\mu \\overline{E_{\\mathrm{đ}}}$ và $p = \\mu k T$, suy ra động năng tịnh tiến trung bình của phân tử khí lí tưởng là $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$.","svg":""},{"id":11,"type":"mcq","level":"biết","question":"Hằng số Boltzmann $k$ trong công thức liên hệ giữa động năng tịnh tiến trung bình của phân tử khí và nhiệt độ tuyệt đối có giá trị bằng","options":["$1,38 \\cdot 10^{-23}\\ \\mathrm{J/K}$","$8,31\\ \\mathrm{J/(mol\\cdot K)}$","$6,02 \\cdot 10^{23}\\ \\mathrm{mol^{-1}}$","$6,63 \\cdot 10^{-34}\\ \\mathrm{J\\cdot s}$"],"correct":0,"answer":"","hint1":"Hằng số Boltzmann bằng tỉ số giữa hằng số khí lí tưởng $R$ và số Avogadro $N_{\\mathrm{A}}$.","hint2":"Thực hiện phép chia $k = \\frac{R}{N_{\\mathrm{A}}} = \\frac{8,31}{6,02 \\cdot 10^{23}}$.","explanation":"Hằng số Boltzmann có giá trị là $k = \\frac{R}{N_{\\mathrm{A}}} = 1,38 \\cdot 10^{-23}\\ \\mathrm{J/K}$.","svg":""},{"id":12,"type":"mcq","level":"biết","question":"Trong quá trình đẳng tích của một lượng khí lí tưởng xác định, khi nhiệt độ tuyệt đối tăng lên 2 lần thì áp suất của khối khí sẽ","options":["giảm đi 2 lần.","giảm đi 4 lần.","tăng lên 2 lần.","không thay đổi."],"correct":2,"answer":"","hint1":"Viết phương trình trạng thái $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$ khi $V_1 = V_2$.","hint2":"Khi thể tích không đổi, áp suất tỉ lệ thuận với nhiệt độ tuyệt đối.","explanation":"Trong quá trình đẳng tích ($V_1 = V_2$), ta có $\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$. Khi $T_2 = 2T_1$ thì $p_2 = 2p_1$, tức áp suất tăng lên 2 lần.","svg":""},{"id":13,"type":"mcq","level":"hiểu","question":"Một lượng khí lí tưởng ban đầu có thể tích $V_1 = 6$ lít ở áp suất $p_1 = 1,2\\ \\mathrm{atm}$. Người ta nén đẳng nhiệt lượng khí này để thể tích của nó giảm đi $2$ lít. Áp suất của khối khí sau khi nén bằng","options":["$3,6\\ \\mathrm{atm}$","$0,8\\ \\mathrm{atm}$","$2,4\\ \\mathrm{atm}$","$1,8\\ \\mathrm{atm}$"],"correct":3,"answer":"","hint1":"Tính chính xác thể tích lúc sau $V_2$ khi thể tích ban đầu $6$ lít giảm đi $2$ lít.","hint2":"Áp dụng định luật Boyle $p_1 V_1 = p_2 V_2$ với $V_2 = 6 - 2 = 4$ lít.","explanation":"Thể tích khí sau khi nén là $V_2 = 6 - 2 = 4$ lít. Vì quá trình là đẳng nhiệt nên theo định luật Boyle: $p_2 = \\frac{p_1 V_1}{V_2} = \\frac{1,2 \\cdot 6}{4} = 1,8\\ \\mathrm{atm}$.","svg":""},{"id":14,"type":"mcq","level":"hiểu","question":"Hình vẽ bên dưới biểu diễn hai đường đẳng nhiệt của cùng một lượng khí lí tưởng xác định ở hai nhiệt độ $T_1$ và $T_2$ trong hệ tọa độ $(p, V)$. Kết luận nào sau đây đúng?","options":["$T_2 > T_1$","$T_2 < T_1$","$T_2 = T_1$","$T_2 = 0,5 T_1$"],"correct":0,"answer":"","hint1":"Kẻ đường thẳng đứng ứng với cùng một giá trị thể tích $V_0$ cắt hai đường đẳng nhiệt.","hint2":"Ở cùng một thể tích $V_0$, đường nào có áp suất lớn hơn thì nhiệt độ tuyệt đối của nó lớn hơn.","explanation":"Xét cùng một giá trị thể tích $V_0$, từ đồ thị ta thấy áp suất trên đường đẳng nhiệt $T_2$ lớn hơn trên đường $T_1$ ($p_2 > p_1$). Vì ở cùng thể tích, áp suất tỉ lệ thuận với nhiệt độ tuyệt đối nên $T_2 > T_1$.","svg":"<svg viewBox='0 0 420 260'><line x1='55' y1='220' x2='390' y2='220' stroke='#1e293b' stroke-width='2.5'/><polygon points='390,220 380,215 380,225' fill='#1e293b'/><line x1='55' y1='220' x2='55' y2='25' stroke='#1e293b' stroke-width='2.5'/><polygon points='55,25 50,35 60,35' fill='#1e293b'/><text x='32' y='236' font-size='17' font-weight='bold' fill='#1e293b'>O</text><text x='20' y='38' font-size='18' font-weight='bold' fill='#1e293b'>p</text><text x='375' y='244' font-size='18' font-weight='bold' fill='#1e293b'>V</text><path d='M 90 60 Q 130 165 340 195' fill='none' stroke='#2563eb' stroke-width='3'/><path d='M 135 42 Q 185 135 360 165' fill='none' stroke='#dc2626' stroke-width='3'/><line x1='165' y1='220' x2='165' y2='96' stroke='#64748b' stroke-width='2' stroke-dasharray='6,5'/><line x1='55' y1='145' x2='165' y2='145' stroke='#2563eb' stroke-width='2' stroke-dasharray='6,5'/><line x1='55' y1='96' x2='165' y2='96' stroke='#dc2626' stroke-width='2' stroke-dasharray='6,5'/><text x='156' y='244' font-size='16' font-weight='bold' fill='#334155'>V<tspan dy='4' font-size='12'>0</tspan></text><text x='24' y='150' font-size='16' font-weight='bold' fill='#2563eb'>p<tspan dy='4' font-size='12'>1</tspan></text><text x='24' y='101' font-size='16' font-weight='bold' fill='#dc2626'>p<tspan dy='4' font-size='12'>2</tspan></text><text x='310' y='185' font-size='17' font-weight='bold' fill='#2563eb'>T<tspan dy='4' font-size='12'>1</tspan></text><text x='325' y='148' font-size='17' font-weight='bold' fill='#dc2626'>T<tspan dy='4' font-size='12'>2</tspan></text></svg>"},{"id":15,"type":"mcq","level":"hiểu","question":"Một khối khí lí tưởng có thể tích $4,5$ lít ở nhiệt độ $27\\ \\mathrm{^\\circ C}$. Nếu đun nóng đẳng áp khối khí này đến nhiệt độ $127\\ \\mathrm{^\\circ C}$ thì thể tích của khối khí bằng","options":["$21,2$ lít.","$6,0$ lít.","$3,4$ lít.","$9,0$ lít."],"correct":1,"answer":"","hint1":"Đổi hai giá trị nhiệt độ từ độ Celsius sang thang Kelvin ($T = t + 273$).","hint2":"Áp dụng định luật Charles $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$ với $T_1 = 300\\ \\mathrm{K}$ và $T_2 = 400\\ \\mathrm{K}$.","explanation":"Đổi nhiệt độ: $T_1 = 27 + 273 = 300\\ \\mathrm{K}$ và $T_2 = 127 + 273 = 400\\ \\mathrm{K}$. Theo định luật Charles cho quá trình đẳng áp: $V_2 = V_1 \\frac{T_2}{T_1} = 4,5 \\cdot \\frac{400}{300} = 6,0$ lít.","svg":""},{"id":16,"type":"mcq","level":"hiểu","question":"Quá trình biến đổi trạng thái của một lượng khí lí tưởng xác định từ trạng thái (1) sang trạng thái (2) được biểu diễn trong hệ tọa độ $(V, T)$ như hình vẽ bên dưới (đường thẳng kéo dài đi qua gốc tọa độ $O$). So sánh áp suất $p_1$ và $p_2$ của khối khí ở hai trạng thái đó, ta có","options":["$p_2 = 1,5 p_1$","$p_2 = 0,67 p_1$","$p_2 = p_1$","$p_2 = 2,25 p_1$"],"correct":2,"answer":"","hint1":"Quan sát dạng đường biểu diễn trong hệ tọa độ $(V, T)$ hoặc tính tỉ số $\\frac{V}{T}$ tại hai trạng thái.","hint2":"Đường thẳng đi qua gốc tọa độ $O$ trong hệ tọa độ $(V, T)$ là đường đẳng áp.","explanation":"Trong hệ tọa độ $(V, T)$, đường biểu diễn sự biến đổi trạng thái có đường kéo dài đi qua gốc tọa độ $O$ (hoặc $\\frac{V_1}{T_1} = \\frac{3,0}{300} = \\frac{4,5}{450} = \\frac{V_2}{T_2}$), chứng tỏ đây là quá trình đẳng áp nên $p_2 = p_1$.","svg":"<svg viewBox='0 0 420 260'><line x1='60' y1='215' x2='390' y2='215' stroke='#1e293b' stroke-width='2.5'/><polygon points='390,215 380,210 380,220' fill='#1e293b'/><line x1='60' y1='215' x2='60' y2='25' stroke='#1e293b' stroke-width='2.5'/><polygon points='60,25 55,35 65,35' fill='#1e293b'/><text x='36' y='232' font-size='17' font-weight='bold' fill='#1e293b'>O</text><text x='15' y='40' font-size='17' font-weight='bold' fill='#1e293b'>V (lít)</text><text x='345' y='244' font-size='17' font-weight='bold' fill='#1e293b'>T (K)</text><line x1='60' y1='215' x2='180' y2='145' stroke='#64748b' stroke-width='2' stroke-dasharray='6,5'/><line x1='180' y1='145' x2='300' y2='75' stroke='#059669' stroke-width='3.5'/><polygon points='245,107 232,108 238,118' fill='#059669'/><circle cx='180' cy='145' r='5' fill='#059669'/><circle cx='300' cy='75' r='5' fill='#059669'/><line x1='180' y1='145' x2='180' y2='215' stroke='#64748b' stroke-width='2' stroke-dasharray='5,5'/><line x1='300' y1='75' x2='300' y2='215' stroke='#64748b' stroke-width='2' stroke-dasharray='5,5'/><line x1='60' y1='145' x2='180' y2='145' stroke='#64748b' stroke-width='2' stroke-dasharray='5,5'/><line x1='60' y1='75' x2='300' y2='75' stroke='#64748b' stroke-width='2' stroke-dasharray='5,5'/><text x='164' y='238' font-size='16' font-weight='bold' fill='#334155'>300</text><text x='284' y='238' font-size='16' font-weight='bold' fill='#334155'>450</text><text x='28' y='150' font-size='16' font-weight='bold' fill='#334155'>3,0</text><text x='28' y='80' font-size='16' font-weight='bold' fill='#334155'>4,5</text><text x='165' y='132' font-size='16' font-weight='bold' fill='#059669'>(1)</text><text x='285' y='62' font-size='16' font-weight='bold' fill='#059669'>(2)</text></svg>"},{"id":17,"type":"mcq","level":"hiểu","question":"Một lượng khí lí tưởng đựng trong xi-lanh ở trạng thái 1 có áp suất $p_1 = 10^5\\ \\mathrm{Pa}$, thể tích $V_1 = 4$ lít và nhiệt độ $27\\ \\mathrm{^\\circ C}$. Người ta nén khí đến thể tích $V_2 = 1,5$ lít đồng thời làm nóng khí tới nhiệt độ $177\\ \\mathrm{^\\circ C}$. Áp suất của khí ở trạng thái 2 bằng","options":["$4,0 \\cdot 10^5\\ \\mathrm{Pa}$","$2,7 \\cdot 10^5\\ \\mathrm{Pa}$","$1,8 \\cdot 10^5\\ \\mathrm{Pa}$","$6,0 \\cdot 10^5\\ \\mathrm{Pa}$"],"correct":0,"answer":"","hint1":"Đổi $27\\ \\mathrm{^\\circ C}$ và $177\\ \\mathrm{^\\circ C}$ sang nhiệt độ tuyệt đối $T_1, T_2$.","hint2":"Áp dụng phương trình trạng thái khí lí tưởng $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2}$.","explanation":"Ta có $T_1 = 27 + 273 = 300\\ \\mathrm{K}$ và $T_2 = 177 + 273 = 450\\ \\mathrm{K}$. Áp dụng phương trình trạng thái khí lí tưởng: $p_2 = p_1 \\frac{V_1 T_2}{V_2 T_1} = 10^5 \\cdot \\frac{4 \\cdot 450}{1,5 \\cdot 300} = 4,0 \\cdot 10^5\\ \\mathrm{Pa}$.","svg":""},{"id":18,"type":"mcq","level":"hiểu","question":"Hình vẽ bên dưới biểu diễn hai đường đẳng tích của cùng một lượng khí lí tưởng xác định ứng với hai thể tích $V_1$ và $V_2$ trong hệ tọa độ $(p, T)$. Mối quan hệ đúng giữa $V_1$ và $V_2$ là","options":["$V_1 > V_2$","$V_1 = V_2$","$V_1 = 2 V_2$","$V_1 < V_2$"],"correct":3,"answer":"","hint1":"Xét cùng một giá trị nhiệt độ $T_0$ trên trục hoành và đối chiếu áp suất $p_1, p_2$ tương ứng.","hint2":"Ở cùng nhiệt độ $T_0$, áp suất tỉ lệ nghịch với thể tích ($p_1 V_1 = p_2 V_2$).","explanation":"Ở cùng một nhiệt độ $T_0$, ta thấy $p_1 > p_2$. Theo định luật Boyle ($p_1 V_1 = p_2 V_2$ khi nhiệt độ không đổi), áp suất lớn hơn ứng với thể tích nhỏ hơn nên $V_1 < V_2$.","svg":"<svg viewBox='0 0 420 260'><line x1='60' y1='215' x2='390' y2='215' stroke='#1e293b' stroke-width='2.5'/><polygon points='390,215 380,210 380,220' fill='#1e293b'/><line x1='60' y1='215' x2='60' y2='25' stroke='#1e293b' stroke-width='2.5'/><polygon points='60,25 55,35 65,35' fill='#1e293b'/><text x='36' y='232' font-size='17' font-weight='bold' fill='#1e293b'>O</text><text x='25' y='40' font-size='18' font-weight='bold' fill='#1e293b'>p</text><text x='372' y='244' font-size='18' font-weight='bold' fill='#1e293b'>T</text><line x1='60' y1='215' x2='270' y2='45' stroke='#dc2626' stroke-width='3'/><line x1='60' y1='215' x2='340' y2='105' stroke='#2563eb' stroke-width='3'/><line x1='220' y1='215' x2='220' y2='85' stroke='#64748b' stroke-width='2' stroke-dasharray='6,5'/><line x1='60' y1='85' x2='220' y2='85' stroke='#dc2626' stroke-width='2' stroke-dasharray='6,5'/><line x1='60' y1='152' x2='220' y2='152' stroke='#2563eb' stroke-width='2' stroke-dasharray='6,5'/><text x='210' y='240' font-size='16' font-weight='bold' fill='#334155'>T<tspan dy='4' font-size='12'>0</tspan></text><text x='28' y='90' font-size='16' font-weight='bold' fill='#dc2626'>p<tspan dy='4' font-size='12'>1</tspan></text><text x='28' y='157' font-size='16' font-weight='bold' fill='#2563eb'>p<tspan dy='4' font-size='12'>2</tspan></text><text x='278' y='52' font-size='17' font-weight='bold' fill='#dc2626'>V<tspan dy='4' font-size='12'>1</tspan></text><text x='346' y='112' font-size='17' font-weight='bold' fill='#2563eb'>V<tspan dy='4' font-size='12'>2</tspan></text></svg>"},{"id":19,"type":"mcq","level":"hiểu","question":"Cho hằng số Boltzmann $k = 1,38 \\cdot 10^{-23}\\ \\mathrm{J/K}$. Động năng tịnh tiến trung bình của một phân tử khí lí tưởng ở nhiệt độ $27\\ \\mathrm{^\\circ C}$ bằng","options":["$5,59 \\cdot 10^{-22}\\ \\mathrm{J}$","$6,21 \\cdot 10^{-21}\\ \\mathrm{J}$","$4,14 \\cdot 10^{-21}\\ \\mathrm{J}$","$8,28 \\cdot 10^{-21}\\ \\mathrm{J}$"],"correct":1,"answer":"","hint1":"Đổi nhiệt độ $27\\ \\mathrm{^\\circ C}$ sang nhiệt độ tuyệt đối $T = 300\\ \\mathrm{K}$.","hint2":"Thay số vào công thức $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$.","explanation":"Nhiệt độ tuyệt đối của khí là $T = 27 + 273 = 300\\ \\mathrm{K}$. Động năng tịnh tiến trung bình của phân tử khí là $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT = 1,5 \\cdot 1,38 \\cdot 10^{-23} \\cdot 300 = 6,21 \\cdot 10^{-21}\\ \\mathrm{J}$.","svg":""},{"id":20,"type":"mcq","level":"hiểu","question":"Một bình kín chứa khí lí tưởng ở nhiệt độ $27\\ \\mathrm{^\\circ C}$ và áp suất $2,07 \\cdot 10^5\\ \\mathrm{Pa}$. Cho hằng số Boltzmann $k = 1,38 \\cdot 10^{-23}\\ \\mathrm{J/K}$. Mật độ phân tử khí trong bình bằng","options":["$5,56 \\cdot 10^{26}$ phân tử/m³.","$2,50 \\cdot 10^{25}$ phân tử/m³.","$5,00 \\cdot 10^{25}$ phân tử/m³.","$1,50 \\cdot 10^{25}$ phân tử/m³."],"correct":2,"answer":"","hint1":"Từ hai công thức $p = \\frac{2}{3} \\mu \\overline{E_{\\mathrm{đ}}}$ và $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$, rút ra biểu thức liên hệ $p = \\mu k T$.","hint2":"Tính mật độ phân tử $\\mu = \\frac{p}{kT}$ với $T = 300\\ \\mathrm{K}$.","explanation":"Ta có $p = \\mu k T$ với $T = 27 + 273 = 300\\ \\mathrm{K}$. Suy ra mật độ phân tử khí là $\\mu = \\frac{p}{kT} = \\frac{2,07 \\cdot 10^5}{1,38 \\cdot 10^{-23} \\cdot 300} = 5,00 \\cdot 10^{25}$ phân tử/m³.","svg":""},{"id":21,"type":"tf","level":"biết","question":"Quan sát dưới kính hiển vi, người ta thấy các hạt phấn hoa lơ lửng trong nước chuyển động không ngừng theo những đường gấp khúc bất kì.\nNhận định: Nguyên nhân gây ra chuyển động Brown này là do các phân tử nước chuyển động nhiệt hỗn loạn va chạm không cân bằng vào hạt phấn hoa từ mọi phía.","options":[],"correct":true,"answer":"","hint1":"Nhớ lại giải thích của Einstein và Perrin về bản chất của chuyển động Brown.","hint2":"Tại mỗi thời điểm, số phân tử nước va chạm vào các phía của hạt phấn hoa không bằng nhau nên tổng hợp lực khác không.","explanation":"Nhận định đúng. Chuyển động Brown của các hạt nhỏ lơ lửng trong chất lỏng hoặc chất khí là bằng chứng thực nghiệm chứng tỏ các phân tử môi trường luôn chuyển động hỗn loạn không ngừng và va chạm không cân bằng lên hạt lơ lửng.","svg":""},{"id":22,"type":"tf","level":"biết","question":"Xét cấu trúc vi mô của một khối khí lí tưởng ở điều kiện tiêu chuẩn ($0\\ \\mathrm{^\\circ C}$, $1\\ \\mathrm{atm}$).\nNhận định: Ở điều kiện tiêu chuẩn, kích thước của mỗi phân tử khí lớn hơn rất nhiều so với khoảng cách trung bình giữa hai phân tử khí lân cận.","options":[],"correct":false,"answer":"","hint1":"So sánh kích thước phân tử (cỡ $10^{-10}\\ \\mathrm{m}$) với khoảng cách trung bình giữa các phân tử khí ở điều kiện tiêu chuẩn (cỡ $10^{-9}\\ \\mathrm{m}$).","hint2":"Trong chất khí, các phân tử ở cách xa nhau gấp khoảng 10 lần kích thước của chúng.","explanation":"Nhận định sai. Ở điều kiện tiêu chuẩn, khoảng cách trung bình giữa các phân tử khí lớn hơn rất nhiều (khoảng 10 lần) so với kích thước của mỗi phân tử.","svg":""},{"id":23,"type":"tf","level":"biết","question":"Xét một khối lượng khí lí tưởng xác định thực hiện quá trình biến đổi đẳng nhiệt.\nNhận định: Trong hệ tọa độ $(p, V)$, đường đẳng nhiệt của một lượng khí lí tưởng xác định có dạng là một nhánh của đường hypebol.","options":[],"correct":true,"answer":"","hint1":"Viết hàm số $p(V)$ từ định luật Boyle $pV = \\mathrm{hằng\\ số}$.","hint2":"Đồ thị của hàm số bậc nhất nghịch đảo $p = \\frac{\\mathrm{const}}{V}$ (với $p > 0, V > 0$) là một nhánh hypebol.","explanation":"Nhận định đúng. Theo định luật Boyle, $p = \\frac{\\mathrm{hằng\\ số}}{V}$ với $p > 0$ và $V > 0$, nên đường đẳng nhiệt trong hệ tọa độ $(p, V)$ là một nhánh của đường hypebol.","svg":""},{"id":24,"type":"tf","level":"biết","question":"Trong nhiệt động lực học, hai thang đo nhiệt độ thường dùng là thang Celsius (°C) và thang nhiệt độ tuyệt đối Kelvin (K).\nNhận định: Nhiệt độ $0\\ \\mathrm{^\\circ C}$ theo thang Celsius tương ứng với nhiệt độ $0\\ \\mathrm{K}$ (độ không tuyệt đối) theo thang Kelvin.","options":[],"correct":false,"answer":"","hint1":"Dùng công thức chuyển đổi $T(\\mathrm{K}) = t(\\mathrm{^\\circ C}) + 273$.","hint2":"Thay $t = 0\\ \\mathrm{^\\circ C}$ để tìm nhiệt độ Kelvin tương ứng.","explanation":"Nhận định sai. Nhiệt độ $0\\ \\mathrm{^\\circ C}$ tương ứng với $T = 0 + 273 = 273\\ \\mathrm{K}$, còn độ không tuyệt đối $0\\ \\mathrm{K}$ tương ứng với $-273\\ \\mathrm{^\\circ C}$.","svg":""},{"id":25,"type":"tf","level":"biết","question":"Khi nghiên cứu các chất khí thực trong tự nhiên như oxygen, nitrogen hay helium trong phòng thí nghiệm.\nNhận định: Ở điều kiện nhiệt độ không quá thấp và áp suất không quá lớn, các chất khí thực tuân theo gần đúng các định luật của khí lí tưởng.","options":[],"correct":true,"answer":"","hint1":"Khi nào lực tương tác và thể tích riêng của các phân tử khí thực có thể bỏ qua?","hint2":"Ở áp suất thấp và nhiệt độ cao, mật độ phân tử nhỏ nên khoảng cách giữa chúng rất lớn.","explanation":"Nhận định đúng. Khi ở nhiệt độ không quá thấp và áp suất không quá lớn, khoảng cách giữa các phân tử khí thực rất lớn so với kích thước của chúng, lực tương tác phân tử không đáng kể nên khí thực tuân theo gần đúng phương trình trạng thái của khí lí tưởng.","svg":""},{"id":26,"type":"tf","level":"biết","question":"Xét phương trình Clapeyron (phương trình trạng thái khí lí tưởng viết theo số mol $n$) có dạng $pV = nRT$.\nNhận định: Trong hệ đơn vị SI ($p$ tính bằng $\\mathrm{Pa}$, $V$ tính bằng $\\mathrm{m^3}$, $T$ tính bằng $\\mathrm{K}$), hằng số khí lí tưởng $R$ có giá trị bằng $1,38 \\cdot 10^{-23}\\ \\mathrm{J/(mol\\cdot K)}$.","options":[],"correct":false,"answer":"","hint1":"Phân biệt giá trị của hằng số khí lí tưởng $R$ và hằng số Boltzmann $k$.","hint2":"Ta có $R = k \\cdot N_{\\mathrm{A}} = 1,38 \\cdot 10^{-23} \\cdot 6,02 \\cdot 10^{23}$.","explanation":"Nhận định sai. Trong hệ đơn vị SI, hằng số khí lí tưởng có giá trị $R = 8,31\\ \\mathrm{J/(mol\\cdot K)}$, còn $1,38 \\cdot 10^{-23}\\ \\mathrm{J/K}$ là giá trị của hằng số Boltzmann $k$.","svg":""},{"id":27,"type":"tf","level":"biết","question":"Xét hai bình kín chứa hai chất khí lí tưởng khác nhau (ví dụ khí hydrogen và khí oxygen) ở cùng một nhiệt độ tuyệt đối $T$.\nNhận định: Các phân tử của hai khối khí này có động năng tịnh tiến trung bình bằng nhau.","options":[],"correct":true,"answer":"","hint1":"Viết công thức tính động năng tịnh tiến trung bình $\\overline{E_{\\mathrm{đ}}}$ của phân tử khí lí tưởng.","hint2":"Biểu thức $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$ chỉ phụ thuộc vào nhiệt độ tuyệt đối $T$, không phụ thuộc vào bản chất chất khí.","explanation":"Nhận định đúng. Động năng tịnh tiến trung bình của phân tử khí lí tưởng được xác định bởi $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$, chỉ phụ thuộc vào nhiệt độ tuyệt đối $T$ nên ở cùng nhiệt độ thì các phân tử khí khác nhau có động năng tịnh tiến trung bình bằng nhau.","svg":""},{"id":28,"type":"tf","level":"biết","question":"Một lượng khí lí tưởng xác định được nung nóng đẳng tích làm cho nhiệt độ tuyệt đối của khí tăng lên.\nNhận định: Khi nhiệt độ tuyệt đối tăng lên thì tốc độ chuyển động nhiệt trung bình của các phân tử khí giảm xuống và áp suất khí tăng lên do mật độ phân tử tăng.","options":[],"correct":false,"answer":"","hint1":"Kiểm tra sự thay đổi của mật độ phân tử $\\mu = \\frac{N}{V}$ trong quá trình đẳng tích và mối quan hệ giữa nhiệt độ với tốc độ phân tử.","hint2":"Trong bình kín thể tích không đổi nên mật độ phân tử không đổi, còn nhiệt độ tăng làm phân tử chuyển động nhanh hơn.","explanation":"Nhận định sai. Trong quá trình đẳng tích, số phân tử $N$ và thể tích $V$ không đổi nên mật độ phân tử $\\mu$ giữ nguyên; khi nhiệt độ tăng thì tốc độ chuyển động nhiệt của các phân tử tăng lên, làm số va chạm và động lượng truyền cho thành bình trong một đơn vị thời gian tăng nên áp suất tăng.","svg":""},{"id":29,"type":"tf","level":"biết","question":"Khi bơm xe đạp bằng bơm tay, người ta đẩy pit-tông xuống nhanh để nén không khí trong ống bơm.\nNhận định: Định luật Boyle chỉ áp dụng chính xác khi quá trình nén khí diễn ra đủ chậm để nhiệt độ của khối khí trong ống bơm coi như không đổi.","options":[],"correct":true,"answer":"","hint1":"Nhớ lại điều kiện áp dụng định luật Boyle về thông số trạng thái giữ không đổi.","hint2":"Nếu nén khí quá nhanh, công cơ học làm nội năng và nhiệt độ khối khí tăng lên đáng kể, quá trình không còn là đẳng nhiệt.","explanation":"Nhận định đúng. Định luật Boyle chỉ nghiệm đúng cho quá trình đẳng nhiệt, do đó khi nén khí bằng pit-tông cần thực hiện chậm để khối khí kịp trao đổi nhiệt với môi trường, giữ cho nhiệt độ không đổi.","svg":""},{"id":30,"type":"tf","level":"biết","question":"Xét một khối lượng khí lí tưởng xác định thực hiện quá trình biến đổi đẳng áp.\nNhận định: Trong hệ tọa độ $(V, t)$ với $t$ là nhiệt độ đo theo thang Celsius (°C), đường đẳng áp của một lượng khí lí tưởng xác định là đường thẳng có đường kéo dài đi qua gốc tọa độ $O(0, 0)$.","options":[],"correct":false,"answer":"","hint1":"Phân biệt đồ thị đường đẳng áp trong hệ tọa độ $(V, T)$ với hệ tọa độ $(V, t)$.","hint2":"Tại $t = 0\\ \\mathrm{^\\circ C}$ thì $T = 273\\ \\mathrm{K} \\neq 0$, nên thể tích khí lúc đó khác $0$.","explanation":"Nhận định sai. Đường đẳng áp chỉ có đường kéo dài đi qua gốc tọa độ trong hệ tọa độ $(V, T)$ với $T$ tính theo Kelvin; còn trong hệ tọa độ $(V, t)$ theo độ Celsius, đường kéo dài cắt trục hoành tại điểm $t = -273\\ \\mathrm{^\\circ C}$.","svg":""},{"id":31,"type":"tf","level":"hiểu","question":"Một lượng khí lí tưởng xác định ở áp suất $p_1 = 2\\ \\mathrm{atm}$ và thể tích $V_1 = 10$ lít được giãn nở đẳng nhiệt đến khi áp suất giảm đi một nửa so với ban đầu.\nNhận định: Thể tích của khối khí ở cuối quá trình giãn nở đẳng nhiệt này bằng $20$ lít.","options":[],"correct":true,"answer":"","hint1":"Xác định áp suất lúc sau $p_2$ khi giảm đi một nửa so với $p_1 = 2\\ \\mathrm{atm}$.","hint2":"Áp dụng định luật Boyle $p_1 V_1 = p_2 V_2$ với $p_2 = 1\\ \\mathrm{atm}$.","explanation":"Nhận định đúng. Áp suất lúc sau là $p_2 = \\frac{p_1}{2} = 1\\ \\mathrm{atm}$. Theo định luật Boyle cho quá trình đẳng nhiệt: $V_2 = \\frac{p_1 V_1}{p_2} = \\frac{2 \\cdot 10}{1} = 20$ lít.","svg":""},{"id":32,"type":"tf","level":"hiểu","question":"Một bình cầu thủy tinh chứa không khí ở nhiệt độ $27\\ \\mathrm{^\\circ C}$, được nối với một ống thủy tinh nằm ngang tiết diện đều có một giọt thủy ngân ngăn cách không khí trong bình với khí quyển bên ngoài. Khi hơ nóng bình cầu để nhiệt độ không khí trong bình tăng lên thêm $30\\ \\mathrm{^\\circ C}$ (coi áp suất khí quyển không đổi và bỏ qua sự nở vì nhiệt của bình).\nNhận định: Thể tích của lượng không khí trong bình lúc sau tăng gấp đôi so với thể tích ban đầu.","options":[],"correct":false,"answer":"","hint1":"Đổi nhiệt độ ban đầu $27\\ \\mathrm{^\\circ C}$ và nhiệt độ lúc sau $57\\ \\mathrm{^\\circ C}$ sang thang Kelvin.","hint2":"Tính tỉ số $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{330}{300}$.","explanation":"Nhận định sai. Ta có $T_1 = 27 + 273 = 300\\ \\mathrm{K}$ và $T_2 = (27 + 30) + 273 = 330\\ \\mathrm{K}$. Vì quá trình là đẳng áp nên $\\frac{V_2}{V_1} = \\frac{T_2}{T_1} = \\frac{330}{300} = 1,1$ lần, không phải tăng gấp đôi.","svg":""},{"id":33,"type":"tf","level":"hiểu","question":"Một lượng khí lí tưởng xác định biến đổi theo một chu trình kín gồm ba quá trình liên tiếp: đẳng nhiệt $(1) \\to (2)$, đẳng tích $(2) \\to (3)$ và đẳng áp $(3) \\to (1)$. Biết ở trạng thái $(1)$ khí có nhiệt độ $T_1 = 300\\ \\mathrm{K}$, sau quá trình đẳng nhiệt $(1) \\to (2)$ thể tích khí tăng gấp $2$ lần ($V_2 = 2V_1$).\nNhận định: Nhiệt độ tuyệt đối của khối khí ở trạng thái $(3)$ bằng $600\\ \\mathrm{K}$.","options":[],"correct":true,"answer":"","hint1":"Quá trình $(3) \\to (1)$ là quá trình đẳng áp nên $\\frac{V_3}{T_3} = \\frac{V_1}{T_1}$, đồng thời quá trình $(2) \\to (3)$ là đẳng tích nên $V_3 = V_2$.","hint2":"Thay $V_3 = V_2 = 2V_1$ và $T_1 = 300\\ \\mathrm{K}$ vào hệ thức đẳng áp để tìm $T_3$.","explanation":"Nhận định đúng. Do $(2) \\to (3)$ là đẳng tích nên $V_3 = V_2 = 2V_1$. Mặt khác $(3) \\to (1)$ là quá trình đẳng áp nên $\\frac{V_3}{T_3} = \\frac{V_1}{T_1} \\Rightarrow T_3 = T_1 \\frac{V_3}{V_1} = 300 \\cdot 2 = 600\\ \\mathrm{K}$.","svg":""},{"id":34,"type":"tf","level":"hiểu","question":"Hai bình kín có cùng thể tích chứa hai loại khí lí tưởng khác nhau: bình A chứa khí helium ($\\mathrm{He}$, khối lượng mol $4\\ \\mathrm{g/mol}$) và bình B chứa khí nitrogen ($\\mathrm{N_2}$, khối lượng mol $28\\ \\mathrm{g/mol}$). Biết hai khối khí có cùng áp suất và cùng nhiệt độ tuyệt đối.\nNhận định: Mật độ phân tử khí trong bình A bằng mật độ phân tử khí trong bình B.","options":[],"correct":true,"answer":"","hint1":"Sử dụng hệ thức liên hệ giữa áp suất $p$, mật độ phân tử $\\mu$ và nhiệt độ tuyệt đối $T$: $p = \\mu k T$.","hint2":"Rút ra $\\mu = \\frac{p}{kT}$ và đối chiếu các đại lượng của hai bình.","explanation":"Nhận định đúng. Từ công thức $p = \\mu k T \\Rightarrow \\mu = \\frac{p}{kT}$. Vì hai bình có cùng áp suất $p$ và cùng nhiệt độ tuyệt đối $T$ nên mật độ phân tử khí $\\mu$ trong hai bình bằng nhau.","svg":""},{"id":35,"type":"tf","level":"hiểu","question":"Một lượng khí lí tưởng xác định đựng trong một bình kín có thể tích không đổi. Người ta truyền nhiệt lượng để nhiệt độ tuyệt đối của khối khí tăng lên gấp $4$ lần so với ban đầu.\nNhận định: Giá trị trung bình của bình phương tốc độ $\\overline{v^2}$ của các phân tử khí tăng lên gấp $2$ lần.","options":[],"correct":false,"answer":"","hint1":"Liên hệ động năng tịnh tiến trung bình $\\overline{E_{\\mathrm{đ}}} = \\frac{1}{2} m \\overline{v^2}$ với nhiệt độ tuyệt đối $T$ qua biểu thức $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$.","hint2":"Đại lượng $\\overline{v^2}$ tỉ lệ thuận bậc nhất với $T$, còn căn bậc hai $\\sqrt{\\overline{v^2}}$ mới tỉ lệ thuận với $\\sqrt{T}$.","explanation":"Nhận định sai. Ta có $\\frac{1}{2} m \\overline{v^2} = \\frac{3}{2} kT \\Rightarrow \\overline{v^2} = \\frac{3kT}{m}$. Khi nhiệt độ tuyệt đối $T$ tăng lên gấp $4$ lần thì giá trị trung bình của bình phương tốc độ $\\overline{v^2}$ tăng lên gấp $4$ lần (chỉ có tốc độ căn quân phương $\\sqrt{\\overline{v^2}}$ mới tăng gấp $2$ lần).","svg":""},{"id":36,"type":"short","level":"biết","question":"Một lượng khí lí tưởng có nhiệt độ ban đầu $27\\ \\mathrm{^\\circ C}$ được làm lạnh tới nhiệt độ $-13\\ \\mathrm{^\\circ C}$. Lấy $T(\\mathrm{K}) = t(\\mathrm{^\\circ C}) + 273$. Độ giảm nhiệt độ của khối khí này theo thang Kelvin bằng bao nhiêu $\\mathrm{K}$ (kết quả viết dưới dạng số nguyên)?","options":[],"correct":0,"answer":"40","hint1":"Đổi hai giá trị nhiệt độ $27\\ \\mathrm{^\\circ C}$ và $-13\\ \\mathrm{^\\circ C}$ sang thang Kelvin.","hint2":"Tính hiệu $\\Delta T = T_1 - T_2$ (lưu ý độ biến thiên nhiệt độ trên hai thang Celsius và Kelvin có giá trị bằng nhau).","explanation":"Ta có $T_1 = 27 + 273 = 300\\ \\mathrm{K}$ và $T_2 = -13 + 273 = 260\\ \\mathrm{K}$. Độ giảm nhiệt độ của khối khí theo thang Kelvin là $\\Delta T = 300 - 260 = 40\\ \\mathrm{K}$.","svg":""},{"id":37,"type":"short","level":"biết","question":"Một bình kín dung tích $8,31$ lít chứa $0,5\\ \\mathrm{mol}$ khí lí tưởng ở nhiệt độ $27\\ \\mathrm{^\\circ C}$. Lấy hằng số khí lí tưởng $R = 8,31\\ \\mathrm{J/(mol\\cdot K)}$ và $T(\\mathrm{K}) = t(\\mathrm{^\\circ C}) + 273$. Áp suất khí trong bình bằng bao nhiêu $\\mathrm{kPa}$ (kết quả viết dưới dạng số nguyên)?","options":[],"correct":0,"answer":"150","hint1":"Đổi thể tích sang đơn vị chuẩn $\\mathrm{m^3}$ ($1\\ \\mathrm{lít} = 10^{-3}\\ \\mathrm{m^3}$) và nhiệt độ sang Kelvin.","hint2":"Áp dụng phương trình Clapeyron $pV = nRT$ để tính áp suất theo $\\mathrm{Pa}$, sau đó chia cho $1000$ để đổi sang $\\mathrm{kPa}$.","explanation":"Đổi đơn vị: $V = 8,31\\ \\mathrm{lít} = 8,31 \\cdot 10^{-3}\\ \\mathrm{m^3}$; $T = 27 + 273 = 300\\ \\mathrm{K}$. Áp dụng phương trình Clapeyron: $p = \\frac{nRT}{V} = \\frac{0,5 \\cdot 8,31 \\cdot 300}{8,31 \\cdot 10^{-3}} = 150\\,000\\ \\mathrm{Pa} = 150\\ \\mathrm{kPa}$.","svg":""},{"id":38,"type":"short","level":"hiểu","question":"Một bọt khí nổi từ đáy một hồ nước sâu $20\\ \\mathrm{m}$ lên tới mặt thoáng. Coi nhiệt độ của bọt khí không đổi trong suốt quá trình nổi lên, khối lượng riêng của nước hồ là $\\rho = 1000\\ \\mathrm{kg/m^3}$, gia tốc rơi tự do $g = 10\\ \\mathrm{m/s^2}$ và áp suất khí quyển tại mặt hồ là $p_0 = 10^5\\ \\mathrm{Pa}$. Khi vừa tới sát mặt thoáng, thể tích của bọt khí tăng lên gấp bao nhiêu lần so với lúc ở đáy hồ (kết quả viết dưới dạng số nguyên)?","options":[],"correct":0,"answer":"3","hint1":"Tính áp suất tổng cộng tác dụng lên bọt khí ở đáy hồ sâu $h = 20\\ \\mathrm{m}$ theo công thức $p_1 = p_0 + \\rho g h$.","hint2":"Áp dụng định luật Boyle $p_1 V_1 = p_2 V_2$ với áp suất sát mặt thoáng $p_2 = p_0$.","explanation":"Áp suất của khí trong bọt khí tại đáy hồ là $p_1 = p_0 + \\rho g h = 10^5 + 1000 \\cdot 10 \\cdot 20 = 3 \\cdot 10^5\\ \\mathrm{Pa}$. Khi tới sát mặt thoáng, áp suất của bọt khí bằng áp suất khí quyển $p_2 = p_0 = 10^5\\ \\mathrm{Pa}$. Do nhiệt độ không đổi nên theo định luật Boyle: $\\frac{V_2}{V_1} = \\frac{p_1}{p_2} = \\frac{3 \\cdot 10^5}{10^5} = 3$.","svg":""},{"id":39,"type":"short","level":"hiểu","question":"Một lốp xe ô tô có thể tích không đổi chứa không khí ở nhiệt độ $27\\ \\mathrm{^\\circ C}$ và áp suất $2,4\\ \\mathrm{bar}$. Sau một hành trình dài di chuyển trên đường cao tốc ở Tây Ninh, nhiệt độ không khí trong lốp tăng lên tới $52\\ \\mathrm{^\\circ C}$. Coi không khí trong lốp là khí lí tưởng và lấy $T(\\mathrm{K}) = t(\\mathrm{^\\circ C}) + 273$. Áp suất không khí trong lốp lúc này bằng bao nhiêu $\\mathrm{bar}$ (kết quả làm tròn đến chữ số hàng phần mười)?","options":[],"correct":0,"answer":"2,6","hint1":"Đổi hai nhiệt độ $27\\ \\mathrm{^\\circ C}$ và $52\\ \\mathrm{^\\circ C}$ sang thang nhiệt độ tuyệt đối Kelvin.","hint2":"Vì thể tích lốp không đổi, áp dụng hệ thức đẳng tích $\\frac{p_1}{T_1} = \\frac{p_2}{T_2}$.","explanation":"Ta có $T_1 = 27 + 273 = 300\\ \\mathrm{K}$ và $T_2 = 52 + 273 = 325\\ \\mathrm{K}$. Vì thể tích khí không đổi nên áp suất tỉ lệ thuận với nhiệt độ tuyệt đối: $p_2 = p_1 \\frac{T_2}{T_1} = 2,4 \\cdot \\frac{325}{300} = 2,6\\ \\mathrm{bar}$.","svg":""},{"id":40,"type":"short","level":"hiểu","question":"Trong một bình kín chứa khí oxygen ($\\mathrm{O_2}$) ở nhiệt độ $27\\ \\mathrm{^\\circ C}$. Biết khối lượng mol của oxygen là $M = 32\\ \\mathrm{g/mol}$, hằng số khí lí tưởng $R = 8,31\\ \\mathrm{J/(mol\\cdot K)}$ và $T(\\mathrm{K}) = t(\\mathrm{^\\circ C}) + 273$. Tốc độ căn quân phương $v_{\\mathrm{rms}} = \\sqrt{\\overline{v^2}}$ của các phân tử oxygen trong bình bằng bao nhiêu $\\mathrm{m/s}$ (kết quả làm tròn đến chữ số hàng đơn vị)?","options":[],"correct":0,"answer":"483","hint1":"Từ hai biểu thức động năng tịnh tiến trung bình $\\overline{E_{\\mathrm{đ}}} = \\frac{1}{2} m \\overline{v^2}$ và $\\overline{E_{\\mathrm{đ}}} = \\frac{3}{2} kT$, kết hợp $R = k N_{\\mathrm{A}}$ và $M = m N_{\\mathrm{A}}$, rút ra $\\overline{v^2} = \\frac{3RT}{M}$.","hint2":"Đổi khối lượng mol sang đơn vị chuẩn $M = 32 \\cdot 10^{-3}\\ \\mathrm{kg/mol}$ và tính $v_{\\mathrm{rms}} = \\sqrt{\\frac{3RT}{M}}$.","explanation":"Ta có $\\frac{1}{2} m \\overline{v^2} = \\frac{3}{2} kT \\Rightarrow \\overline{v^2} = \\frac{3kT}{m} = \\frac{3RT}{M}$. Đổi $M = 32\\ \\mathrm{g/mol} = 0,032\\ \\mathrm{kg/mol}$ và $T = 27 + 273 = 300\\ \\mathrm{K}$, suy ra $v_{\\mathrm{rms}} = \\sqrt{\\frac{3 \\cdot 8,31 \\cdot 300}{0,032}} = \\sqrt{233718,75} \\approx 483,44\\ \\mathrm{m/s}$. Làm tròn đến chữ số hàng đơn vị thu được $483\\ \\mathrm{m/s}$.","svg":""}]}
+</script>
+<script>
+let GAME_META={title:"BÀI TẬP TƯƠNG TÁC VẬT LÍ THPT",subtitle:"Chương trình GDPT 2018 • Kết nối tri thức với cuộc sống"},questions=[],deck=[],questionStates=[],currentIdx=0,sessionScore=0,timer=null,isPaused=true,teamMode=false,teamScores=[0,0,0,0],selectedTeam=0,students=[],calledIndices=new Set(),activeStudent=null,studentLog=[],fontScale=1,blindMode=false,audioCtx=null,isMuted=false;
+let qrArenaActive=false,qrRoomId="",qrDb=null,qrSdkReady=false,qrPlayers={},qrAnswers={},qrRevealed=false;
+const QR_FB_CONFIG={apiKey:"AIzaSyC8OJ7_1OAppdSHCfLAz_N1NqbtlvBgyg4",authDomain:"dau-truong-vat-li-88f8b.firebaseapp.com",databaseURL:"https://dau-truong-vat-li-88f8b-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"dau-truong-vat-li-88f8b",storageBucket:"dau-truong-vat-li-88f8b.firebasestorage.app",messagingSenderId:"123415772066",appId:"1:123415772066:web:6697a762bea5c455e550fb"};
+const $=id=>document.getElementById(id);
+function readGrp(s,i){if(s[i]!=="{")return null;let d=0;for(let k=i;k<s.length;k++){if(s[k]==="{")d++;else if(s[k]==="}"&&!--d)return{c:s.slice(i+1,k),e:k+1}}return null}
+function parseMathInner(expr){
+  let s=String(expr||"").replace(/\^\s*\{\s*\\circ\s*\}/g,"°").replace(/\^\s*\\circ(?![a-zA-Z])/g,"°").replace(/\\[,;:! ]/g," ");
+  const sl=[],st=h=>{const t="\uE000"+sl.length+"\uE001";sl.push(h);return t};
+  const up=x=>{let u=String(x).replace(/\\[,;:! ]/g," ").replace(/\\cdot/g,"·").replace(/\\times/g,"×").replace(/\\circ/g,"°").replace(/\\Omega/g,"Ω").replace(/\\mu/g,"μ");u=sc(u,"^","sup",1);u=sc(u,"_","sub",1);return u.replace(/\^([0-9a-zA-ZÀ-ỹ+\-])/g,"<sup>$1</sup>").replace(/_([0-9a-zA-ZÀ-ỹ+\-])/g,"<sub>$1</sub>")};
+  function sc(o,sym,tag,raw){let f=0;while(1){const i=o.indexOf(sym+"{",f);if(i<0)break;const g=readGrp(o,i+1);if(!g){f=i+2;continue}const inn=raw?up(g.c):parseMathInner(g.c),rep=raw?`<${tag}>${inn}</${tag}>`:st(`<${tag}>${inn}</${tag}>`);o=o.slice(0,i)+rep+o.slice(g.e);f=i+rep.length}return o}
+  function c1(o,rx,fn,raw){while(1){const m=rx.exec(o);if(!m)break;let p=m.index+m[0].length;while(o[p]===" ")p++;const g=readGrp(o,p);if(!g)break;o=o.slice(0,m.index)+st(fn(raw?up(g.c):parseMathInner(g.c)))+o.slice(g.e)}return o}
+  function c2(o,rx,fn){while(1){const m=rx.exec(o);if(!m)break;let p=m.index+m[0].length;while(o[p]===" ")p++;const g1=readGrp(o,p);if(!g1)break;let p2=g1.e;while(o[p2]===" ")p2++;const g2=readGrp(o,p2);if(!g2)break;o=o.slice(0,m.index)+st(fn(parseMathInner(g1.c),parseMathInner(g2.c)))+o.slice(g2.e)}return o}
+  s=c2(s,/\\d?frac(?![a-zA-Z])/,(a,b)=>`<span class="m-frac"><span class="m-num">${a}</span><span class="m-den">${b}</span></span>`);
+  s=c1(s,/\\(?:mathrm|text)(?![a-zA-Z])/,a=>`<span class="m-rm">${a}</span>`,1);
+  s=c1(s,/\\overline(?![a-zA-Z])/,a=>`<span class="m-over">${a}</span>`,0);
+  s=c1(s,/\\vec(?![a-zA-Z])/,a=>`<span class="m-vec">${a}</span>`,0);
+  s=c1(s,/\\sqrt(?![a-zA-Z])/,a=>`<span class="m-sqrt"><span class="m-rad">√</span><span class="m-rad-body">${a}</span></span>`,0);
+  const mp={Rightarrow:" ⇒ ",rightarrow:" → ",leftrightarrow:" ↔ ",circ:"°",pm:"±",mp:"∓",cdot:"·",times:"×",approx:"≈",neq:"≠",le:"≤",ge:"≥",infty:"∞",Delta:"Δ",Omega:"Ω",Sigma:"Σ",pi:"π",omega:"ω",varphi:"φ",phi:"φ",lambda:"λ",mu:"μ",rho:"ρ",alpha:"α",beta:"β",gamma:"γ",theta:"θ",varepsilon:"ε",sigma:"σ",tau:"τ",eta:"η"};
+  s=s.replace(/\\(Rightarrow|rightarrow|leftrightarrow|circ|pm|mp|cdot|times|approx|neq|le|ge|infty|Delta|Omega|Sigma|pi|omega|varphi|phi|lambda|mu|rho|alpha|beta|gamma|theta|varepsilon|sigma|tau|eta)(?![a-zA-Z])/g,(_,k)=>mp[k]);
+  s=sc(s,"^","sup",0);s=sc(s,"_","sub",0);
+  s=s.replace(/\^([0-9a-zA-ZÀ-ỹ+\-])/g,(_,c)=>st(`<sup>${/[a-zA-Z]/.test(c)?`<i>${c}</i>`:c}</sup>`)).replace(/_([0-9a-zA-ZÀ-ỹ+\-])/g,(_,c)=>st(`<sub>${/[a-zA-Z]/.test(c)?`<i>${c}</i>`:c}</sub>`)).replace(/[a-zA-Z]+/g,w=>`<i>${w}</i>`);
+  for(let i=sl.length-1;i>=0;i--)s=s.split("\uE000"+i+"\uE001").join(sl[i]);
+  return s;
+}
+const renderPhysicsMath=r=>r?String(r).replace(/\$([^$]+)\$/g,(_,e)=>`<span class="math-expr">${parseMathInner(e)}</span>`):"";
+const cleanHardcodedChoice=t=>String(t||"").replace(/\s*(?:=>|⇒)?\s*Chọn\s+(?:đáp án\s+)?[A-D]\.?\s*$/i,"").trim();
+function playTone(f,d=.12,t="sine"){if(isMuted)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.14,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+const getDefaultTime=lv=>{lv=(lv||"biết").toLowerCase();return lv==="vận dụng"?90:(lv==="hiểu"?60:30)};
+const getPoints=lv=>{lv=(lv||"biết").toLowerCase();return lv==="vận dụng"?20:(lv==="hiểu"?15:10)};
+function loadPayload(obj){
+  const qs=Array.isArray(obj)?obj:(obj&&Array.isArray(obj.questions)?obj.questions:null);
+  if(!qs)return false;
+  if(obj&&obj.meta)GAME_META={...GAME_META,...obj.meta};
+  questions=qs;$("gameTitle").textContent=GAME_META.title;$("gameSubtitle").textContent=GAME_META.subtitle;
+  restartGame(false);return true;
+}
+function importJsonFile(e){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{if(!loadPayload(JSON.parse(r.result)))throw 0;closeModal("classModal");alert("Đã nạp thành công "+questions.length+" câu hỏi!")}catch(err){alert("Tệp JSON không đúng chuẩn bộ đề!")}};r.readAsText(f,"utf-8");e.target.value=""}
+function importJsonPaste(){const v=$("jsonPaste").value.trim();if(!v)return alert("Hãy dán mã JSON vào ô trước khi nạp!");try{if(!loadPayload(JSON.parse(v)))throw 0;$("jsonPaste").value="";closeModal("classModal");alert("Đã nạp thành công "+questions.length+" câu hỏi!")}catch(err){alert("Lỗi cú pháp JSON! Kiểm tra lại đoạn mã đã dán.")}}
+function initApp(){
+  const sc=parseFloat(localStorage.getItem("vl_font_scale")||"1");fontScale=isNaN(sc)?1:Math.min(1.8,Math.max(.8,sc));applyScale();
+  if(localStorage.getItem("vl_tv_mode")==="1")toggleTvMode(true);
+  if(localStorage.getItem("vl_dark_mode")==="1")toggleDarkMode(true);
+  if(localStorage.getItem("vl_muted")==="1")toggleMute(true);
+  const ros=localStorage.getItem("vl_class_roster");if(ros){$("rosterInput").value=ros;parseRoster(ros)}
+  const tc=parseInt(localStorage.getItem("vl_team_count")||"4",10);$("teamCountSelect").value=tc;teamScores=Array(tc).fill(0);renderTeamBar();initCanvas();
+  try{const d=JSON.parse($("q-data").textContent||"{}");loadPayload(d)}catch(e){restartGame(false)}
+}
+function applyScale(){document.documentElement.style.setProperty("--scale",fontScale.toFixed(2));$("zoomLabel").textContent=Math.round(fontScale*100)+"%";localStorage.setItem("vl_font_scale",fontScale.toFixed(2))}
+function changeScale(d){fontScale=Math.min(1.8,Math.max(.8,Math.round((fontScale+d)*10)/10));applyScale()}
+function resetScale(){fontScale=1;applyScale()}
+function toggleTvMode(f){const on=typeof f==="boolean"?f:!document.body.classList.contains("tv-mode");document.body.classList.toggle("tv-mode",on);const b=$("tvModeBtn");b.classList.toggle("btn-active",on);b.textContent=on?"📺 Chế độ TV: BẬT":"📺 Chế độ TV";localStorage.setItem("vl_tv_mode",on?"1":"0")}
+function toggleDarkMode(f){const on=typeof f==="boolean"?f:!document.body.classList.contains("dark-mode");document.body.classList.toggle("dark-mode",on);const b=$("darkModeBtn");b.classList.toggle("btn-active",on);b.textContent=on?"☀️ Nền sáng":"🌙 Chống chói";localStorage.setItem("vl_dark_mode",on?"1":"0")}
+function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>alert("Trình duyệt chặn tự động Toàn màn hình. Thầy/Cô bấm phím F11 nhé!"));else document.exitFullscreen?.()}
+document.addEventListener("fullscreenchange",()=>{const fs=!!document.fullscreenElement,b=$("fsBtn");b.classList.toggle("btn-active",fs);b.textContent=fs?"🗗 Thoát toàn màn hình":"⛶ Toàn màn hình"});
+function toggleMute(f){isMuted=typeof f==="boolean"?f:!isMuted;const b=$("muteBtn");b.textContent=isMuted?"🔇 Loa: TẮT":"🔊 Loa: BẬT";b.classList.toggle("btn-warn-active",isMuted);localStorage.setItem("vl_muted",isMuted?"1":"0")}
+function toggleBlindMode(){blindMode=!blindMode;const b=$("blindBtn");b.textContent=blindMode?"🙈 Chốt ẩn: BẬT":"🙈 Chốt ẩn: TẮT";b.classList.toggle("btn-warn-active",blindMode)}
+function openSvgLightbox(){const q=deck[currentIdx];if(!q||!q.svg)return;$("lightboxContent").innerHTML=q.svg;$("svgLightbox").classList.add("open")}
+function parseRoster(txt){students=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const cl=l.replace(/^\d+[\.\)\-\s]+/,""),tm=cl.match(/tổ\s*(\d+)/i);return{name:cl.replace(/[\-\(\[]?\s*tổ\s*\d+\s*[\)\]]?/i,"").trim()||cl,team:tm?parseInt(tm[1],10):null}});updateRemainingCount()}
+function saveClassConfig(){const txt=$("rosterInput").value;localStorage.setItem("vl_class_roster",txt);const tc=parseInt($("teamCountSelect").value,10);localStorage.setItem("vl_team_count",tc);teamScores=Array(tc).fill(0);selectedTeam=0;parseRoster(txt);renderTeamBar();closeModal("classModal")}
+function toggleTeamMode(){teamMode=!teamMode;const b=$("toggleTeamBtn");b.textContent=teamMode?"🏆 Thi đua Tổ: BẬT":"🏆 Thi đua Tổ: TẮT";b.classList.toggle("btn-warn-active",teamMode);$("teamBar").classList.toggle("active",teamMode)}
+function renderTeamBar(){$("teamBar").innerHTML=teamScores.map((sc,i)=>`<div class="team-card ${selectedTeam===i?"selected":""}" onclick="selectTeam(${i})"><div class="team-name">Tổ ${i+1}</div><div class="team-score">${sc} đ</div><div class="team-adj" onclick="event.stopPropagation()"><button onclick="adjustTeamScore(${i},5)">+5</button><button onclick="adjustTeamScore(${i},-5)">-5</button></div></div>`).join("")}
+function selectTeam(i){selectedTeam=i;renderTeamBar();renderStealTeams()}
+function adjustTeamScore(i,d){teamScores[i]+=d;renderTeamBar()}
+function openRoulette(){if(!students.length){alert("Thầy/Cô hãy dán danh sách lớp vào mục 'Lớp & Tổ' trước khi quay!");return openClassModal()}updateRemainingCount();$("confirmSpinBtn").style.display="none";$("rouletteModal").classList.add("open")}
+function updateRemainingCount(){$("remainingCount").textContent=Math.max(0,students.length-calledIndices.size)}
+function resetCalledStudents(){calledIndices.clear();updateRemainingCount();$("rouletteName").textContent="Đã làm mới danh sách!";$("rouletteTeam").textContent="Tất cả học sinh đều có thể được gọi";$("confirmSpinBtn").style.display="none"}
+function spinStudent(){
+  const nr=$("noRepeatCheck").checked;let pool=students.map((_,i)=>i).filter(i=>!nr||!calledIndices.has(i));
+  if(!pool.length){alert("Cả lớp đã được gọi hết một vòng! Hệ thống tự làm mới.");calledIndices.clear();pool=students.map((_,i)=>i)}
+  const sb=$("spinBtn"),cb=$("confirmSpinBtn");sb.disabled=true;cb.style.display="none";let t=0;
+  const iv=setInterval(()=>{const ri=pool[Math.floor(Math.random()*pool.length)],st=students[ri];$("rouletteName").textContent=st.name;$("rouletteTeam").textContent=st.team?`Thuộc Tổ ${st.team}`:"Thành viên lớp";playTone(420+t*18,.05,"triangle");if(++t>=22){clearInterval(iv);sb.disabled=false;cb.style.display="inline-flex";calledIndices.add(ri);activeStudent=st;updateRemainingCount();playTone(880,.25);$("currentStudentLabel").textContent=`🎯 Đang gọi: ${st.name}${st.team?` (Tổ ${st.team})`:""}`;if(st.team&&st.team>=1&&st.team<=teamScores.length){selectedTeam=st.team-1;renderTeamBar()}}},65);
+}
+function confirmStudentAndStart(){closeModal("rouletteModal");const st=questionStates[currentIdx];if(st&&st.status==="unanswered")startTimer()}
+function shuffleArray(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function restartGame(force){
+  clearInterval(timer);const sh=force||$("shuffleOnStart").checked;
+  const cl=questions.map(q=>{const c={...q};if(c.type==="mcq"&&Array.isArray(c.options)&&sh){const p=shuffleArray(c.options.map((t,i)=>({t,ok:i===c.correct})));c.options=p.map(x=>x.t);c.correct=p.findIndex(x=>x.ok)}return c});
+  deck=sh?shuffleArray(cl):cl;
+  questionStates=deck.map(q=>{const m=getDefaultTime(q.level);return{status:"unanswered",attempts:0,wrongChoices:[],selectedChoice:null,shortValue:"",pendingChoice:null,hintLevel:0,timeLeft:m,maxTime:m,timerStarted:false,customPrefix:"",ptsEarned:0}});
+  currentIdx=0;sessionScore=0;studentLog=[];$("sessionScoreLabel").textContent="Điểm tiết học: 0";$("quizScreen").style.display="block";$("resultScreen").style.display="none";
+  if(deck.length)loadQuestion(0);
+  else{$("qCounter").textContent="Chưa nạp bộ đề";$("qText").innerHTML="Khung trình chiếu TV đã sẵn sàng. Bấm <b>📂 Nạp bộ đề (JSON)</b> bên dưới (hoặc mục <b>📋 Lớp &amp; Tổ</b>) để chọn tệp <code>.json</code> hoặc dán dữ liệu câu hỏi từ AI.";$("qSvg").innerHTML="";$("answerArea").innerHTML=`<button class="btn btn-primary" onclick="openClassModal()">📂 Nạp bộ đề (JSON) ngay</button>`;$("hintBox").style.display="none";$("explainBox").style.display="none";$("revealBar").style.display="none";$("stealBar").style.display="none"}
+}
+function loadQuestion(idx,autoBroadcast=false){
+  clearInterval(timer);clearCanvas();currentIdx=idx;const q=deck[idx],st=questionStates[idx];isPaused=true;qrRevealed=false;qrAnswers={};
+  $("qCounter").textContent=`Câu ${idx+1} / ${deck.length}`;$("qLevel").textContent=q.level||"Biết";
+  const qt=getQrClientType(q);
+  $("qType").textContent=({MCQ:"Trắc nghiệm 4 lựa chọn",TF:"Đúng / Sai",TF4:"Đúng / Sai (4 ý)",SA:"Trả lời ngắn"})[qt]||q.type;
+  $("qText").innerHTML=renderPhysicsMath(q.question);
+  $("qSvg").innerHTML=q.svg?`<div class="svg-wrap" onclick="openSvgLightbox()" title="Bấm phóng to trên TV">${q.svg}<span class="svg-zoom-hint">🔍 Bấm vào hình để phóng to toàn màn hình TV</span></div>`:"";
+  $("prevBtn").disabled=idx===0;$("nextBtn").textContent=idx+1<deck.length?"Câu tiếp theo ➡":"🏁 Tổng kết tiết học";
+  $("qrAnalyticsBox").style.display="none";$("qrRevealBtn").disabled=false;
+  renderAnswerArea();renderHints();renderExplainBox();updateTimerUI();updateInlineBars();updateQrHud();
+  if(qrArenaActive&&qrDb&&qrRoomId){
+    qrDb.ref(`rooms/${qrRoomId}/answers/${idx+1}`).off();
+    qrDb.ref(`rooms/${qrRoomId}/answers/${idx+1}`).on("value",s=>{qrAnswers=s.val()||{};updateQrHud()});
+    if(autoBroadcast)broadcastQrQuestion();
+  }
+}
+function renderAnswerArea(){
+  const q=deck[currentIdx],st=questionStates[currentIdx],fin=st.status!=="unanswered",area=$("answerArea"),qt=getQrClientType(q);
+  if(q.type==="mcq"){
+    const L=["A","B","C","D"];
+    area.innerHTML=`<div class="options-grid">`+q.options.map((o,i)=>{let c="opt-btn",d=fin||st.wrongChoices.includes(i);if(st.wrongChoices.includes(i))c+=" wrong";if(fin&&i===q.correct)c+=" correct";if(!fin&&st.pendingChoice===i)c+=" pending";return`<button class="${c}" id="opt_${i}" ${d?"disabled":""} onclick="handleMcqClick(${i})"><span class="opt-letter">${L[i]}</span><span>${renderPhysicsMath(o)}</span></button>`}).join("")+`</div>`;
+  }else if(qt==="TF4"){
+    area.innerHTML=`<div style="padding:12px 16px;background:var(--surface);border-radius:10px;border:1.5px solid var(--border);font-weight:700">📱 Học sinh chọn Đúng / Sai cho cả 4 ý (a, b, c, d) trên điện thoại (Thang điểm lũy tiến THPT: 10% – 25% – 50% – 100%).</div>`;
+  }else if(q.type==="tf"){
+    const cT="opt-btn"+(fin?(q.correct===true?" correct":(st.selectedChoice===true?" wrong":"")):(st.pendingChoice===true?" pending":""));
+    const cF="opt-btn"+(fin?(q.correct===false?" correct":(st.selectedChoice===false?" wrong":"")):(st.pendingChoice===false?" pending":""));
+    area.innerHTML=`<div class="options-grid"><button class="${cT}" ${fin?"disabled":""} onclick="handleTfClick(true)"><span class="opt-letter">Đ</span><span><strong>ĐÚNG</strong></span></button><button class="${cF}" ${fin?"disabled":""} onclick="handleTfClick(false)"><span class="opt-letter">S</span><span><strong>SAI</strong></span></button></div>`;
+  }else{
+    const ex=st.status==="correct"?"border-color:var(--success);background:#dcfce7;color:#14532d;":(st.status==="wrong"?"border-color:var(--danger);background:#fee2e2;color:#7f1d1d;":"");
+    area.innerHTML=`<div class="short-box"><input type="text" class="short-input" id="shortVal" maxlength="8" value="${st.shortValue.replace(/"/g,'&quot;')}" style="${ex}" ${fin?"disabled":""} placeholder="Nhập số..." onkeydown="if(event.key==='Enter')handleShortSubmit()"><button class="btn btn-success" ${fin?"disabled":""} onclick="handleShortSubmit()">✔ Kiểm tra</button></div>`;
+  }
+}
+function updateInlineBars(){
+  const st=questionStates[currentIdx];if(!st)return;
+  $("revealBar").style.display=(st.status==="unanswered"&&st.pendingChoice!==null)?"flex":"none";
+  if(st.status==="unanswered"&&st.attempts===1){$("stealBar").style.display="flex";renderStealTeams()}else $("stealBar").style.display="none";
+}
+function renderStealTeams(){const b=$("stealTeams");if(!b)return;b.innerHTML=(teamMode?teamScores.map((_,i)=>`<button class="btn ${selectedTeam===i?"btn-warn-active":"btn-outline"}" style="padding:5px 10px" onclick="selectTeam(${i})">⚡ Tổ ${i+1}</button>`).join(""):"")+`<button class="btn btn-accent" style="padding:5px 10px" onclick="openRoulette()">🎲 Gọi bạn khác</button>`}
+function updateTimerUI(){
+  const st=questionStates[currentIdx];if(!st)return;
+  $("timerText").textContent=Math.max(0,st.timeLeft);
+  const pct=Math.max(0,Math.min(100,(st.timeLeft/st.maxTime)*100)),f=$("timerBarFill");
+  f.style.width=pct+"%";f.classList.remove("warn","crit");
+  if(st.timeLeft<=5&&st.status==="unanswered")f.classList.add("crit");else if(pct<=50)f.classList.add("warn");
+  const b=$("timerCtrlBtn");
+  if(st.status!=="unanswered"){b.textContent="✔ Đã xong";b.disabled=true}else{b.disabled=false;b.textContent=!st.timerStarted?"▶ Bắt đầu":(isPaused?"▶ Tiếp tục":"⏸ Tạm dừng")}
+}
+function startTimer(){
+  const st=questionStates[currentIdx];if(!st||st.status!=="unanswered")return;
+  if(qrArenaActive&&!st.timerStarted)broadcastQrQuestion();
+  st.timerStarted=true;isPaused=false;clearInterval(timer);updateTimerUI();
+  timer=setInterval(()=>{if(!isPaused&&st.status==="unanswered"){st.timeLeft--;if(st.timeLeft<=5&&st.timeLeft>0)playTone(520,.06,"square");updateTimerUI();if(st.timeLeft<=0){clearInterval(timer);if(qrArenaActive)revealQrQuestion();else finishQuestion(false,"⏰ Hết giờ thảo luận!")}}},1000);
+}
+function toggleTimer(){const st=questionStates[currentIdx];if(!st||st.status!=="unanswered")return;if(!st.timerStarted)startTimer();else{isPaused=!isPaused;if(!isPaused&&!timer)startTimer();updateTimerUI()}}
+function addTime(s){const st=questionStates[currentIdx];if(!st||st.status!=="unanswered")return;st.timeLeft+=s;if(st.timeLeft>st.maxTime)st.maxTime=st.timeLeft;updateTimerUI()}
+function renderHints(){
+  const q=deck[currentIdx],st=questionStates[currentIdx],b=$("hintBox"),h1=$("hint1Btn"),h2=$("hint2Btn");
+  if(!st||st.hintLevel===0){b.style.display="none";b.innerHTML="";h1.disabled=false;h2.disabled=true}
+  else if(st.hintLevel===1){b.style.display="block";b.innerHTML=`<strong>💡 Gợi ý 1:</strong> ${renderPhysicsMath(q.hint1||"Xem lại công thức cơ bản trong bài.")}`;h1.disabled=true;h2.disabled=false}
+  else{b.style.display="block";b.innerHTML=`<strong>💡 Gợi ý 1:</strong> ${renderPhysicsMath(q.hint1||"Xem lại công thức cơ bản trong bài.")}<br><strong>🧭 Gợi ý 2:</strong> ${renderPhysicsMath(q.hint2||"Thay số và đổi đơn vị chuẩn.")}`;h1.disabled=true;h2.disabled=true}
+}
+function showHint(step){const st=questionStates[currentIdx];if(!st)return;if(step===1&&st.hintLevel<1)st.hintLevel=1;if(step===2&&st.hintLevel<2)st.hintLevel=2;renderHints()}
+function handleMcqClick(c){const st=questionStates[currentIdx];if(st.status!=="unanswered"||st.wrongChoices.includes(c))return;if(blindMode){st.pendingChoice=c;playTone(500,.06);renderAnswerArea();updateInlineBars();return}commitMcq(c)}
+function commitMcq(c){const q=deck[currentIdx],st=questionStates[currentIdx];st.pendingChoice=null;if(c===q.correct){st.selectedChoice=c;finishQuestion(true)}else{st.attempts++;st.wrongChoices.push(c);playTone(180,.2,"sawtooth");if(st.attempts>=2)finishQuestion(false);else{renderAnswerArea();updateInlineBars()}}}
+function handleTfClick(c){const st=questionStates[currentIdx];if(st.status!=="unanswered")return;if(blindMode){st.pendingChoice=c;playTone(500,.06);renderAnswerArea();updateInlineBars();return}commitTf(c)}
+function commitTf(c){const q=deck[currentIdx],st=questionStates[currentIdx];st.pendingChoice=null;st.selectedChoice=c;finishQuestion(c===q.correct)}
+const normalizeShort=v=>String(v).trim().replace(/\./g,",").replace(/[^0-9,\-]/g,"");
+function handleShortSubmit(){const st=questionStates[currentIdx],ip=$("shortVal");if(st.status!=="unanswered"||!ip)return;const v=ip.value.trim();if(!normalizeShort(v))return;st.shortValue=v;if(blindMode){st.pendingChoice=v;playTone(500,.06);updateInlineBars();return}commitShort(v)}
+function commitShort(v){const q=deck[currentIdx],st=questionStates[currentIdx];st.pendingChoice=null;st.shortValue=v;if(normalizeShort(v)===normalizeShort(q.answer))finishQuestion(true);else{st.attempts++;playTone(180,.2,"sawtooth");if(st.attempts>=2)finishQuestion(false);else{renderAnswerArea();updateInlineBars()}}}
+function revealBlindAnswer(){const q=deck[currentIdx],st=questionStates[currentIdx];if(!st||st.status!=="unanswered"||st.pendingChoice===null)return;const v=st.pendingChoice;if(q.type==="mcq")commitMcq(v);else if(q.type==="tf")commitTf(v);else commitShort(v)}
+function finishQuestion(ok,pref=""){
+  const q=deck[currentIdx],st=questionStates[currentIdx];if(st.status!=="unanswered")return;
+  clearInterval(timer);isPaused=true;st.status=ok?"correct":"wrong";st.customPrefix=pref;st.pendingChoice=null;
+  const pts=getPoints(q.level);
+  if(ok){st.ptsEarned=pts;playTone(660,.12);setTimeout(()=>playTone(880,.22),110);sessionScore+=pts;if(teamMode){teamScores[selectedTeam]+=pts;renderTeamBar()}if(activeStudent)studentLog.push(`✔ ${activeStudent.name}${activeStudent.team?` (Tổ ${activeStudent.team})`:""}: +${pts}đ`)}else playTone(150,.3,"sawtooth");
+  $("sessionScoreLabel").textContent=`Điểm tiết học: ${sessionScore}`;renderAnswerArea();renderExplainBox();updateTimerUI();updateInlineBars();
+}
+function renderExplainBox(){
+  const q=deck[currentIdx],st=questionStates[currentIdx],e=$("explainBox"),qt=getQrClientType(q);
+  if(!st||st.status==="unanswered"){e.style.display="none";e.innerHTML="";return}
+  const L=["A","B","C","D"],b=qt==="MCQ"?` • Đáp án đúng: <b>${L[q.correct]}</b>`:(qt==="TF4"?` • Đáp án chuẩn: <b>${String(q.correct).toUpperCase()}</b>`:(qt==="TF"?` • Đáp án đúng: <b>${q.correct?"ĐÚNG":"SAI"}</b>`:` • Đáp án chuẩn: <b>${q.answer}</b>`));
+  const hd=st.customPrefix||(st.status==="correct"?`🎉 Chính xác (+${st.ptsEarned} điểm)!`:"❌ Chưa chính xác.");
+  e.style.display="block";e.innerHTML=`<strong>${hd}${b}</strong><br>${renderPhysicsMath(cleanHardcodedChoice(q.explanation))}`;
+}
+function prevQuestion(){if(currentIdx>0)loadQuestion(currentIdx-1,qrArenaActive)}
+function nextQuestion(){if(currentIdx+1<deck.length)loadQuestion(currentIdx+1,qrArenaActive);else showFinalSummary()}
+function backToQuiz(){$("resultScreen").style.display="none";$("quizScreen").style.display="block"}
+function openNavModal(){$("navGrid").innerHTML=deck.map((_,i)=>{const st=questionStates[i];let c="nav-cell"+(i===currentIdx?" current":"");if(st.status==="correct")c+=" st-correct";else if(st.status==="wrong")c+=" st-wrong";return`<button class="${c}" onclick="jumpToQuestion(${i})">${i+1}</button>`}).join("");$("navModal").classList.add("open")}
+function jumpToQuestion(i){closeModal("navModal");backToQuiz();loadQuestion(i,qrArenaActive)}
+
+// Đấu trường QR Realtime (Nạp động khi bấm Mở phòng QR)
+function loadExtScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function ensureQrSdk(){
+  if(qrSdkReady)return true;
+  try{
+    await loadExtScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js");
+    await loadExtScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js");
+    await loadExtScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js");
+    if(!firebase.apps.length)firebase.initializeApp(QR_FB_CONFIG);
+    qrDb=firebase.database();qrSdkReady=true;return true;
+  }catch(e){alert("Không thể kết nối máy chủ Firebase! Thầy/Cô kiểm tra lại kết nối Internet.");return false}
+}
+function getQrClientType(q){if(!q)return"MCQ";if(q.type==="mcq")return"MCQ";if(q.type==="tf4"||(q.type==="tf"&&typeof q.correct==="string"&&q.correct.length===4))return"TF4";if(q.type==="tf")return"TF";return"SA"}
+async function openQrLobby(){
+  if(!deck.length){alert("Thầy/Cô hãy nạp bộ đề (JSON) trước khi mở phòng QR!");return openClassModal()}
+  const btn=$("qrArenaBtn");btn.disabled=true;btn.textContent="⏳ Đang mở phòng...";
+  const ok=await ensureQrSdk();btn.disabled=false;btn.textContent="📡 Phòng QR";
+  if(!ok)return;
+  if(!qrRoomId){
+    qrRoomId=String(Math.floor(1000+Math.random()*9000));
+    qrDb.ref(`rooms/${qrRoomId}`).set({meta:{status:"LOBBY",qIndex:0,createdAt:firebase.database.ServerValue.TIMESTAMP}});
+    qrDb.ref(`rooms/${qrRoomId}/players`).on("value",s=>{
+      qrPlayers=s.val()||{};const list=Object.values(qrPlayers);
+      $("qrLobbyCount").textContent=list.length;
+      $("qrPlayerChips").innerHTML=list.map(p=>`<span class="p-chip">🎓 ${p.name}</span>`).join("");
+      updateQrHud();
+    });
+  }
+  qrArenaActive=true;btn.classList.add("btn-warn-active");$("qrBar").classList.add("active");$("studentBanner").style.display="none";
+  $("qrLobbyCode").textContent=qrRoomId;
+  $("qrClientBaseUrl").value=localStorage.getItem("vl_qr_client_url")||"https://dangngockhuongnct-cpu.github.io/de-online/taycam.html";
+  updateQrLobbyCode();updateQrHud();$("qrLobbyModal").classList.add("open");
+}
+function updateQrLobbyCode(){
+  const base=$("qrClientBaseUrl").value.trim();localStorage.setItem("vl_qr_client_url",base);
+  const full=`${base}${base.includes("?")?"&":"?"}room=${qrRoomId}`;$("qrLobbyUrlText").textContent=full;
+  $("qrcode").innerHTML="";if(window.QRCode)new QRCode($("qrcode"),{text:full,width:190,height:190});
+}
+function updateQrHud(){
+  const tot=Object.keys(qrPlayers).length,ans=Object.keys(qrAnswers).length;
+  $("qrHudRoom").textContent=`📡 Phòng: ${qrRoomId||"----"}`;
+  $("qrHudPlayers").textContent=`👥 Sĩ số: ${tot} HS`;
+  $("qrHudAnswered").textContent=`📱 Đã chọn: ${ans} / ${tot} HS`;
+}
+function startQrMatch(){closeModal("qrLobbyModal");backToQuiz();loadQuestion(0,true)}
+function stopQrArena(){
+  qrArenaActive=false;closeModal("qrLobbyModal");$("qrBar").classList.remove("active");$("studentBanner").style.display="flex";
+  const b=$("qrArenaBtn");b.classList.remove("btn-warn-active");b.textContent="📡 Mở phòng QR";
+}
+function broadcastQrQuestion(){
+  if(!qrArenaActive||!qrDb||!qrRoomId)return;
+  const q=deck[currentIdx],st=questionStates[currentIdx];
+  qrDb.ref(`rooms/${qrRoomId}/meta`).set({status:"QUESTION",qIndex:currentIdx+1,qType:getQrClientType(q),maxTime:st.maxTime});
+  if(!st.timerStarted){st.timerStarted=true;isPaused=false;clearInterval(timer);updateTimerUI();timer=setInterval(()=>{if(!isPaused&&st.status==="unanswered"){st.timeLeft--;if(st.timeLeft<=5&&st.timeLeft>0)playTone(520,.06,"square");updateTimerUI();if(st.timeLeft<=0){clearInterval(timer);revealQrQuestion()}}},1000)}
+}
+function revealQrQuestion(){
+  if(!qrArenaActive||qrRevealed)return;
+  qrRevealed=true;clearInterval(timer);isPaused=true;playTone(780,.18);
+  const q=deck[currentIdx],st=questionStates[currentIdx],qt=getQrClientType(q),L=["A","B","C","D"];
+  st.status="correct";st.customPrefix="📊 Kết quả Đấu trường QR";$("qrRevealBtn").disabled=true;
+  const disp=qt==="MCQ"?L[q.correct]:(qt==="TF"?(q.correct?"Đ":"S"):(qt==="TF4"?String(q.correct).toUpperCase():String(q.answer)));
+  renderAnswerArea();renderExplainBox();updateTimerUI();
+
+  const updates={},maxMs=st.maxTime*1000,counts={};
+  Object.entries(qrPlayers).forEach(([pid,pObj])=>{
+    const aObj=qrAnswers[pid];if(!aObj||!aObj.ans)return;
+    const raw=String(aObj.ans).trim();counts[raw]=(counts[raw]||0)+1;
+    const spd=Math.max(0,Math.min(1,1-(aObj.timeMs||maxMs)/maxMs)),fullBase=Math.round(700+300*spd);
+    let earned=0,flag=false;
+    if(qt==="MCQ"||qt==="TF"){if(raw.toUpperCase()===disp){earned=fullBase;flag=true}}
+    else if(qt==="TF4"){let m=0;for(let i=0;i<4;i++)if(raw[i]===disp[i])m++;earned=Math.round(fullBase*[0,.1,.25,.5,1][m]);flag=m===4?true:(m>0?"PARTIAL":false)}
+    else{if(normalizeShort(raw)===normalizeShort(disp)){earned=fullBase;flag=true}}
+    const ns=(pObj.score||0)+earned;qrPlayers[pid].score=ns;
+    updates[`answers/${currentIdx+1}/${pid}/pointsEarned`]=earned;updates[`answers/${currentIdx+1}/${pid}/isCorrect`]=flag;updates[`players/${pid}/score`]=ns;
+  });
+  Object.entries(qrPlayers).sort((a,b)=>(b[1].score||0)-(a[1].score||0)).forEach(([pid],rk)=>{updates[`players/${pid}/rank`]=rk+1});
+  if(qrDb&&qrRoomId){updates[`meta`]={status:"REVEAL",qIndex:currentIdx+1,correctAns:disp};qrDb.ref(`rooms/${qrRoomId}`).update(updates)}
+
+  const tot=Object.values(counts).reduce((a,b)=>a+b,0),box=$("qrAnalyticsBox"),bars=$("qrAnalyticsBars");
+  box.style.display="block";$("qrAnalyticsSummary").textContent=`Đã nộp: ${tot} HS`;
+  if(!tot){bars.innerHTML=`<p style="color:var(--muted)">Chưa có học sinh nào gửi đáp án ở câu này.</p>`;return}
+  if(qt==="MCQ"||qt==="TF"){
+    const ks=qt==="MCQ"?["A","B","C","D"]:["Đ","S"];
+    bars.innerHTML=ks.map(k=>{const c=counts[k]||0,pct=Math.round(c/tot*100),ok=k===disp;return`<div class="bar-row"><div>${ok?"✅":"⬜"} Phương án ${k}</div><div class="bar-track"><div class="bar-fill ${ok?"is-ok":(pct>=35?"is-trap":"")}" style="width:${pct}%"></div></div><div>${c} HS (${pct}%)</div></div>`}).join("");
+  }else if(qt==="TF4"){
+    bars.innerHTML=["Ý a)","Ý b)","Ý c)","Ý d)"].map((lb,i)=>{let okc=0;Object.entries(counts).forEach(([a,n])=>{if(a[i]===disp[i])okc+=n});const pct=Math.round(okc/tot*100);return`<div class="bar-row"><div>${lb} (${disp[i]})</div><div class="bar-track"><div class="bar-fill ${pct>=60?"is-ok":"is-trap"}" style="width:${pct}%"></div></div><div>${okc}/${tot} (${pct}%)</div></div>`}).join("");
+  }else{
+    bars.innerHTML=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([a,c])=>{const pct=Math.round(c/tot*100),ok=normalizeShort(a)===normalizeShort(disp);return`<div class="bar-row"><div>${ok?"✅":"🔸"} "${a}"</div><div class="bar-track"><div class="bar-fill ${ok?"is-ok":"is-trap"}" style="width:${pct}%"></div></div><div>${c} HS (${pct}%)</div></div>`}).join("");
+  }
+}
+
+function showFinalSummary(){
+  clearInterval(timer);$("quizScreen").style.display="none";$("resultScreen").style.display="block";
+  if(qrArenaActive){
+    if(qrDb&&qrRoomId)qrDb.ref(`rooms/${qrRoomId}/meta`).update({status:"ENDED"});
+    const sorted=Object.values(qrPlayers).sort((a,b)=>(b.score||0)-(a.score||0));
+    $("finalSummaryText").innerHTML=`Đấu trường QR Phòng <b>${qrRoomId}</b> • Sĩ số tham gia: <b>${sorted.length} HS</b> • Hoàn thành: <b>${deck.length} câu</b>`;
+    const md=["🥇 QUÁN QUÂN","🥈 Á QUÂN","🥉 HẠNG BA"];
+    $("qrPodiumBox").innerHTML=`<div class="podium">`+[0,1,2].map(i=>{const p=sorted[i];return p?`<div class="podium-card podium-${i+1}"><div style="font-weight:900;color:var(--primary)">${md[i]}</div><div style="font-size:1.25rem;font-weight:900;margin:6px 0">${p.name}</div><div style="font-size:1.3rem;font-weight:900;color:var(--success)">${p.score||0} điểm</div></div>`:`<div class="podium-card"><div style="font-weight:800">${md[i]}</div><p style="color:var(--muted);margin-top:6px">Chưa có</p></div>`}).join("")+`</div><table class="summary-table"><tr><th>Hạng</th><th>Học sinh</th><th>Tổng điểm</th></tr>`+sorted.map((p,i)=>`<tr><td><b>#${i+1}</b></td><td style="text-align:left">${p.name}</td><td><b>${p.score||0} đ</b></td></tr>`).join("")+`</table>`;
+  }else{
+    $("qrPodiumBox").innerHTML="";
+    const done=questionStates.filter(s=>s.status!=="unanswered").length,ok=questionStates.filter(s=>s.status==="correct").length;
+    $("finalSummaryText").innerHTML=`Tổng điểm toàn tiết học: <b>${sessionScore} điểm</b> • Đã trả lời: <b>${done}/${deck.length} câu</b> (Đúng <b>${ok}</b>) • Lượt học sinh ghi điểm: <b>${studentLog.length}</b>`;
+  }
+  $("teamPodiumBox").innerHTML=teamMode?`<div style="background:rgba(245,158,11,.16);border:2px solid var(--accent);border-radius:10px;padding:12px;margin-top:10px"><strong>🏆 BẢNG XẾP HẠNG THI ĐUA TỔ:</strong><br>`+teamScores.map((sc,i)=>({n:`Tổ ${i+1}`,sc})).sort((a,b)=>b.sc-a.sc).map((t,i)=>`${["🥇","🥈","🥉"][i]||"🏅"} <b>${t.n}</b>: ${t.sc} điểm`).join(" &nbsp;|&nbsp; ")+`</div>`:"";
+  const sm={"biết":{t:0,r:0},"hiểu":{t:0,r:0},"vận dụng":{t:0,r:0}};
+  deck.forEach((q,i)=>{const l=(q.level||"biết").toLowerCase();if(!sm[l])sm[l]={t:0,r:0};sm[l].t++;if(questionStates[i].status==="correct")sm[l].r++});
+  $("levelStatsTable").innerHTML=`<tr><th>Mức độ nhận thức</th><th>Số câu đúng</th><th>Tỉ lệ đạt</th></tr>`+Object.entries(sm).filter(([,v])=>v.t>0).map(([k,v])=>`<tr><td style="text-transform:capitalize"><b>${k}</b></td><td>${v.r} / ${v.t}</td><td>${Math.round(v.r/v.t*100)}%</td></tr>`).join("");
+}
+function copyReport(){
+  if(qrArenaActive){
+    const sorted=Object.values(qrPlayers).sort((a,b)=>(b.score||0)-(a.score||0));
+    const txt=[`BẢNG XẾP HẠNG ĐẤU TRƯỜNG QR - ${GAME_META.title} (Phòng ${qrRoomId})`,...sorted.map((p,i)=>`#${i+1}. ${p.name}: ${p.score||0} điểm`)].join("\n");
+    return navigator.clipboard.writeText(txt).then(()=>alert("Đã sao chép bảng điểm Đấu trường QR toàn lớp!"));
+  }
+  const t=[`BÁO CÁO TIẾT HỌC TƯƠNG TÁC - ${GAME_META.title}`,`Tổng điểm lớp: ${sessionScore} điểm`,teamMode?"Thi đua tổ: "+teamScores.map((s,i)=>`Tổ ${i+1}: ${s}đ`).join(" | "):"",studentLog.length?"Học sinh ghi điểm:\n"+studentLog.join("\n"):""].filter(Boolean).join("\n");
+  navigator.clipboard.writeText(t).then(()=>alert("Đã sao chép báo cáo tiết học!"));
+}
+let canvas,ctx,isDrawing=false,penColor="#ef4444",penWidth=4;
+function initCanvas(){canvas=$("drawCanvas");ctx=canvas.getContext("2d");resizeCanvas();window.addEventListener("resize",resizeCanvas);canvas.addEventListener("pointerdown",e=>{if(!document.body.classList.contains("pen-active"))return;isDrawing=true;ctx.beginPath();ctx.moveTo(e.clientX,e.clientY)});canvas.addEventListener("pointermove",e=>{if(!isDrawing)return;ctx.strokeStyle=penColor;ctx.lineWidth=penWidth;ctx.lineCap="round";ctx.lineJoin="round";ctx.lineTo(e.clientX,e.clientY);ctx.stroke()});const stop=()=>{isDrawing=false;ctx.closePath()};canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop)}
+function resizeCanvas(){if(canvas){canvas.width=window.innerWidth;canvas.height=window.innerHeight}}
+function clearCanvas(){if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height)}
+function togglePenMode(f){const on=typeof f==="boolean"?f:!document.body.classList.contains("pen-active");document.body.classList.toggle("pen-active",on);const b=$("penBtn");b.classList.toggle("btn-warn-active",on);b.textContent=on?"✏️ Bút bảng: BẬT":"✏️ Bút bảng"}
+function setPenColor(c,el){penColor=c;document.querySelectorAll("#penDock .swatch").forEach(b=>b.classList.remove("active"));if(el)el.classList.add("active")}
+function togglePenSize(){penWidth=penWidth===4?8:(penWidth===8?2:4);$("penSizeBtn").textContent="Nét: "+(penWidth===8?"Đậm":(penWidth===2?"Mảnh":"Vừa"))}
+document.addEventListener("keydown",e=>{
+  const tg=(e.target&&e.target.tagName||"").toLowerCase();if(tg==="input"||tg==="textarea"||tg==="select")return;
+  if(e.key==="Escape"){["qrLobbyModal","classModal","rouletteModal","navModal","svgLightbox"].forEach(closeModal);togglePenMode(false);return}
+  if(document.querySelector(".modal-backdrop.open")){if((e.key==="r"||e.key==="R")&&$("rouletteModal").classList.contains("open")){e.preventDefault();spinStudent()}return}
+  const q=deck[currentIdx];if(!q)return;
+  if(e.key==="ArrowRight"){e.preventDefault();nextQuestion()}else if(e.key==="ArrowLeft"){e.preventDefault();prevQuestion()}
+  else if(e.key===" "){e.preventDefault();toggleTimer()}else if(e.key==="+"||e.key==="="){e.preventDefault();changeScale(.1)}
+  else if(e.key==="-"){e.preventDefault();changeScale(-.1)}else if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFullscreen()}
+  else if(e.key==="t"||e.key==="T"){e.preventDefault();toggleTvMode()}else if(e.key==="r"||e.key==="R"){e.preventDefault();openRoulette()}
+  else if(e.key==="p"||e.key==="P"){e.preventDefault();togglePenMode()}else if(e.key==="h"||e.key==="H"){e.preventDefault();const st=questionStates[currentIdx];if(st.hintLevel===0)showHint(1);else if(st.hintLevel===1)showHint(2)}
+  else if(e.key==="Enter"){if(qrArenaActive&&!qrRevealed){e.preventDefault();revealQrQuestion()}else if(questionStates[currentIdx].pendingChoice!==null){e.preventDefault();revealBlindAnswer()}}
+  else if(["1","2","3","4"].includes(e.key)){const i=parseInt(e.key,10)-1;if(q.type==="mcq")handleMcqClick(i);else if(q.type==="tf"&&i<2)handleTfClick(i===0)}
+});
+function openClassModal(){$("classModal").classList.add("open")}
+function closeModal(id){$(id).classList.remove("open")}
+window.onload=initApp;
+</script>
+</body>
+</html>
