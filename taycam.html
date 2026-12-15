@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tay Cầm Đấu Trường Vật Lí</title>
+  <!-- Firebase Compat SDK (Chạy mượt cả trên file nội bộ lẫn HTTPS, iOS & Android) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --green: #16a34a;
+      --red: #dc2626;
+      --yellow: #d97706;
+      --purple: #7c3aed;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100dvh;
+      display: flex; flex-direction: column;
+    }
+    .header {
+      background: var(--card); padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 14px;
+    }
+    .badge { background: #0284c7; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+    .container { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px; max-width: 480px; width: 100%; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    h1 { font-size: 20px; margin: 0 0 6px; text-align: center; }
+    p.sub { color: var(--muted); font-size: 13px; text-align: center; margin: 0 0 18px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 16px; margin-bottom: 14px; user-select: text;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+    .row-2 { display: grid; grid-template-columns: 95px 1fr; gap: 10px; }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px;
+      font-weight: 700; color: #fff; background: var(--primary); cursor: pointer; transition: transform 0.08s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost { background: transparent; border: 1px dashed var(--border); color: var(--muted); font-size: 13px; margin-top: 12px; padding: 10px; }
+
+    /* Dạng I: 4 nút A B C D */
+    .grid-abcd { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 56dvh; }
+    .opt-btn {
+      border: none; border-radius: 16px; font-size: 36px; font-weight: 900; color: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+    }
+    .opt-btn:active { transform: translateY(3px); box-shadow: none; }
+    .opt-A { background: var(--red); }
+    .opt-B { background: var(--primary); }
+    .opt-C { background: var(--yellow); }
+    .opt-D { background: var(--green); }
+
+    /* Dạng II: Đúng / Sai 4 ý */
+    .tf-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0f172a; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border);
+    }
+    .tf-label { font-size: 18px; font-weight: 800; width: 42px; }
+    .tf-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+    .tf-btn {
+      padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--card);
+      color: var(--muted); font-weight: 800; font-size: 15px; cursor: pointer;
+    }
+    .tf-btn.active-D { background: var(--green); border-color: #4ade80; color: #fff; }
+    .tf-btn.active-S { background: var(--red); border-color: #f87171; color: #fff; }
+
+    /* Dạng III: Bàn phím số 4 ký tự */
+    .sa-display {
+      background: #0f172a; border: 2px solid var(--primary); border-radius: 12px;
+      padding: 14px; text-align: center; font-size: 32px; font-weight: 800; letter-spacing: 3px;
+      min-height: 66px; margin-bottom: 12px; font-family: monospace;
+    }
+    .sa-hint { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 10px; }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .key {
+      padding: 15px 0; border-radius: 10px; border: 1px solid var(--border); background: #0f172a;
+      color: #fff; font-size: 22px; font-weight: 700; cursor: pointer;
+    }
+    .key:active { background: var(--primary); }
+    .key-del { background: #334155; font-size: 16px; }
+
+    /* Trạng thái chờ & Kết quả */
+    .center-box { text-align: center; padding: 24px 12px; }
+    .pulse { font-size: 44px; margin-bottom: 10px; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    .res-correct { border: 2px solid #4ade80; background: rgba(22, 163, 74, 0.15); }
+    .res-partial { border: 2px solid #facc15; background: rgba(217, 119, 6, 0.15); }
+    .res-wrong { border: 2px solid #f87171; background: rgba(220, 38, 38, 0.15); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh trạng thái trên cùng -->
+  <div id="topBar" class="header hidden">
+    <div><strong id="hudName">Học sinh</strong></div>
+    <div>
+      <span id="hudRoom" class="badge">Phòng: ----</span>
+      <span id="hudScore" class="badge" style="background:#16a34a; margin-left:4px;">0 đ</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- MÀN 1: ĐĂNG NHẬP VÀO PHÒNG -->
+    <div id="screenLogin" class="card">
+      <h1>⚡ ĐẤU TRƯỜNG VẬT LÍ</h1>
+      <p class="sub">Nhập mã phòng trên Tivi và thông tin của bạn</p>
+
+      <label>Mã phòng (4 chữ số)</label>
+      <input id="inpRoom" type="tel" maxlength="4" placeholder="Ví dụ: 2808" />
+
+      <div class="row-2">
+        <div>
+          <label>STT lớp</label>
+          <input id="inpStt" type="tel" maxlength="2" placeholder="01" />
+        </div>
+        <div>
+          <label>Họ và tên</label>
+          <input id="inpName" type="text" maxlength="28" placeholder="Nguyễn Văn An" />
+        </div>
+      </div>
+
+      <button class="btn" onclick="joinRoom()">VÀO PHÒNG THI ĐẤU</button>
+      <button class="btn btn-ghost" onclick="startDemoMode()">🧪 Chế độ Test thử (Không cần Tivi)</button>
+    </div>
+
+    <!-- MÀN 2: PHÒNG CHỜ / ĐÃ KHÓA ĐÁP ÁN -->
+    <div id="screenWait" class="card center-box hidden">
+      <div id="waitIcon" class="pulse">⏳</div>
+      <h1 id="waitTitle">Đã vào phòng thành công!</h1>
+      <p id="waitDesc" class="sub">Hãy nhìn lên màn hình Tivi để chờ giáo viên bắt đầu câu hỏi...</p>
+    </div>
+
+    <!-- MÀN 3A: DẠNG I - TRẮC NGHIỆM 4 LỰA CHỌN -->
+    <div id="screenMCQ" class="hidden">
+      <p id="qHeaderMCQ" class="sub" style="font-weight:700; color:#fff; font-size:15px;">Câu 1 • Chọn 1 đáp án</p>
+      <div class="grid-abcd">
+        <button class="opt-btn opt-A" onclick="submitAnswer('A')">A</button>
+        <button class="opt-btn opt-B" onclick="submitAnswer('B')">B</button>
+        <button class="opt-btn opt-C" onclick="submitAnswer('C')">C</button>
+        <button class="opt-btn opt-D" onclick="submitAnswer('D')">D</button>
+      </div>
+    </div>
+
+    <!-- MÀN 3B: DẠNG II - ĐÚNG / SAI 4 Ý -->
+    <div id="screenTF" class="card hidden">
+      <p id="qHeaderTF" class="sub" style="font-weight:700; color:#fff; font-size:15px;">Câu 2 • Chọn Đúng hoặc Sai cho cả 4 ý</p>
+      <div id="tfContainer"></div>
+      <button id="btnSubmitTF" class="btn" style="margin-top:8px;" disabled onclick="submitTF()">GỬI ĐÁP ÁN (0/4 ý)</button>
+    </div>
+
+    <!-- MÀN 3C: DẠNG III - TRẢ LỜI NGẮN (TỐI ĐA 4 KÝ TỰ) -->
+    <div id="screenSA" class="card hidden">
+      <p id="qHeaderSA" class="sub" style="font-weight:700; color:#fff; font-size:15px;">Câu 3 • Nhập đáp số (tối đa 4 ký tự)</p>
+      <div id="saDisplay" class="sa-display">_</div>
+      <div class="sa-hint">Dùng dấu chấm (.) cho số thập phân • Tối đa 4 ký tự</div>
+      <div class="keypad">
+        <button class="key" onclick="pressKey('1')">1</button>
+        <button class="key" onclick="pressKey('2')">2</button>
+        <button class="key" onclick="pressKey('3')">3</button>
+        <button class="key" onclick="pressKey('4')">4</button>
+        <button class="key" onclick="pressKey('5')">5</button>
+        <button class="key" onclick="pressKey('6')">6</button>
+        <button class="key" onclick="pressKey('7')">7</button>
+        <button class="key" onclick="pressKey('8')">8</button>
+        <button class="key" onclick="pressKey('9')">9</button>
+        <button class="key" onclick="pressKey('-')">-</button>
+        <button class="key" onclick="pressKey('0')">0</button>
+        <button class="key" onclick="pressKey('.')">.</button>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
+        <button class="key key-del" onclick="backspaceKey()">⌫ Xóa</button>
+        <button id="btnSubmitSA" class="btn" disabled onclick="submitSA()">GỬI ĐÁP SỐ</button>
+      </div>
+    </div>
+
+    <!-- MÀN 4: KẾT QUẢ SAU TỪNG CÂU / TỔNG KẾT -->
+    <div id="screenResult" class="card center-box hidden">
+      <div id="resIcon" style="font-size:48px; margin-bottom:8px;">🎉</div>
+      <h1 id="resTitle">Chính xác!</h1>
+      <p id="resDetail" class="sub" style="font-size:15px; color:#fff; margin-bottom:10px;">+950 điểm</p>
+      <p id="resRank" class="badge" style="font-size:14px; padding:6px 14px;">Xếp hạng hiện tại: #1</p>
+    </div>
+  </div>
+
+  <script>
+    // Cấu hình Firebase dự án dau-truong-vat-li-88f8b
+    const firebaseConfig = {
+      apiKey: "AIzaSyC8OJ7_1OAppdSHCfLAz_N1NqbtlvBgyg4",
+      authDomain: "dau-truong-vat-li-88f8b.firebaseapp.com",
+      databaseURL: "https://dau-truong-vat-li-88f8b-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "dau-truong-vat-li-88f8b",
+      storageBucket: "dau-truong-vat-li-88f8b.firebasestorage.app",
+      messagingSenderId: "123415772066",
+      appId: "1:123415772066:web:6697a762bea5c455e550fb"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let state = {
+      roomId: "", playerId: "", displayName: "",
+      qIndex: 0, qType: "", questionStartTime: 0,
+      submittedForQ: 0, tfSelection: [null, null, null, null], saValue: "",
+      isDemo: false, demoStep: 0, demoScore: 0
+    };
+
+    // Tự điền mã phòng từ link QR (?room=1234) và khôi phục tên từ bộ nhớ máy
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("room")) document.getElementById("inpRoom").value = params.get("room");
+      const saved = JSON.parse(localStorage.getItem("dtvl_profile") || "{}");
+      if (saved.stt) document.getElementById("inpStt").value = saved.stt;
+      if (saved.name) document.getElementById("inpName").value = saved.name;
+      if (saved.playerId) state.playerId = saved.playerId;
+      else {
+        state.playerId = "hs_" + Math.random().toString(36).substring(2, 9);
+        localStorage.setItem("dtvl_profile", JSON.stringify({ ...saved, playerId: state.playerId }));
+      }
+    });
+
+    function showOnly(id) {
+      ["screenLogin", "screenWait", "screenMCQ", "screenTF", "screenSA", "screenResult"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function joinRoom() {
+      const room = document.getElementById("inpRoom").value.trim();
+      const stt = document.getElementById("inpStt").value.trim();
+      const name = document.getElementById("inpName").value.trim();
+      if (room.length < 4) return alert("Vui lòng nhập đủ 4 chữ số mã phòng!");
+      if (!name) return alert("Vui lòng nhập Họ và tên của bạn!");
+
+      state.roomId = room;
+      state.displayName = stt ? `${stt.padStart(2, '0')}. ${name}` : name;
+      localStorage.setItem("dtvl_profile", JSON.stringify({ stt, name, playerId: state.playerId }));
+
+      document.getElementById("topBar").classList.remove("hidden");
+      document.getElementById("hudName").textContent = state.displayName;
+      document.getElementById("hudRoom").textContent = `Phòng: ${room}`;
+
+      // Ghi danh vào phòng (giữ nguyên điểm nếu học sinh lỡ tải lại trang)
+      const playerRef = db.ref(`rooms/${room}/players/${state.playerId}`);
+      playerRef.once("value", snap => {
+        const old = snap.val();
+        playerRef.update({
+          name: state.displayName,
+          score: old && typeof old.score === "number" ? old.score : 0,
+          online: true,
+          joinedAt: firebase.database.ServerValue.TIMESTAMP
+        });
+      });
+
+      listenRoomState();
+      // Đồng bộ lại ngay khi iPhone mở khóa hoặc quay lại từ ứng dụng khác
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && state.roomId) {
+          db.ref(`rooms/${state.roomId}/meta`).once("value", s => handleMetaUpdate(s.val()));
+        }
+      });
+    }
+
+    function listenRoomState() {
+      db.ref(`rooms/${state.roomId}/meta`).on("value", snap => handleMetaUpdate(snap.val()));
+      db.ref(`rooms/${state.roomId}/players/${state.playerId}`).on("value", snap => {
+        const p = snap.val();
+        if (p) document.getElementById("hudScore").textContent = `${p.score || 0} đ`;
+      });
+    }
+
+    function handleMetaUpdate(meta) {
+      if (!meta) {
+        showOnly("screenWait");
+        document.getElementById("waitTitle").textContent = "Đang tìm phòng...";
+        document.getElementById("waitDesc").textContent = "Hãy kiểm tra lại mã phòng trên màn hình Tivi.";
+        return;
+      }
+
+      if (meta.status === "LOBBY") {
+        showOnly("screenWait");
+        document.getElementById("waitIcon").textContent = "🚀";
+        document.getElementById("waitTitle").textContent = "Sẵn sàng thi đấu!";
+        document.getElementById("waitDesc").textContent = "Hãy nhìn lên Tivi, trò chơi sắp bắt đầu...";
+      } else if (meta.status === "QUESTION") {
+        if (state.submittedForQ === meta.qIndex) {
+          showOnly("screenWait");
+          document.getElementById("waitIcon").textContent = "🔒";
+          document.getElementById("waitTitle").textContent = "Đã khóa đáp án!";
+          document.getElementById("waitDesc").textContent = "Chờ hết giờ để xem kết quả trên Tivi...";
+          return;
+        }
+        state.qIndex = meta.qIndex;
+        state.qType = meta.qType;
+        state.questionStartTime = Date.now();
+        renderQuestionUI(meta.qIndex, meta.qType);
+      } else if (meta.status === "REVEAL") {
+        db.ref(`rooms/${state.roomId}/answers/${meta.qIndex}/${state.playerId}`).once("value", aSnap => {
+          db.ref(`rooms/${state.roomId}/players/${state.playerId}`).once("value", pSnap => {
+            showRevealResult(aSnap.val(), pSnap.val(), meta.correctAns);
+          });
+        });
+      } else if (meta.status === "ENDED") {
+        db.ref(`rooms/${state.roomId}/players/${state.playerId}`).once("value", pSnap => {
+          const p = pSnap.val() || { score: 0, rank: "-" };
+          const box = document.getElementById("screenResult");
+          box.className = "card center-box res-correct";
+          document.getElementById("resIcon").textContent = "🏆";
+          document.getElementById("resTitle").textContent = "HOÀN THÀNH TRẬN ĐẤU!";
+          document.getElementById("resDetail").textContent = `Tổng điểm: ${p.score || 0} điểm`;
+          document.getElementById("resRank").textContent = `Hạng chung cuộc: #${p.rank || "-"}`;
+          showOnly("screenResult");
+        });
+      }
+    }
+
+    function renderQuestionUI(qNum, qType) {
+      if (qType === "MCQ") {
+        document.getElementById("qHeaderMCQ").textContent = `Câu ${qNum} • Phần I: Chọn 1 đáp án`;
+        showOnly("screenMCQ");
+      } else if (qType === "TF") {
+        document.getElementById("qHeaderTF").textContent = `Câu ${qNum} • Phần II: Đúng / Sai (4 ý)`;
+        state.tfSelection = [null, null, null, null];
+        const labels = ["a)", "b)", "c)", "d)"];
+        const container = document.getElementById("tfContainer");
+        container.innerHTML = labels.map((lb, idx) => `
+          <div class="tf-row">
+            <div class="tf-label">${lb}</div>
+            <div class="tf-group">
+              <button id="tf_${idx}_D" class="tf-btn" onclick="selectTF(${idx}, 'Đ')">ĐÚNG</button>
+              <button id="tf_${idx}_S" class="tf-btn" onclick="selectTF(${idx}, 'S')">SAI</button>
+            </div>
+          </div>
+        `).join("");
+        updateTFButton();
+        showOnly("screenTF");
+      } else if (qType === "SA") {
+        document.getElementById("qHeaderSA").textContent = `Câu ${qNum} • Phần III: Trả lời ngắn`;
+        state.saValue = "";
+        updateSADisplay();
+        showOnly("screenSA");
+      }
+    }
+
+    // Xử lý Dạng II
+    function selectTF(idx, val) {
+      state.tfSelection[idx] = val;
+      document.getElementById(`tf_${idx}_D`).className = "tf-btn" + (val === "Đ" ? " active-D" : "");
+      document.getElementById(`tf_${idx}_S`).className = "tf-btn" + (val === "S" ? " active-S" : "");
+      updateTFButton();
+    }
+    function updateTFButton() {
+      const count = state.tfSelection.filter(x => x !== null).length;
+      const btn = document.getElementById("btnSubmitTF");
+      btn.textContent = `GỬI ĐÁP ÁN (${count}/4 ý)`;
+      btn.disabled = count < 4;
+    }
+    function submitTF() {
+      submitAnswer(state.tfSelection.join(""));
+    }
+
+    // Xử lý Dạng III (Bàn phím 4 ký tự)
+    function pressKey(ch) {
+      if (state.saValue.length >= 4) return;
+      if (ch === "-" && state.saValue.length > 0) return;
+      if (ch === "." && (state.saValue.includes(".") || state.saValue === "" || state.saValue === "-")) return;
+      state.saValue += ch;
+      updateSADisplay();
+    }
+    function backspaceKey() {
+      state.saValue = state.saValue.slice(0, -1);
+      updateSADisplay();
+    }
+    function updateSADisplay() {
+      document.getElementById("saDisplay").textContent = state.saValue || "_";
+      const valid = state.saValue !== "" && state.saValue !== "-" && !state.saValue.endsWith(".");
+      document.getElementById("btnSubmitSA").disabled = !valid;
+    }
+    function submitSA() {
+      submitAnswer(state.saValue);
+    }
+
+    // Gửi đáp án chung
+    function submitAnswer(ans) {
+      const elapsed = Date.now() - state.questionStartTime;
+      state.submittedForQ = state.qIndex;
+
+      if (state.isDemo) {
+        handleDemoAnswer(ans);
+        return;
+      }
+
+      db.ref(`rooms/${state.roomId}/answers/${state.qIndex}/${state.playerId}`).set({
+        ans: ans,
+        timeMs: elapsed,
+        submittedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+
+      showOnly("screenWait");
+      document.getElementById("waitIcon").textContent = "🔒";
+      document.getElementById("waitTitle").textContent = `Đã chọn: ${ans}`;
+      document.getElementById("waitDesc").textContent = "Đang chờ các bạn khác hoàn thành...";
+    }
+
+    function showRevealResult(ansObj, playerObj, correctAns) {
+      const box = document.getElementById("screenResult");
+      if (!ansObj) {
+        box.className = "card center-box res-wrong";
+        document.getElementById("resIcon").textContent = "⏰";
+        document.getElementById("resTitle").textContent = "Hết giờ! Bạn chưa gửi bài";
+        document.getElementById("resDetail").textContent = `Đáp án đúng: ${correctAns || "-"}`;
+      } else {
+        const pts = ansObj.pointsEarned || 0;
+        if (ansObj.isCorrect === true) {
+          box.className = "card center-box res-correct";
+          document.getElementById("resIcon").textContent = "🎯";
+          document.getElementById("resTitle").textContent = "CHÍNH XÁC!";
+        } else if (ansObj.isCorrect === "PARTIAL") {
+          box.className = "card center-box res-partial";
+          document.getElementById("resIcon").textContent = "👍";
+          document.getElementById("resTitle").textContent = "ĐÚNG MỘT PHẦN!";
+        } else {
+          box.className = "card center-box res-wrong";
+          document.getElementById("resIcon").textContent = "❌";
+          document.getElementById("resTitle").textContent = "CHƯA CHÍNH XÁC";
+        }
+        document.getElementById("resDetail").textContent = `Bạn chọn: ${ansObj.ans} • Đáp án: ${correctAns || "-"} (+${pts} đ)`;
+      }
+      document.getElementById("resRank").textContent = `Hạng hiện tại: #${(playerObj && playerObj.rank) || "-"}`;
+      showOnly("screenResult");
+    }
+
+    // CHẾ ĐỘ TEST THỬ ĐỘC LẬP KHÔNG CẦN TIVI
+    function startDemoMode() {
+      state.isDemo = true;
+      state.demoStep = 1;
+      state.demoScore = 0;
+      document.getElementById("topBar").classList.remove("hidden");
+      document.getElementById("hudName").textContent = "01. Học sinh Test";
+      document.getElementById("hudRoom").textContent = "CHẾ ĐỘ TEST";
+      runDemoStep();
+    }
+    function runDemoStep() {
+      state.questionStartTime = Date.now();
+      if (state.demoStep === 1) { state.qIndex = 1; renderQuestionUI(1, "MCQ"); }
+      else if (state.demoStep === 2) { state.qIndex = 2; renderQuestionUI(2, "TF"); }
+      else if (state.demoStep === 3) { state.qIndex = 3; renderQuestionUI(3, "SA"); }
+      else {
+        const box = document.getElementById("screenResult");
+        box.className = "card center-box res-correct";
+        document.getElementById("resIcon").textContent = "🏆";
+        document.getElementById("resTitle").textContent = "KẾT THÚC BẢN TEST!";
+        document.getElementById("resDetail").textContent = `Tổng điểm thử nghiệm: ${state.demoScore} điểm`;
+        document.getElementById("resRank").textContent = "Tay cầm hoạt động hoàn hảo!";
+        showOnly("screenResult");
+      }
+    }
+    function handleDemoAnswer(ans) {
+      const demos = { 1: "B", 2: "ĐSĐS", 3: "-2.5" };
+      const correct = demos[state.demoStep];
+      const ok = ans === correct;
+      const pts = ok ? 950 : 0;
+      state.demoScore += pts;
+      document.getElementById("hudScore").textContent = `${state.demoScore} đ`;
+      showRevealResult({ ans, isCorrect: ok, pointsEarned: pts }, { rank: 1 }, `${correct} (mẫu test)`);
+      setTimeout(() => { state.demoStep++; runDemoStep(); }, 2500);
+    }
+  </script>
+</body>
+</html>
