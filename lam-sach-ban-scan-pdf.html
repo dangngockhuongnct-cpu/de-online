@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Làm sạch bản Scan / PDF in rõ nét (Giữ nguyên mộc đỏ &amp; chữ ký)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --success: #15803d;
+    --success-hover: #166534;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .topbar {
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .topbar h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .topbar .badge {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #93c5fd;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 16px auto;
+    padding: 0 14px 30px;
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .dropzone {
+    border: 2px dashed #60a5fa;
+    background: #eff6ff;
+    border-radius: 8px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    background: #dbeafe;
+    border-color: var(--primary);
+  }
+  .dropzone strong {
+    display: block;
+    color: var(--primary);
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .dropzone small { color: var(--muted); font-size: 12.5px; }
+  input[type="file"] { display: none; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    margin: 16px 0 8px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    padding: 7px 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .preset-btn:hover { background: #e2e8f0; }
+  .preset-btn.active {
+    background: #dbeafe;
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .control {
+    margin: 10px 0;
+  }
+  .control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .control label span.val {
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .control input[type="range"] {
+    width: 100%;
+    cursor: pointer;
+  }
+  .control small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin: 8px 0;
+    cursor: pointer;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    background: var(--primary);
+    transition: 0.15s;
+    text-align: center;
+  }
+  .btn:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn.success { background: var(--success); }
+  .btn.success:hover:not(:disabled) { background: var(--success-hover); }
+  .btn.secondary {
+    background: #334155;
+  }
+  .btn.secondary:hover:not(:disabled) { background: #1e293b; }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .status {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: var(--muted);
+    min-height: 36px;
+  }
+  .status.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .status.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+  .preview-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .page-nav {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .page-nav button {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .canvas-stage {
+    background: #cbd5e1;
+    border-radius: 8px;
+    padding: 14px;
+    min-height: 540px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: auto;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+  }
+  .compare-grid.single {
+    grid-template-columns: 1fr;
+    max-width: 780px;
+  }
+  @media (max-width: 700px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+  .sheet-box {
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .sheet-label {
+    background: #1e293b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    text-align: center;
+  }
+  .sheet-box.clean .sheet-label { background: #15803d; }
+  .sheet-box canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #fff;
+  }
+  .empty-placeholder {
+    color: #334155;
+    text-align: center;
+    padding: 70px 20px;
+    font-size: 14.5px;
+  }
+
+  /* Vùng in chuẩn A4 */
+  #printArea { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; margin: 0; padding: 0; }
+    .topbar, .container { display: none !important; }
+    #printArea {
+      display: block !important;
+      width: 100%;
+    }
+    #printArea img {
+      display: block;
+      width: 210mm;
+      height: 297mm;
+      object-fit: contain;
+      page-break-after: always;
+    }
+    #printArea img:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Làm sạch bản Scan / PDF in rõ nét (Giữ nguyên 100% chữ ký &amp; mộc đỏ)</h1>
+  <span class="badge">Xử lý trực tiếp trên máy bạn • Không tải file lên mạng</span>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="dropzone" id="dropzone">
+      <strong>Chọn hoặc kéo thả file PDF / Ảnh vào đây</strong>
+      <small>Hỗ trợ: .PDF (Qd 3.99_2.pdf), .PNG, .JPG</small>
+      <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg,image/webp">
+    </div>
+
+    <div class="section-title">Chế độ lọc nhanh</div>
+    <div class="presets">
+      <button class="preset-btn active" data-preset="standard">Chuẩn văn bản</button>
+      <button class="preset-btn" data-preset="strong">Ảnh mờ / tối nền</button>
+      <button class="preset-btn" data-preset="soft">Nhẹ nhàng (giữ nét gốc)</button>
+      <button class="preset-btn" data-preset="laser">In đen trắng sắc nét</button>
+    </div>
+
+    <div class="section-title">Tinh chỉnh thủ công</div>
+
+    <div class="control">
+      <label>Khử bóng &amp; làm trắng nền <span class="val" id="vWhite">228</span></label>
+      <input type="range" id="sWhite" min="185" max="250" value="228">
+      <small>Kéo sang trái nếu nền giấy còn xám/lem; kéo sang phải nếu nét chữ mảnh bị nhạt.</small>
+    </div>
+
+    <div class="control">
+      <label>Độ đậm chữ đen <span class="val" id="vBlack">58</span></label>
+      <input type="range" id="sBlack" min="0" max="135" value="58">
+      <small>Tăng để chữ mờ chuyển sang đen rõ như in từ Word.</small>
+    </div>
+
+    <div class="control">
+      <label>Độ sắc nét chữ (Khử nhòe) <span class="val" id="vSharp">75%</span></label>
+      <input type="range" id="sSharp" min="0" max="180" value="75">
+      <small>Giảm nhòe viền chữ ở bản chụp điện thoại.</small>
+    </div>
+
+    <div class="control">
+      <label>Đậm màu mộc đỏ &amp; chữ ký <span class="val" id="vColor">125%</span></label>
+      <input type="range" id="sColor" min="80" max="180" value="125">
+      <small>Giữ nguyên màu đỏ của con dấu và mực bút ký.</small>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chkBgFlat" checked>
+      <span>Khử nền không đều / bóng đổ theo vùng (khuyên bật)</span>
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chkKeepColor" checked>
+      <span>Khóa bảo toàn mộc đỏ &amp; mực xanh chữ ký</span>
+    </label>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="chkCleanBorder">
+      <span>Xóa viền đen sát mép giấy (1,5%)</span>
+    </label>
+
+    <div class="actions">
+      <button class="btn success" id="btnExportPdf" disabled>Xuất file PDF A4 hoàn chỉnh</button>
+      <button class="btn" id="btnPrint" disabled>In trực tiếp (Khổ A4)</button>
+      <button class="btn secondary" id="btnExportPng" disabled>Tải ảnh PNG độ nét cao</button>
+    </div>
+
+    <div class="status" id="statusBox">
+      Bước 1: Nhấn vào khung xanh phía trên để mở file <b>Qd 3.99_2.pdf</b>.
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="preview-header">
+      <div class="tabs">
+        <button class="tab-btn active" data-view="compare">So sánh Gốc / Sau chỉnh</button>
+        <button class="tab-btn" data-view="clean">Chỉ xem bản đã làm sạch</button>
+      </div>
+      <div class="page-nav" id="pageNav">
+        <button id="prevPage">◀</button>
+        <span id="pageInfo">Trang 1 / 1</span>
+        <button id="nextPage">▶</button>
+      </div>
+    </div>
+
+    <div class="canvas-stage" id="stage">
+      <div class="empty-placeholder" id="emptyMsg">
+        Chưa có tài liệu nào được nạp.<br>
+        Hãy chọn file <b>Qd 3.99_2.pdf</b> (hoặc ảnh chụp) ở khung bên trái để xem ngay bản làm sạch.
+      </div>
+      <div class="compare-grid" id="compareGrid" style="display:none;">
+        <div class="sheet-box" id="boxOrig">
+          <div class="sheet-label">Bản gốc (chưa chỉnh)</div>
+          <canvas id="canvasOrig"></canvas>
+        </div>
+        <div class="sheet-box clean" id="boxClean">
+          <div class="sheet-label">Bản đã làm sạch (sẵn sàng in)</div>
+          <canvas id="canvasClean"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+(function() {
+  // Cấu hình PDF.js chạy mượt cả khi mở trực tiếp từ file:// (không lỗi CORS worker)
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "";
+  }
+
+  const fileInput = document.getElementById("fileInput");
+  const dropzone = document.getElementById("dropzone");
+  const statusBox = document.getElementById("statusBox");
+  const emptyMsg = document.getElementById("emptyMsg");
+  const compareGrid = document.getElementById("compareGrid");
+  const boxOrig = document.getElementById("boxOrig");
+  const canvasOrig = document.getElementById("canvasOrig");
+  const canvasClean = document.getElementById("canvasClean");
+  const pageNav = document.getElementById("pageNav");
+  const pageInfo = document.getElementById("pageInfo");
+  const prevPageBtn = document.getElementById("prevPage");
+  const nextPageBtn = document.getElementById("nextPage");
+  const btnExportPdf = document.getElementById("btnExportPdf");
+  const btnPrint = document.getElementById("btnPrint");
+  const btnExportPng = document.getElementById("btnExportPng");
+
+  const sWhite = document.getElementById("sWhite");
+  const sBlack = document.getElementById("sBlack");
+  const sSharp = document.getElementById("sSharp");
+  const sColor = document.getElementById("sColor");
+  const vWhite = document.getElementById("vWhite");
+  const vBlack = document.getElementById("vBlack");
+  const vSharp = document.getElementById("vSharp");
+  const vColor = document.getElementById("vColor");
+  const chkBgFlat = document.getElementById("chkBgFlat");
+  const chkKeepColor = document.getElementById("chkKeepColor");
+  const chkCleanBorder = document.getElementById("chkCleanBorder");
+
+  // Lưu danh sách canvas gốc của từng trang ở độ phân giải cao (tương đương ~280-300 DPI)
+  let rawPages = [];
+  let currentPageIdx = 0;
+  let loadedFileName = "van-ban-lam-sach";
+  let renderTimer = null;
+
+  function setStatus(msg, type) {
+    statusBox.innerHTML = msg;
+    statusBox.className = "status" + (type ? " " + type : "");
+  }
+
+  function updateLabels() {
+    vWhite.textContent = sWhite.value;
+    vBlack.textContent = sBlack.value;
+    vSharp.textContent = sSharp.value + "%";
+    vColor.textContent = sColor.value + "%";
+  }
+
+  const PRESETS = {
+    standard: { white: 228, black: 58, sharp: 75, color: 125, bgFlat: true, keepColor: true },
+    strong:   { white: 215, black: 82, sharp: 115, color: 135, bgFlat: true, keepColor: true },
+    soft:     { white: 238, black: 32, sharp: 40, color: 110, bgFlat: true, keepColor: true },
+    laser:    { white: 220, black: 95, sharp: 100, color: 100, bgFlat: true, keepColor: false }
+  };
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const p = PRESETS[btn.dataset.preset];
+      sWhite.value = p.white;
+      sBlack.value = p.black;
+      sSharp.value = p.sharp;
+      sColor.value = p.color;
+      chkBgFlat.checked = p.bgFlat;
+      chkKeepColor.checked = p.keepColor;
+      updateLabels();
+      scheduleProcess();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (btn.dataset.view === "clean") {
+        boxOrig.style.display = "none";
+        compareGrid.classList.add("single");
+      } else {
+        boxOrig.style.display = "block";
+        compareGrid.classList.remove("single");
+      }
+    });
+  });
+
+  [sWhite, sBlack, sSharp, sColor, chkBgFlat, chkKeepColor, chkCleanBorder].forEach(el => {
+    el.addEventListener("input", () => {
+      updateLabels();
+      scheduleProcess();
+    });
+    el.addEventListener("change", () => {
+      updateLabels();
+      scheduleProcess();
+    });
+  });
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", e => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+  fileInput.addEventListener("change", e => {
+    if (e.target.files && e.target.files[0]) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  prevPageBtn.addEventListener("click", () => {
+    if (currentPageIdx > 0) {
+      currentPageIdx--;
+      showCurrentPage();
+    }
+  });
+  nextPageBtn.addEventListener("click", () => {
+    if (currentPageIdx < rawPages.length - 1) {
+      currentPageIdx++;
+      showCurrentPage();
+    }
+  });
+
+  async function handleFile(file) {
+    loadedFileName = file.name.replace(/\.[^.]+$/, "");
+    rawPages = [];
+    currentPageIdx = 0;
+    setStatus("Đang đọc tệp <b>" + file.name + "</b> ở độ phân giải cao...", "");
+
+    try {
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      if (isPdf) {
+        if (!window.pdfjsLib) {
+          throw new Error("Không tải được thư viện đọc PDF (cần kết nối mạng khi mở file .pdf). Bạn có thể chụp/xuất sang ảnh PNG/JPG để dùng ngoại tuyến.");
+        }
+        const buf = await file.arrayBuffer();
+        const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(buf) });
+        const pdf = await loadingTask.promise;
+        const numPages = pdf.numPages;
+
+        for (let p = 1; p <= numPages; p++) {
+          setStatus(`Đang tách ảnh trang ${p}/${numPages} ở chất lượng in A4...`, "");
+          const page = await pdf.getPage(p);
+          const baseVp = page.getViewport({ scale: 1.0 });
+          // Cố định chiều rộng mục tiêu ~2200px (tương đương ~265-300 DPI trên khổ A4) để in sắc nét mà không nặng RAM
+          const targetW = 2200;
+          const scale = Math.min(3.6, Math.max(2.0, targetW / baseVp.width));
+          const vp = page.getViewport({ scale });
+
+          const c = document.createElement("canvas");
+          c.width = Math.round(vp.width);
+          c.height = Math.round(vp.height);
+          const ctx = c.getContext("2d", { willReadFrequently: true });
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          rawPages.push(c);
+        }
+      } else {
+        const imgUrl = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = () => reject(new Error("Không đọc được tệp ảnh này."));
+          im.src = imgUrl;
+        });
+        URL.revokeObjectURL(imgUrl);
+
+        // Nếu ảnh quá lớn (>3000px) thu về tối đa 2500px để xử lý mượt
+        let w = img.naturalWidth;
+        let h = img.naturalHeight;
+        const maxSide = 2500;
+        if (Math.max(w, h) > maxSide) {
+          const ratio = maxSide / Math.max(w, h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        rawPages.push(c);
+      }
+
+      emptyMsg.style.display = "none";
+      compareGrid.style.display = "grid";
+      btnExportPdf.disabled = false;
+      btnPrint.disabled = false;
+      btnExportPng.disabled = false;
+      pageNav.style.display = rawPages.length > 1 ? "flex" : "none";
+
+      showCurrentPage();
+      setStatus(`Đã nạp xong <b>${rawPages.length} trang</b>. Bạn có thể bấm <b>Xuất file PDF A4 hoàn chỉnh</b> ngay hoặc tinh chỉnh thêm thanh trượt.`, "ok");
+    } catch (err) {
+      console.error(err);
+      setStatus("Lỗi đọc tệp: " + (err.message || err), "err");
+    }
+  }
+
+  function showCurrentPage() {
+    if (!rawPages.length) return;
+    pageInfo.textContent = `Trang ${currentPageIdx + 1} / ${rawPages.length}`;
+    const src = rawPages[currentPageIdx];
+    canvasOrig.width = src.width;
+    canvasOrig.height = src.height;
+    canvasOrig.getContext("2d").drawImage(src, 0, 0);
+    processCanvas(src, canvasClean);
+  }
+
+  function scheduleProcess() {
+    if (!rawPages.length) return;
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(() => {
+      processCanvas(rawPages[currentPageIdx], canvasClean);
+    }, 60);
+  }
+
+  // Ước lượng nền giấy cục bộ (Morphological Max trên ảnh thu nhỏ + Box Blur 2 lượt)
+  // Giúp triệt tiêu hoàn toàn bóng tối/ánh sáng loang lổ mà KHÔNG làm nhạt chữ hay mộc đỏ
+  function estimateBackground(srcCanvas) {
+    const sw = Math.max(48, Math.round(srcCanvas.width / 14));
+    const sh = Math.max(48, Math.round(srcCanvas.height / 14));
+    const small = document.createElement("canvas");
+    small.width = sw;
+    small.height = sh;
+    const sctx = small.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(srcCanvas, 0, 0, sw, sh);
+    const imgData = sctx.getImageData(0, 0, sw, sh);
+    const d = imgData.data;
+
+    // 1. Dilation 5x5 theo kênh màu (lấy sáng cục bộ để xóa chữ & mộc khỏi bản đồ nền)
+    const rad = 2;
+    const tmp = new Uint8ClampedArray(d.length);
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        let mr = 0, mg = 0, mb = 0;
+        for (let dy = -rad; dy <= rad; dy++) {
+          const yy = Math.min(sh - 1, Math.max(0, y + dy));
+          for (let dx = -rad; dx <= rad; dx++) {
+            const xx = Math.min(sw - 1, Math.max(0, x + dx));
+            const idx = (yy * sw + xx) * 4;
+            if (d[idx] > mr) mr = d[idx];
+            if (d[idx + 1] > mg) mg = d[idx + 1];
+            if (d[idx + 2] > mb) mb = d[idx + 2];
+          }
+        }
+        const o = (y * sw + x) * 4;
+        tmp[o] = mr; tmp[o + 1] = mg; tmp[o + 2] = mb; tmp[o + 3] = 255;
+      }
+    }
+
+    // 2. Làm mịn bản đồ nền bằng Box Blur tách ngang-dọc (2 lượt)
+    function boxBlur(src, dst, w, h, r) {
+      const mid = new Uint8ClampedArray(src.length);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let dx = -r; dx <= r; dx++) {
+            const xx = Math.min(w - 1, Math.max(0, x + dx));
+            const i = (y * w + xx) * 4;
+            sr += src[i]; sg += src[i + 1]; sb += src[i + 2]; cnt++;
+          }
+          const o = (y * w + x) * 4;
+          mid[o] = sr / cnt; mid[o + 1] = sg / cnt; mid[o + 2] = sb / cnt; mid[o + 3] = 255;
+        }
+      }
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let dy = -r; dy <= r; dy++) {
+            const yy = Math.min(h - 1, Math.max(0, y + dy));
+            const i = (yy * w + x) * 4;
+            sr += mid[i]; sg += mid[i + 1]; sb += mid[i + 2]; cnt++;
+          }
+          const o = (y * w + x) * 4;
+          dst[o] = sr / cnt; dst[o + 1] = sg / cnt; dst[o + 2] = sb / cnt; dst[o + 3] = 255;
+        }
+      }
+    }
+
+    const blur1 = new Uint8ClampedArray(d.length);
+    const blur2 = new Uint8ClampedArray(d.length);
+    boxBlur(tmp, blur1, sw, sh, 3);
+    boxBlur(blur1, blur2, sw, sh, 3);
+    imgData.data.set(blur2);
+    sctx.putImageData(imgData, 0, 0);
+
+    // Phóng mượt về kích thước gốc
+    const bgCanvas = document.createElement("canvas");
+    bgCanvas.width = srcCanvas.width;
+    bgCanvas.height = srcCanvas.height;
+    const bctx = bgCanvas.getContext("2d", { willReadFrequently: true });
+    bctx.imageSmoothingEnabled = true;
+    bctx.imageSmoothingQuality = "high";
+    bctx.drawImage(small, 0, 0, srcCanvas.width, srcCanvas.height);
+    return bctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height).data;
+  }
+
+  function processCanvas(srcCanvas, dstCanvas) {
+    const w = srcCanvas.width;
+    const h = srcCanvas.height;
+    dstCanvas.width = w;
+    dstCanvas.height = h;
+
+    const sctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+    const dctx = dstCanvas.getContext("2d", { willReadFrequently: true });
+    const srcImg = sctx.getImageData(0, 0, w, h);
+    const data = srcImg.data;
+    const outImg = dctx.createImageData(w, h);
+    const out = outImg.data;
+
+    const whitePt = parseFloat(sWhite.value);
+    const blackPt = parseFloat(sBlack.value);
+    const sharpAmt = parseFloat(sSharp.value) / 100.0;
+    const colorBoost = parseFloat(sColor.value) / 100.0;
+    const useBgFlat = chkBgFlat.checked;
+    const keepColor = chkKeepColor.checked;
+    const cleanBorder = chkCleanBorder.checked;
+
+    const bgData = useBgFlat ? estimateBackground(srcCanvas) : null;
+    const range = Math.max(20, whitePt - blackPt);
+
+    // Bước 1 + 2: Cân bằng nền phẳng + Làm trắng giấy + Đậm chữ đen + Bảo toàn mộc đỏ / chữ ký
+    const stage1 = new Uint8ClampedArray(data.length);
+    for (let i = 0; i < data.length; i += 4) {
+      let r = data[i];
+      let g = data[i + 1];
+      let b = data[i + 2];
+
+      if (bgData) {
+        const br = Math.max(45, bgData[i]);
+        const bg = Math.max(45, bgData[i + 1]);
+        const bb = Math.max(45, bgData[i + 2]);
+        r = Math.min(255, (r / br) * 255);
+        g = Math.min(255, (g / bg) * 255);
+        b = Math.min(255, (b / bb) * 255);
+      }
+
+      const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      const chroma = maxC - minC;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+      // Xử lý nhánh chữ đen / nền trắng (trung tính)
+      let nl = (lum - blackPt) / range;
+      if (nl < 0) nl = 0;
+      else if (nl > 1) nl = 1;
+      // Đường cong S nhẹ: đẩy vùng xám sáng lên trắng tinh, kéo nét chữ mờ xuống đen chắc
+      nl = Math.pow(nl, 1.18);
+      const grayVal = nl * 255;
+
+      if (!keepColor) {
+        stage1[i] = grayVal;
+        stage1[i + 1] = grayVal;
+        stage1[i + 2] = grayVal;
+        stage1[i + 3] = 255;
+      } else {
+        // Nhận diện vùng có màu thực (mộc đỏ hoặc chữ ký mực xanh/tím)
+        // Tránh nhiễu màu JPEG trên nền trắng bằng điều kiện chroma > 18 và chưa quá trắng
+        let colorW = 0;
+        if (chroma > 16 && lum < 245) {
+          colorW = Math.min(1, (chroma - 16) / 26);
+        }
+
+        if (colorW <= 0.001) {
+          stage1[i] = grayVal;
+          stage1[i + 1] = grayVal;
+          stage1[i + 2] = grayVal;
+          stage1[i + 3] = 255;
+        } else {
+          // Bảo toàn & tăng độ rõ cho mộc đỏ và chữ ký
+          // Kéo nhẹ nền trắng ở vùng mộc để nền giấy xuyên qua mộc vẫn trắng sạch
+          const cr = Math.min(255, Math.max(0, (r - blackPt * 0.25) * (255 / Math.max(40, whitePt - blackPt * 0.25))));
+          const cg = Math.min(255, Math.max(0, (g - blackPt * 0.25) * (255 / Math.max(40, whitePt - blackPt * 0.25))));
+          const cb = Math.min(255, Math.max(0, (b - blackPt * 0.25) * (255 / Math.max(40, whitePt - blackPt * 0.25))));
+          const clum = 0.299 * cr + 0.587 * cg + 0.114 * cb;
+
+          // Tăng bão hòa màu mộc/chữ ký mà không làm cháy màu
+          const sr = Math.min(255, Math.max(0, clum + (cr - clum) * colorBoost));
+          const sg = Math.min(255, Math.max(0, clum + (cg - clum) * colorBoost));
+          const sb = Math.min(255, Math.max(0, clum + (cb - clum) * colorBoost));
+
+          // Hòa trộn mượt giữa lớp trung tính và lớp màu để rìa mộc đè lên chữ đen không bị răng cưa
+          stage1[i]     = grayVal * (1 - colorW) + sr * colorW;
+          stage1[i + 1] = grayVal * (1 - colorW) + sg * colorW;
+          stage1[i + 2] = grayVal * (1 - colorW) + sb * colorW;
+          stage1[i + 3] = 255;
+        }
+      }
+    }
+
+    // Bước 3: Tăng sắc nét chữ có ngưỡng chống nhiễu (Unsharp Mask 3x3)
+    if (sharpAmt > 0.01) {
+      const k = sharpAmt * 0.85;
+      for (let y = 0; y < h; y++) {
+        const y0 = y > 0 ? y - 1 : 0;
+        const y1 = y < h - 1 ? y + 1 : h - 1;
+        for (let x = 0; x < w; x++) {
+          const x0 = x > 0 ? x - 1 : 0;
+          const x1 = x < w - 1 ? x + 1 : w - 1;
+          const idx = (y * w + x) * 4;
+          const iU = (y0 * w + x) * 4;
+          const iD = (y1 * w + x) * 4;
+          const iL = (y * w + x0) * 4;
+          const iR = (y * w + x1) * 4;
+
+          for (let c = 0; c < 3; c++) {
+            const center = stage1[idx + c];
+            const avg = (stage1[iU + c] + stage1[iD + c] + stage1[iL + c] + stage1[iR + c]) * 0.25;
+            const diff = center - avg;
+            // Ngưỡng 4 giúp giữ nguyên nền trắng tuyệt đối không nổi hạt
+            let v = Math.abs(diff) > 4 ? center + diff * k : center;
+            if (v > 251) v = 255;
+            else if (v < 0) v = 0;
+            out[idx + c] = v;
+          }
+          out[idx + 3] = 255;
+        }
+      }
+    } else {
+      out.set(stage1);
+    }
+
+    // Xóa viền đen mép máy scan nếu bật
+    if (cleanBorder) {
+      const mx = Math.round(w * 0.015);
+      const my = Math.round(h * 0.015);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (x < mx || x >= w - mx || y < my || y >= h - my) {
+            const idx = (y * w + x) * 4;
+            out[idx] = 255; out[idx + 1] = 255; out[idx + 2] = 255;
+          }
+        }
+      }
+    }
+
+    dctx.putImageData(outImg, 0, 0);
+  }
+
+  // Xuất file PDF A4 chuẩn bằng jsPDF
+  btnExportPdf.addEventListener("click", () => {
+    if (!rawPages.length) return;
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      setStatus("Không tải được thư viện xuất PDF (do đang ngoại tuyến). Đang mở hộp thoại <b>In → Lưu dưới dạng PDF</b> thay thế...", "");
+      triggerPrint();
+      return;
+    }
+    setStatus("Đang đóng gói file PDF khổ A4 chất lượng cao...", "");
+    setTimeout(() => {
+      try {
+        const { jsPDF } = window.jspdf;
+        let pdf = null;
+        const tempCanvas = document.createElement("canvas");
+
+        for (let i = 0; i < rawPages.length; i++) {
+          processCanvas(rawPages[i], tempCanvas);
+          const isLandscape = tempCanvas.width > tempCanvas.height;
+          const orient = isLandscape ? "l" : "p";
+          if (i === 0) {
+            pdf = new jsPDF({ orientation: orient, unit: "mm", format: "a4", compress: true });
+          } else {
+            pdf.addPage("a4", orient);
+          }
+
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const imgRatio = tempCanvas.width / tempCanvas.height;
+          const pageRatio = pageW / pageH;
+
+          let drawW = pageW, drawH = pageH, offX = 0, offY = 0;
+          if (imgRatio > pageRatio) {
+            drawW = pageW;
+            drawH = pageW / imgRatio;
+            offY = (pageH - drawH) / 2;
+          } else {
+            drawH = pageH;
+            drawW = pageH * imgRatio;
+            offX = (pageW - drawW) / 2;
+          }
+
+          const jpegData = tempCanvas.toDataURL("image/jpeg", 0.94);
+          pdf.addImage(jpegData, "JPEG", offX, offY, drawW, drawH, undefined, "FAST");
+        }
+
+        const outName = loadedFileName + "_in_ro_net.pdf";
+        pdf.save(outName);
+        setStatus("Đã xuất thành công tệp <b>" + outName + "</b> (giữ nguyên cấu trúc, chữ ký &amp; mộc đỏ).", "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus("Lỗi xuất PDF: " + (err.message || err), "err");
+      }
+    }, 40);
+  });
+
+  function triggerPrint() {
+    if (!rawPages.length) return;
+    const printArea = document.getElementById("printArea");
+    printArea.innerHTML = "";
+    const tempCanvas = document.createElement("canvas");
+    for (let i = 0; i < rawPages.length; i++) {
+      processCanvas(rawPages[i], tempCanvas);
+      const im = document.createElement("img");
+      im.src = tempCanvas.toDataURL("image/png");
+      printArea.appendChild(im);
+    }
+    setTimeout(() => window.print(), 150);
+  }
+
+  btnPrint.addEventListener("click", triggerPrint);
+
+  btnExportPng.addEventListener("click", () => {
+    if (!rawPages.length) return;
+    const a = document.createElement("a");
+    a.href = canvasClean.toDataURL("image/png");
+    a.download = `${loadedFileName}_trang${currentPageIdx + 1}_ro_net.png`;
+    a.click();
+    setStatus("Đã tải xuống ảnh PNG độ nét cao của trang hiện tại.", "ok");
+  });
+
+  updateLabels();
+})();
+</script>
+</body>
+</html>
