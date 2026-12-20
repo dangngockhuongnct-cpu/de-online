@@ -1,0 +1,2950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0D9488">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sổ Chi Nhanh">
+  <title>Sổ Chi Nhanh</title>
+  <!-- Inline SVG App Icon for PWA / Home Screen -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230D9488'/%3E%3Cpath d='M36 42h56a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Cpath d='M78 62h22v14H78a7 7 0 0 1 0-14z' fill='%23ffffff'/%3E%3Ccircle cx='80' cy='69' r='3' fill='%230D9488'/%3E%3Cpath d='M42 42l22-12 22 12' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230D9488'/%3E%3Cpath d='M36 42h56a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Cpath d='M78 62h22v14H78a7 7 0 0 1 0-14z' fill='%23ffffff'/%3E%3Ccircle cx='80' cy='69' r='3' fill='%230D9488'/%3E%3Cpath d='M42 42l22-12 22 12' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & THEME VARIABLES (LIGHT / DARK)
+       ========================================================= */
+    :root {
+      --primary: #0D9488;
+      --primary-hover: #0F766E;
+      --primary-soft: #CCFBF1;
+      --primary-text: #115E59;
+
+      --bg-outer: #E2E8F0;
+      --bg-app: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-input: #F1F5F9;
+
+      --text-main: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --danger: #E11D48;
+      --danger-soft: #FFE4E6;
+      --success: #059669;
+      --success-soft: #D1FAE5;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      --nav-height: 62px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --primary: #14B8A6;
+      --primary-hover: #2DD4BF;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #5EEAD4;
+
+      --bg-outer: #020617;
+      --bg-app: #0B1120;
+      --bg-card: #1E293B;
+      --bg-subtle: #0F172A;
+      --bg-input: #0F172A;
+
+      --text-main: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #64748B;
+
+      --border: #334155;
+      --border-strong: #475569;
+
+      --danger: #FB7185;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --success: #34D399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #FBBF24;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.6);
+    }
+
+    /* =========================================================
+       BASE & APP SHELL (MOBILE-FIRST + DESKTOP PHONE FRAME)
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      overflow: hidden;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Desktop centered phone frame */
+    @media (min-width: 520px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .app-shell {
+        max-width: 430px;
+        height: min(860px, calc(100dvh - 32px));
+        border-radius: 28px;
+        box-shadow: var(--shadow-lg), 0 0 0 1px var(--border);
+      }
+    }
+
+    /* =========================================================
+       TOP HEADER
+       ========================================================= */
+    .app-header {
+      padding: 14px 16px 10px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-local {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* =========================================================
+       TAB PANELS & SCROLLABLE CONTENT
+       ========================================================= */
+    .tab-container {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 14px 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 4px;
+    }
+
+    /* =========================================================
+       TAB 1: SUMMARY CARDS & BUDGET BAR
+       ========================================================= */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .summary-card.highlight {
+      background: linear-gradient(135deg, var(--primary) 0%, #0F766E 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .summary-card.highlight .summary-label {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .summary-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .budget-edit-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #FFFFFF;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .budget-edit-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .budget-bar-wrap {
+      margin-top: 8px;
+    }
+
+    .budget-bar-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .budget-bar-fill {
+      height: 100%;
+      background: #FFFFFF;
+      border-radius: var(--radius-full);
+      transition: width 0.35s ease;
+    }
+
+    .budget-bar-fill.warn { background: #FDE047; }
+    .budget-bar-fill.over { background: #FDA4AF; }
+
+    .budget-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      margin-top: 4px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       TAB 1: EXPENSE LIST BY DAY
+       ========================================================= */
+    .day-group {
+      margin-bottom: 14px;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 4px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .day-total {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .expense-list-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .expense-item:last-child {
+      border-bottom: none;
+    }
+
+    .expense-item:active, .expense-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .cat-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .expense-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .expense-desc {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .expense-cat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .expense-amount {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px 16px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .empty-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* =========================================================
+       THUMB-ZONE DOCK: LIVE PREVIEW & CHAT INPUT
+       ========================================================= */
+    .input-dock {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px 10px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    .live-preview {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      animation: slideUp 0.18s ease;
+    }
+
+    .live-preview.visible {
+      display: flex;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .preview-cat-btn:active {
+      transform: scale(0.96);
+    }
+
+    .preview-desc {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 80px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-amount {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .preview-amount.missing {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .preview-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+    }
+
+    /* Inline 1-tap category picker inside preview */
+    .quick-cat-picker {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .quick-cat-picker.open {
+      display: flex;
+    }
+
+    .quick-cat-opt {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quick-cat-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 0 14px;
+      font-size: 14.5px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .icon-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .mic-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .mic-btn.listening {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-color: var(--danger);
+      animation: micPulse 1.2s infinite;
+    }
+
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+
+    .save-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .save-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* =========================================================
+       TAB 2: STATISTICS (WEEK / MONTH, SVG CHARTS)
+       ========================================================= */
+    .stats-controls {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stats-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      background: var(--border-strong);
+      border-radius: var(--radius-full);
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .switch.on {
+      background: var(--primary);
+    }
+
+    .switch.on::after {
+      transform: translateX(16px);
+    }
+
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .period-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .period-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stats-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pace-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pace-box {
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .pace-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .pace-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .compare-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+    }
+
+    .compare-badge.down {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .compare-badge.up {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .compare-badge.neutral {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* SVG Charts */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .bar-tooltip {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-main);
+      color: var(--bg-card);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .bar-tooltip.show {
+      opacity: 1;
+    }
+
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .cat-rank-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-rank-item:last-child {
+      border-bottom: none;
+    }
+
+    .cat-rank-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      cursor: pointer;
+    }
+
+    .cat-rank-bar-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-rank-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cat-rank-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .cat-rank-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+    }
+
+    .cat-rank-sub {
+      display: none;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      margin: 0 0 10px;
+    }
+
+    .cat-rank-sub.open {
+      display: block;
+    }
+
+    .cat-sub-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .cat-sub-row:last-child {
+      border-bottom: none;
+    }
+
+    /* =========================================================
+       TAB 3: DATA & SETTINGS
+       ========================================================= */
+    .setting-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .setting-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .text-input {
+      flex: 1;
+      height: 40px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: var(--danger); color: #FFFFFF; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dict-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dict-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+    }
+
+    .dict-del {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .dict-del:hover { color: var(--danger); }
+
+    .setting-row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       BOTTOM NAVIGATION BAR (3 TABS)
+       ========================================================= */
+    .bottom-nav {
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* =========================================================
+       MODALS & TOAST (NO ALERT / CONFIRM)
+       ========================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.15s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-lg);
+      max-height: 85%;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: var(--bg-subtle);
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .cat-grid-modal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toast {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text-main);
+      color: var(--bg-card);
+      padding: 9px 15px;
+      border-radius: var(--radius-full);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="14" rx="3"/>
+            <path d="M16 12h6v4h-6a2 2 0 0 1 0-4z"/>
+            <path d="M6 6l6-3 6 3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Sổ Chi Nhanh</div>
+          <div class="brand-sub">Nói 1 câu • Lưu 100% trên máy</div>
+        </div>
+      </div>
+      <div class="header-badge" title="Dữ liệu lưu cục bộ trên thiết bị">
+        <span class="dot-local"></span>Cục bộ
+      </div>
+    </header>
+
+    <!-- Main Tab Container -->
+    <main class="tab-container">
+
+      <!-- ================= TAB 1: GHI CHÉP ================= -->
+      <section class="tab-panel active" id="tab-record">
+        <div class="scroll-area" id="recordScroll">
+          <!-- Summary Cards -->
+          <div class="summary-grid">
+            <div class="summary-card">
+              <div class="summary-label">Hôm nay đã chi</div>
+              <div class="summary-value" id="todayTotal">0 đ</div>
+            </div>
+            <div class="summary-card highlight">
+              <div class="summary-label">
+                <span>Tháng này đã chi</span>
+                <button class="budget-edit-btn" id="quickBudgetBtn" title="Đặt hạn mức tháng" aria-label="Đặt hạn mức tháng">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="summary-value" id="monthTotal">0 đ</div>
+              <div class="budget-bar-wrap" id="budgetBarWrap" style="display:none;">
+                <div class="budget-bar-track">
+                  <div class="budget-bar-fill" id="budgetBarFill" style="width:0%"></div>
+                </div>
+                <div class="budget-bar-meta">
+                  <span id="budgetPercentText">0%</span>
+                  <span id="budgetLimitText"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expense List -->
+          <div id="expenseListContainer"></div>
+        </div>
+
+        <!-- Thumb-zone Dock: Live Preview + Chat Input -->
+        <div class="input-dock">
+          <div class="live-preview" id="livePreview">
+            <div class="preview-row">
+              <button type="button" class="preview-cat-btn" id="previewCatBtn" title="Chạm để đổi nhóm">
+                <span id="previewCatIcon">☕</span>
+                <span id="previewCatName">Ăn uống & Cafe</span>
+                <span style="font-size:10px;opacity:0.7;">▾</span>
+              </button>
+              <span class="preview-desc" id="previewDesc">Cafe</span>
+              <span class="preview-amount" id="previewAmount">50.000 đ</span>
+              <span class="preview-date" id="previewDate">Hôm nay</span>
+            </div>
+            <div class="quick-cat-picker" id="quickCatPicker"></div>
+          </div>
+
+          <div class="chat-input-row">
+            <input
+              type="text"
+              class="chat-input"
+              id="quickInput"
+              placeholder='Nói hoặc gõ: "cafe 50k", "đổ xăng 70"...'
+              autocomplete="off"
+              enterkeyhint="done"
+            >
+            <button type="button" class="icon-circle-btn mic-btn" id="micBtn" title="Nhập bằng giọng nói" aria-label="Nhập bằng giọng nói">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" x2="12" y1="19" y2="22"/>
+              </svg>
+            </button>
+            <button type="button" class="icon-circle-btn save-btn" id="saveBtn" title="Lưu khoản chi" aria-label="Lưu khoản chi" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: THỐNG KÊ ================= -->
+      <section class="tab-panel" id="tab-stats">
+        <div class="scroll-area">
+          <!-- Controls -->
+          <div class="stats-controls">
+            <div class="stats-top-row">
+              <div class="segmented" role="tablist">
+                <button type="button" class="seg-btn active" id="modeWeekBtn">Tuần</button>
+                <button type="button" class="seg-btn" id="modeMonthBtn">Tháng</button>
+              </div>
+              <label class="toggle-inline" id="hideSocialToggle">
+                <span>Tạm ẩn Hiếu hỉ</span>
+                <span class="switch" id="hideSocialSwitch"></span>
+              </label>
+            </div>
+            <div class="period-nav">
+              <button type="button" class="period-nav-btn" id="prevPeriodBtn" aria-label="Kỳ trước">‹</button>
+              <span class="period-label" id="periodLabel">Tuần này</span>
+              <button type="button" class="period-nav-btn" id="nextPeriodBtn" aria-label="Kỳ sau">›</button>
+            </div>
+          </div>
+
+          <!-- Block 1: Nhịp chi theo kỳ -->
+          <div class="stats-card">
+            <div class="card-title">Nhịp chi theo kỳ</div>
+            <div class="pace-grid">
+              <div class="pace-box">
+                <div class="pace-label">Tổng chi kỳ này</div>
+                <div class="pace-val" id="statsTotal">0 đ</div>
+              </div>
+              <div class="pace-box">
+                <div class="pace-label">Trung bình / ngày</div>
+                <div class="pace-val" id="statsAvg">0 đ</div>
+              </div>
+            </div>
+            <div class="compare-badge neutral" id="statsCompare">Chưa có dữ liệu kỳ trước để so sánh</div>
+          </div>
+
+          <!-- Block 2: Biểu đồ cột thuần SVG -->
+          <div class="stats-card">
+            <div class="card-title">
+              <span id="barChartTitle">Chi tiêu theo ngày</span>
+              <span style="font-size:11px;font-weight:500;color:var(--text-muted);" id="barChartHint">Chạm cột để xem</span>
+            </div>
+            <div class="chart-wrap">
+              <div class="bar-tooltip" id="barTooltip"></div>
+              <div id="barChartContainer"></div>
+            </div>
+          </div>
+
+          <!-- Block 3: Biểu đồ Donut thuần SVG & Bảng xếp hạng 7 nhóm -->
+          <div class="stats-card">
+            <div class="card-title">
+              <span>Cơ cấu 7 nhóm chi tiêu</span>
+              <span style="font-size:11px;font-weight:500;color:var(--text-muted);">Chạm nhóm để soi</span>
+            </div>
+            <div class="donut-layout" id="donutContainer"></div>
+            <div id="categoryRankingList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: DỮ LIỆU ================= -->
+      <section class="tab-panel" id="tab-data">
+        <div class="scroll-area">
+          <!-- Monthly Budget -->
+          <div class="setting-card">
+            <div class="setting-title">Hạn mức chi tiêu tháng (tùy chọn)</div>
+            <div class="setting-desc">Để trống nếu muốn ẩn thanh tiến độ ở màn hình Ghi chép.</div>
+            <div class="form-row">
+              <input type="number" class="text-input" id="budgetInput" placeholder="Ví dụ: 7000000" min="0" step="100000">
+              <button type="button" class="btn btn-primary" id="saveBudgetBtn">Lưu</button>
+              <button type="button" class="btn btn-outline" id="clearBudgetBtn">Xóa</button>
+            </div>
+          </div>
+
+          <!-- Backup & Export -->
+          <div class="setting-card">
+            <div class="setting-title">Sao lưu & Xuất báo cáo</div>
+            <div class="setting-desc">Dữ liệu nằm 100% trên máy bạn. Nên xuất file sao lưu định kỳ cuối tháng.</div>
+            <div class="btn-grid" style="margin-bottom:8px;">
+              <button type="button" class="btn btn-primary" id="exportJsonBtn">Sao lưu (.json)</button>
+              <button type="button" class="btn btn-outline" id="importJsonBtn">Khôi phục (.json)</button>
+            </div>
+            <button type="button" class="btn btn-outline" id="exportCsvBtn" style="width:100%;">Xuất Excel (.csv tiếng Việt)</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none;">
+          </div>
+
+          <!-- Self-learning Dictionary -->
+          <div class="setting-card">
+            <div class="setting-title">Từ điển đã tự học (<span id="dictCount">0</span>)</div>
+            <div class="setting-desc">Mỗi khi bạn đổi nhóm cho 1 khoản chi, phần mềm tự nhớ từ khóa để lần sau phân loại đúng ngay.</div>
+            <div class="dict-list" id="dictList"></div>
+          </div>
+
+          <!-- Theme -->
+          <div class="setting-card">
+            <div class="setting-row-between">
+              <div>
+                <div class="setting-title" style="margin-bottom:2px;">Giao diện Tối (Dark Mode)</div>
+                <div class="setting-desc" style="margin-bottom:0;">Dịu mắt hơn khi ghi chép buổi tối</div>
+              </div>
+              <div class="switch" id="themeSwitch" role="switch" aria-checked="false" tabindex="0"></div>
+            </div>
+          </div>
+
+          <!-- Sample & Reset -->
+          <div class="setting-card">
+            <div class="setting-title">Quản lí dữ liệu thử nghiệm</div>
+            <div class="setting-desc">Nạp nhanh dữ liệu mẫu để xem biểu đồ hoặc xóa sạch toàn bộ dữ liệu trên máy.</div>
+            <div class="btn-grid">
+              <button type="button" class="btn btn-outline" id="loadSampleBtn">Nạp 10 khoản mẫu</button>
+              <button type="button" class="btn btn-danger" id="clearAllBtn">Xóa sạch dữ liệu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (3 Tabs) -->
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button type="button" class="nav-btn active" data-tab="record">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+        <span>Ghi chép</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <span>Thống kê</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>
+        </svg>
+        <span>Dữ liệu</span>
+      </button>
+    </nav>
+
+    <!-- Modal: Edit Expense -->
+    <div class="modal-backdrop" id="editModal">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">Sửa khoản chi</div>
+          <button type="button" class="modal-close" id="closeEditModal">✕</button>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="editDesc">Nội dung</label>
+          <input type="text" class="text-input" id="editDesc" style="width:100%;">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="editAmount">Số tiền (đ)</label>
+          <input type="number" class="text-input" id="editAmount" style="width:100%;" min="0" step="1000">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="editDate">Ngày chi</label>
+          <input type="date" class="text-input" id="editDate" style="width:100%;">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Nhóm chi tiêu</label>
+          <div class="cat-grid-modal" id="editCatGrid"></div>
+        </div>
+        <div class="btn-grid" style="margin-top:16px;">
+          <button type="button" class="btn btn-danger" id="deleteExpenseBtn">Xóa khoản này</button>
+          <button type="button" class="btn btn-primary" id="saveEditBtn">Lưu thay đổi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Quick Budget -->
+    <div class="modal-backdrop" id="budgetModal">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title">Hạn mức chi tiêu tháng</div>
+          <button type="button" class="modal-close" id="closeBudgetModal">✕</button>
+        </div>
+        <p class="setting-desc">Nhập số tiền bạn muốn giới hạn trong tháng (ví dụ 7000000). Để trống để ẩn thanh tiến độ.</p>
+        <div class="field-group">
+          <input type="number" class="text-input" id="modalBudgetInput" placeholder="Ví dụ: 7000000" style="width:100%;" min="0" step="100000">
+        </div>
+        <div class="btn-grid">
+          <button type="button" class="btn btn-outline" id="modalBudgetClear">Ẩn hạn mức</button>
+          <button type="button" class="btn btn-primary" id="modalBudgetSave">Lưu hạn mức</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Confirm Dialog (Replaces window.confirm) -->
+    <div class="modal-backdrop" id="confirmModal">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="modal-title" id="confirmTitle">Xác nhận</div>
+          <button type="button" class="modal-close" id="closeConfirmModal">✕</button>
+        </div>
+        <p class="setting-desc" id="confirmMessage" style="font-size:13.5px;"></p>
+        <div class="btn-grid">
+          <button type="button" class="btn btn-outline" id="confirmCancelBtn">Hủy</button>
+          <button type="button" class="btn btn-danger" id="confirmOkBtn">Đồng ý</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS & 7 FIXED CATEGORIES
+       ========================================================================= */
+    const CATEGORIES = [
+      {
+        id: 'food',
+        name: 'Ăn uống & Cafe',
+        icon: '☕',
+        color: '#0D9488',
+        bg: 'rgba(13, 148, 136, 0.14)',
+        keywords: ['cơm', 'phở', 'bún', 'bánh mì', 'hủ tiếu', 'ăn sáng', 'ăn trưa', 'ăn tối', 'ăn vặt', 'cafe', 'cà phê', 'trà', 'trà sữa', 'nước', 'đi chợ', 'chợ', 'siêu thị', 'tạp hóa', 'bia', 'nhậu', 'lẩu', 'nướng', 'gà', 'thịt', 'cá', 'rau', 'trái cây', 'bánh']
+      },
+      {
+        id: 'transport',
+        name: 'Đi lại & Xe cộ',
+        icon: '🛵',
+        color: '#2563EB',
+        bg: 'rgba(37, 99, 235, 0.14)',
+        keywords: ['xăng', 'đổ xăng', 'thay nhớt', 'nhớt', 'rửa xe', 'sửa xe', 'vá xe', 'gửi xe', 'vé xe', 'grab', 'be', 'xanh sm', 'taxi', 'cầu đường', 'bảo dưỡng', 'xe máy', 'ô tô']
+      },
+      {
+        id: 'bills',
+        name: 'Hóa đơn & Nhà cửa',
+        icon: '🏠',
+        color: '#D97706',
+        bg: 'rgba(217, 119, 6, 0.14)',
+        keywords: ['điện', 'tiền điện', 'tiền nước', 'mạng', 'wifi', 'internet', 'cước', 'nạp thẻ', 'điện thoại', 'gas', 'rác', 'tiền nhà', 'thuê nhà', 'sửa nhà', 'đồ gia dụng', 'bóng đèn', 'nước giặt']
+      },
+      {
+        id: 'family',
+        name: 'Gia đình & Con cái',
+        icon: '👨‍👩‍👧',
+        color: '#7C3AED',
+        bg: 'rgba(124, 58, 237, 0.14)',
+        keywords: ['học phí', 'sách vở', 'tiền học', 'cho con', 'biếu', 'ba mẹ', 'bố mẹ', 'gia đình', 'sữa', 'tã', 'bỉm', 'đồ chơi', 'đóng học']
+      },
+      {
+        id: 'social',
+        name: 'Hiếu hỉ & Quan hệ',
+        icon: '🎁',
+        color: '#E11D48',
+        bg: 'rgba(225, 29, 72, 0.14)',
+        keywords: ['đám cưới', 'đám giỗ', 'thôi nôi', 'mừng', 'thăm bệnh', 'quà', 'sinh nhật', 'liên hoan', 'quỹ', 'tiệc', 'đám ma', 'tân gia', 'cưới']
+      },
+      {
+        id: 'health',
+        name: 'Sức khỏe & Cá nhân',
+        icon: '💊',
+        color: '#059669',
+        bg: 'rgba(5, 150, 105, 0.14)',
+        keywords: ['thuốc', 'khám bệnh', 'bác sĩ', 'nha khoa', 'cắt tóc', 'gội đầu', 'quần áo', 'giày dép', 'thể thao', 'gym', 'cầu lông', 'mua sắm', 'mỹ phẩm', 'sữa rửa mặt']
+      },
+      {
+        id: 'other',
+        name: 'Chi khác',
+        icon: '📦',
+        color: '#64748B',
+        bg: 'rgba(100, 116, 139, 0.14)',
+        keywords: []
+      }
+    ];
+
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    /* =========================================================================
+       2. LOCAL STORAGE ENGINE (IndexedDB + localStorage Fallback)
+       ========================================================================= */
+    const DB_NAME = 'SoChiNhanhDB';
+    const DB_VERSION = 1;
+    const LS_KEY = 'SoChiNhanh_Fallback_v1';
+
+    let dbInstance = null;
+    let useLocalStorageFallback = false;
+
+    const state = {
+      expenses: [],
+      dictionary: {}, // { normalizedKeyword: categoryId }
+      settings: {
+        budget: 0,
+        theme: 'light'
+      },
+      // UI state
+      activeTab: 'record',
+      statsMode: 'week', // 'week' | 'month'
+      statsOffset: 0,    // 0 = current week/month, -1 = previous, etc.
+      hideSocial: false,
+      expandedCatId: null,
+      // Live preview state
+      parsedPreview: null,
+      manualCatOverride: null,
+      editingExpenseId: null,
+      editSelectedCat: 'other'
+    };
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          useLocalStorageFallback = true;
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('expenses')) {
+              db.createObjectStore('expenses', { keyPath: 'id' });
+            }
+            if (!db.objectStoreNames.contains('dictionary')) {
+              db.createObjectStore('dictionary', { keyPath: 'keyword' });
+            }
+            if (!db.objectStoreNames.contains('settings')) {
+              db.createObjectStore('settings', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = (e) => {
+            dbInstance = e.target.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => {
+            useLocalStorageFallback = true;
+            resolve(null);
+          };
+        } catch (err) {
+          useLocalStorageFallback = true;
+          resolve(null);
+        }
+      });
+    }
+
+    function saveFallbackLS() {
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify({
+          expenses: state.expenses,
+          dictionary: state.dictionary,
+          settings: state.settings
+        }));
+      } catch (e) { /* ignore quota */ }
+    }
+
+    async function loadAllData() {
+      await openDB();
+      if (useLocalStorageFallback || !dbInstance) {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.expenses = Array.isArray(parsed.expenses) ? parsed.expenses : [];
+            state.dictionary = parsed.dictionary || {};
+            state.settings = Object.assign({ budget: 0, theme: 'light' }, parsed.settings || {});
+          }
+        } catch (e) {}
+        return;
+      }
+
+      const readStore = (storeName) => new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(storeName, 'readonly');
+          const req = tx.objectStore(storeName).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch (e) { resolve([]); }
+      });
+
+      const [exps, dicts, sets] = await Promise.all([
+        readStore('expenses'),
+        readStore('dictionary'),
+        readStore('settings')
+      ]);
+
+      state.expenses = exps;
+      state.dictionary = {};
+      dicts.forEach(d => { state.dictionary[d.keyword] = d.categoryId; });
+      sets.forEach(s => { state.settings[s.key] = s.value; });
+    }
+
+    async function dbPut(storeName, item) {
+      saveFallbackLS();
+      if (useLocalStorageFallback || !dbInstance) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function dbDelete(storeName, key) {
+      saveFallbackLS();
+      if (useLocalStorageFallback || !dbInstance) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function dbClearAll() {
+      state.expenses = [];
+      state.dictionary = {};
+      saveFallbackLS();
+      if (useLocalStorageFallback || !dbInstance) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = dbInstance.transaction(['expenses', 'dictionary'], 'readwrite');
+          tx.objectStore('expenses').clear();
+          tx.objectStore('dictionary').clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    /* =========================================================================
+       3. VIETNAMESE LOCAL PARSER ("BỘ NÃO CỤC BỘ")
+       ========================================================================= */
+    function formatDateISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getRelativeDateLabel(iso) {
+      const today = new Date();
+      const todayISO = formatDateISO(today);
+      const yest = new Date(today); yest.setDate(today.getDate() - 1);
+      const yestISO = formatDateISO(yest);
+
+      if (iso === todayISO) return 'Hôm nay';
+      if (iso === yestISO) return 'Hôm qua';
+
+      const dt = parseISODate(iso);
+      const days = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      return `${days[dt.getDay()]}, ${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}`;
+    }
+
+    function formatMoney(num) {
+      return Math.round(num || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function formatShortMoney(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr';
+      if (num >= 1000) return Math.round(num / 1000) + 'k';
+      return String(Math.round(num));
+    }
+
+    // Convert spoken Vietnamese number words to digits in-place
+    function normalizeVietnameseSpokenNumbers(text) {
+      let s = text.toLowerCase();
+      const digitMap = {
+        'một': 1, 'mốt': 1, 'hai': 2, 'ba': 3, 'bốn': 4, 'tư': 4,
+        'năm': 5, 'lăm': 5, 'sáu': 6, 'bảy': 7, 'tám': 8, 'chín': 9
+      };
+      const digitRegexStr = Object.keys(digitMap).join('|');
+
+      // "1 triệu rưỡi" / "một triệu rưỡi" -> "1500000đ"
+      s = s.replace(new RegExp(`(\\d+|${digitRegexStr})\\s*(?:triệu|tr|củ)\\s*rưỡi\\b`, 'gi'), (_, a) => {
+        const val = isNaN(a) ? digitMap[a] : parseInt(a, 10);
+        return `${(val + 0.5) * 1000000}đ`;
+      });
+
+      // "1 triệu 2" / "một triệu hai" -> "1200000đ"
+      s = s.replace(new RegExp(`(\\d+|${digitRegexStr})\\s*(?:triệu|tr|củ)\\s*(\\d+|${digitRegexStr})\\b`, 'gi'), (_, a, b) => {
+        const v1 = isNaN(a) ? digitMap[a] : parseInt(a, 10);
+        const v2 = isNaN(b) ? digitMap[b] : parseInt(b, 10);
+        const frac = v2 < 10 ? v2 * 100000 : (v2 < 100 ? v2 * 10000 : v2 * 1000);
+        return `${v1 * 1000000 + frac}đ`;
+      });
+
+      // "hai trăm rưỡi" / "2 trăm rưỡi" -> "250000đ"
+      s = s.replace(new RegExp(`(\\d+|${digitRegexStr})\\s*trăm\\s*rưỡi\\b`, 'gi'), (_, a) => {
+        const val = isNaN(a) ? digitMap[a] : parseInt(a, 10);
+        return `${val * 100000 + 50000}đ`;
+      });
+
+      // "2 trăm 50" / "hai trăm năm mươi" -> "250000đ"
+      s = s.replace(new RegExp(`(\\d+|${digitRegexStr})\\s*trăm\\s*(\\d+|${digitRegexStr})(?:\\s*mươi)?\\b`, 'gi'), (_, a, b) => {
+        const v1 = isNaN(a) ? digitMap[a] : parseInt(a, 10);
+        const v2 = isNaN(b) ? digitMap[b] : parseInt(b, 10);
+        const add = v2 < 10 ? v2 * 10000 : v2 * 1000;
+        return `${v1 * 100000 + add}đ`;
+      });
+
+      // "hai trăm" / "ba trăm" (without k/nghìn) -> "200000đ"
+      s = s.replace(new RegExp(`\\b(${digitRegexStr})\\s*trăm(?:\\s*(?:k|ngàn|nghìn))?\\b`, 'gi'), (_, a) => {
+        return `${digitMap[a] * 100000}đ`;
+      });
+
+      // "năm chục" / "ba chục" -> "50000đ"
+      s = s.replace(new RegExp(`\\b(${digitRegexStr})\\s*chục(?:\\s*(?:k|ngàn|nghìn))?\\b`, 'gi'), (_, a) => {
+        return `${digitMap[a] * 10000}đ`;
+      });
+
+      // "một triệu" / "hai củ" -> "1000000đ"
+      s = s.replace(new RegExp(`\\b(${digitRegexStr})\\s*(?:triệu|tr|củ)\\b`, 'gi'), (_, a) => {
+        return `${digitMap[a] * 1000000}đ`;
+      });
+
+      return s;
+    }
+
+    function parseExpenseInput(rawText) {
+      const original = (rawText || '').trim();
+      if (!original) return null;
+
+      // 1. Extract Date
+      const now = new Date();
+      let dateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let working = original;
+
+      if (/\bhôm\s*kia\b/i.test(working)) {
+        dateObj.setDate(dateObj.getDate() - 2);
+        working = working.replace(/\bhôm\s*kia\b/gi, ' ');
+      } else if (/\bhôm\s*qua\b/i.test(working)) {
+        dateObj.setDate(dateObj.getDate() - 1);
+        working = working.replace(/\bhôm\s*qua\b/gi, ' ');
+      } else if (/\bhôm\s*nay\b/i.test(working)) {
+        working = working.replace(/\bhôm\s*nay\b/gi, ' ');
+      } else {
+        const dmMatch = working.match(/\b(?:ngày\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/i);
+        if (dmMatch) {
+          const day = parseInt(dmMatch[1], 10);
+          const month = parseInt(dmMatch[2], 10);
+          const year = dmMatch[3] ? (dmMatch[3].length === 2 ? 2000 + parseInt(dmMatch[3], 10) : parseInt(dmMatch[3], 10)) : now.getFullYear();
+          if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+            dateObj = new Date(year, month - 1, day);
+            working = working.replace(dmMatch[0], ' ');
+          }
+        }
+      }
+
+      // 2. Normalize spoken numbers
+      const normalized = normalizeVietnameseSpokenNumbers(working);
+
+      // 3. Find all candidate money tokens (handles 2-number trap)
+      // Priority 1: Tokens with explicit currency unit (1tr2, 1,5tr, 50k, 90 nghìn, 50.000đ, 250000đ)
+      const candidates = [];
+      const unitRegex = /(\d+(?:[.,]\d+)?)\s*(tr|triệu|củ)\s*(\d+)?|(\d+(?:[.,]\d+)?)\s*(k|ngàn|nghìn)|(\d{1,3}(?:\.\d{3})+|\d+)\s*(đ|đồng|vnd)\b/gi;
+      let m;
+      while ((m = unitRegex.exec(normalized)) !== null) {
+        let val = 0;
+        if (m[2]) {
+          // triệu / tr / củ
+          const base = parseFloat(m[1].replace(',', '.'));
+          val = base * 1000000;
+          if (m[3]) {
+            const extra = parseInt(m[3], 10);
+            val += extra < 10 ? extra * 100000 : (extra < 100 ? extra * 10000 : extra * 1000);
+          }
+        } else if (m[5]) {
+          // k / ngàn / nghìn
+          val = parseFloat(m[4].replace(',', '.')) * 1000;
+        } else if (m[7]) {
+          // đ / đồng
+          val = parseInt(m[6].replace(/\./g, ''), 10);
+        }
+        if (val > 0) {
+          candidates.push({ value: Math.round(val), raw: m[0], index: m.index, hasUnit: true });
+        }
+      }
+
+      // Priority 2: Formatted thousands like 50.000 or 1.200.000 without unit
+      if (candidates.length === 0) {
+        const dotRegex = /\b(\d{1,3}(?:\.\d{3})+)\b/g;
+        while ((m = dotRegex.exec(normalized)) !== null) {
+          const val = parseInt(m[1].replace(/\./g, ''), 10);
+          if (val >= 1000) {
+            candidates.push({ value: val, raw: m[0], index: m.index, hasUnit: true });
+          }
+        }
+      }
+
+      // Priority 3: Bare numbers (take the LAST number in sentence to avoid "3 bánh mì 45")
+      if (candidates.length === 0) {
+        const bareRegex = /\b(\d+)\b/g;
+        while ((m = bareRegex.exec(normalized)) !== null) {
+          const num = parseInt(m[1], 10);
+          if (num > 0) {
+            const val = num < 1000 ? num * 1000 : num;
+            candidates.push({ value: val, raw: m[0], index: m.index, hasUnit: false });
+          }
+        }
+      }
+
+      let amount = 0;
+      let chosen = null;
+      if (candidates.length > 0) {
+        // Pick the last candidate (handles "mua 2 ly cafe 50k" & "3 bánh mì 45")
+        chosen = candidates[candidates.length - 1];
+        amount = chosen.value;
+      }
+
+      // 4. Clean description by removing ONLY the chosen amount token
+      let desc = working;
+      if (chosen) {
+        // Remove matching spoken phrase or numeric token from working text
+        const spokenPatterns = [
+          /(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*(?:triệu|tr|củ)\s*(?:rưỡi|\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín)?/gi,
+          /(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*trăm\s*(?:rưỡi|(?:\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín)(?:\s*mươi)?)?(?:\s*(?:k|ngàn|nghìn))?/gi,
+          /(?:một|hai|ba|bốn|năm|sáu|bảy|tám|chín)\s*chục(?:\s*(?:k|ngàn|nghìn))?/gi
+        ];
+        let removed = false;
+        for (const pat of spokenPatterns) {
+          if (pat.test(desc)) {
+            desc = desc.replace(pat, ' ');
+            removed = true;
+            break;
+          }
+        }
+        if (!removed) {
+          // Remove last occurrence of chosen.raw
+          const idx = desc.toLowerCase().lastIndexOf(chosen.raw.toLowerCase());
+          if (idx !== -1) {
+            desc = desc.slice(0, idx) + ' ' + desc.slice(idx + chosen.raw.length);
+          }
+        }
+      }
+
+      desc = desc.replace(/[,.\-:;]+$/g, '').replace(/\s+/g, ' ').trim();
+      if (desc) {
+        desc = desc.charAt(0).toUpperCase() + desc.slice(1);
+      } else {
+        desc = 'Khoản chi';
+      }
+
+      // 5. Classify category (Self-learned dictionary FIRST, then built-in keywords)
+      const categoryId = classifyCategory(desc);
+
+      return {
+        description: desc,
+        amount,
+        date: formatDateISO(dateObj),
+        categoryId
+      };
+    }
+
+    function classifyCategory(desc) {
+      const lower = desc.toLowerCase();
+
+      // 1. Check self-learned dictionary (longest keyword match first)
+      const learnedKeys = Object.keys(state.dictionary).sort((a, b) => b.length - a.length);
+      for (const kw of learnedKeys) {
+        if (kw && lower.includes(kw)) {
+          return state.dictionary[kw];
+        }
+      }
+
+      // 2. Check built-in 7 categories
+      for (const cat of CATEGORIES) {
+        for (const kw of cat.keywords) {
+          if (lower.includes(kw)) {
+            return cat.id;
+          }
+        }
+      }
+
+      return 'other';
+    }
+
+    async function learnKeyword(desc, categoryId) {
+      const kw = (desc || '').toLowerCase().replace(/\d+/g, '').replace(/\s+/g, ' ').trim();
+      if (!kw || kw === 'khoản chi' || kw.length < 2) return;
+      state.dictionary[kw] = categoryId;
+      await dbPut('dictionary', { keyword: kw, categoryId });
+      showToast(`Đã ghi nhớ "${kw}" → ${CAT_MAP[categoryId].name}`);
+      renderDictionary();
+    }
+
+    /* =========================================================================
+       4. UI HELPERS: TOAST, MODALS, CONFIRM
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirm() {
+      document.getElementById('confirmModal').classList.remove('open');
+      confirmCallback = null;
+    }
+
+    /* =========================================================================
+       5. RENDER TAB 1: RECORD (SUMMARY + LIST + LIVE PREVIEW)
+       ========================================================================= */
+    function renderRecordTab() {
+      const todayISO = formatDateISO(new Date());
+      const currentMonthPrefix = todayISO.slice(0, 7);
+
+      let todaySum = 0;
+      let monthSum = 0;
+      state.expenses.forEach(e => {
+        if (e.date === todayISO) todaySum += e.amount;
+        if (e.date.startsWith(currentMonthPrefix)) monthSum += e.amount;
+      });
+
+      document.getElementById('todayTotal').textContent = formatMoney(todaySum);
+      document.getElementById('monthTotal').textContent = formatMoney(monthSum);
+
+      // Budget progress bar
+      const budget = Number(state.settings.budget) || 0;
+      const barWrap = document.getElementById('budgetBarWrap');
+      if (budget > 0) {
+        barWrap.style.display = 'block';
+        const pct = Math.round((monthSum / budget) * 100);
+        const fill = document.getElementById('budgetBarFill');
+        fill.style.width = Math.min(pct, 100) + '%';
+        fill.className = 'budget-bar-fill' + (pct >= 100 ? ' over' : (pct >= 80 ? ' warn' : ''));
+        document.getElementById('budgetPercentText').textContent = `${pct}% hạn mức`;
+        document.getElementById('budgetLimitText').textContent = formatShortMoney(budget);
+      } else {
+        barWrap.style.display = 'none';
+      }
+
+      // Expense list grouped by date
+      const container = document.getElementById('expenseListContainer');
+      if (state.expenses.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🎙️</div>
+            <div class="empty-title">Chưa có khoản chi nào</div>
+            <div class="empty-desc">Bấm Micro hoặc gõ 1 câu ngắn ở dưới. Hoặc chạm thử các câu ví dụ sau:</div>
+            <div class="example-chips">
+              <button type="button" class="chip-btn" data-example="Hôm nay cafe 50k">Hôm nay cafe 50k</button>
+              <button type="button" class="chip-btn" data-example="Mua 2 tô phở 90 nghìn">Mua 2 tô phở 90 nghìn</button>
+              <button type="button" class="chip-btn" data-example="Hôm qua đổ xăng 70">Hôm qua đổ xăng 70</button>
+              <button type="button" class="chip-btn" data-example="Đám cưới anh Tâm 1 triệu 2">Đám cưới anh Tâm 1 triệu 2</button>
+              <button type="button" class="chip-btn" data-example="Mua thuốc hai trăm rưỡi">Mua thuốc hai trăm rưỡi</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="emptySampleBtn">Nạp 10 khoản mẫu để xem thử biểu đồ</button>
+          </div>
+        `;
+        container.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById('quickInput');
+            inp.value = btn.dataset.example;
+            inp.focus();
+            updateLivePreview();
+          });
+        });
+        const sampleBtn = document.getElementById('emptySampleBtn');
+        if (sampleBtn) sampleBtn.addEventListener('click', loadSampleData);
+        return;
+      }
+
+      // Group by date descending
+      const sorted = [...state.expenses].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      const groups = {};
+      sorted.forEach(item => {
+        if (!groups[item.date]) groups[item.date] = [];
+        groups[item.date].push(item);
+      });
+
+      let html = '';
+      Object.keys(groups).forEach(dateISO => {
+        const items = groups[dateISO];
+        const daySum = items.reduce((acc, i) => acc + i.amount, 0);
+        html += `
+          <div class="day-group">
+            <div class="day-header">
+              <span>${getRelativeDateLabel(dateISO)}</span>
+              <span class="day-total">${formatMoney(daySum)}</span>
+            </div>
+            <div class="expense-list-card">
+              ${items.map(item => {
+                const cat = CAT_MAP[item.categoryId] || CAT_MAP.other;
+                return `
+                  <div class="expense-item" data-id="${item.id}">
+                    <div class="cat-avatar" style="background:${cat.bg};color:${cat.color};">${cat.icon}</div>
+                    <div class="expense-info">
+                      <div class="expense-desc">${escapeHtml(item.description)}</div>
+                      <div class="expense-cat-label">${cat.name}</div>
+                    </div>
+                    <div class="expense-amount">${formatMoney(item.amount)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      container.querySelectorAll('.expense-item').forEach(el => {
+        el.addEventListener('click', () => openEditModal(el.dataset.id));
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    /* =========================================================================
+       6. LIVE PREVIEW & QUICK SAVE
+       ========================================================================= */
+    function updateLivePreview() {
+      const val = document.getElementById('quickInput').value;
+      const previewEl = document.getElementById('livePreview');
+      const saveBtn = document.getElementById('saveBtn');
+
+      if (!val.trim()) {
+        previewEl.classList.remove('visible');
+        document.getElementById('quickCatPicker').classList.remove('open');
+        state.parsedPreview = null;
+        state.manualCatOverride = null;
+        saveBtn.disabled = true;
+        return;
+      }
+
+      const parsed = parseExpenseInput(val);
+      if (state.manualCatOverride) {
+        parsed.categoryId = state.manualCatOverride;
+      }
+      state.parsedPreview = parsed;
+
+      const cat = CAT_MAP[parsed.categoryId] || CAT_MAP.other;
+      const catBtn = document.getElementById('previewCatBtn');
+      catBtn.style.background = cat.bg;
+      catBtn.style.color = cat.color;
+      document.getElementById('previewCatIcon').textContent = cat.icon;
+      document.getElementById('previewCatName').textContent = cat.name;
+      document.getElementById('previewDesc').textContent = parsed.description;
+
+      const amtEl = document.getElementById('previewAmount');
+      if (parsed.amount > 0) {
+        amtEl.textContent = formatMoney(parsed.amount);
+        amtEl.classList.remove('missing');
+        saveBtn.disabled = false;
+      } else {
+        amtEl.textContent = 'Chưa có số tiền';
+        amtEl.classList.add('missing');
+        saveBtn.disabled = true;
+      }
+
+      document.getElementById('previewDate').textContent = getRelativeDateLabel(parsed.date);
+      previewEl.classList.add('visible');
+    }
+
+    function renderQuickCatPicker() {
+      const picker = document.getElementById('quickCatPicker');
+      const currentCat = state.parsedPreview ? state.parsedPreview.categoryId : 'other';
+      picker.innerHTML = CATEGORIES.map(c => `
+        <button type="button" class="quick-cat-opt ${c.id === currentCat ? 'selected' : ''}" data-cat="${c.id}">
+          <span>${c.icon}</span><span>${c.name}</span>
+        </button>
+      `).join('');
+
+      picker.querySelectorAll('.quick-cat-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.manualCatOverride = btn.dataset.cat;
+          picker.classList.remove('open');
+          updateLivePreview();
+        });
+      });
+    }
+
+    async function saveQuickExpense() {
+      if (!state.parsedPreview || state.parsedPreview.amount <= 0) return;
+
+      const { description, amount, date, categoryId } = state.parsedPreview;
+      const expense = {
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        description,
+        amount,
+        date,
+        categoryId,
+        createdAt: Date.now()
+      };
+
+      state.expenses.push(expense);
+      await dbPut('expenses', expense);
+
+      // If user manually changed category on live preview, learn the keyword!
+      if (state.manualCatOverride) {
+        await learnKeyword(description, categoryId);
+      } else {
+        showToast(`Đã lưu: ${description} (${formatMoney(amount)})`);
+      }
+
+      document.getElementById('quickInput').value = '';
+      state.manualCatOverride = null;
+      updateLivePreview();
+      renderRecordTab();
+      if (state.activeTab === 'stats') renderStatsTab();
+    }
+
+    /* =========================================================================
+       7. VOICE INPUT (Web Speech API vi-VN + Graceful Fallback)
+       ========================================================================= */
+    let recognition = null;
+    let isListening = false;
+
+    function initVoiceInput() {
+      const micBtn = document.getElementById('micBtn');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      micBtn.addEventListener('click', () => {
+        if (!SpeechRecognition) {
+          showToast('Trình duyệt chưa hỗ trợ Micro trực tiếp. Hãy chạm ô nhập và dùng nút Micro trên bàn phím điện thoại!');
+          document.getElementById('quickInput').focus();
+          return;
+        }
+
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+
+        try {
+          recognition = new SpeechRecognition();
+          recognition.lang = 'vi-VN';
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 1;
+
+          recognition.onstart = () => {
+            isListening = true;
+            micBtn.classList.add('listening');
+            showToast('Đang nghe... hãy nói khoản chi của bạn');
+          };
+
+          recognition.onresult = (event) => {
+            let transcript = '';
+            for (let i = 0; i < event.results.length; i++) {
+              transcript += event.results[i][0].transcript;
+            }
+            document.getElementById('quickInput').value = transcript;
+            updateLivePreview();
+          };
+
+          recognition.onerror = (event) => {
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showToast('Quyền Micro bị chặn. Bạn có thể dùng nút Micro trên bàn phím (Gboard) rất chuẩn!');
+            } else {
+              showToast('Không nghe rõ, bạn thử nói lại hoặc dùng Micro bàn phím nhé.');
+            }
+          };
+
+          recognition.onend = () => {
+            isListening = false;
+            micBtn.classList.remove('listening');
+          };
+
+          recognition.start();
+        } catch (err) {
+          showToast('Hãy chạm ô nhập và dùng nút Micro trên bàn phím điện thoại!');
+          document.getElementById('quickInput').focus();
+        }
+      });
+    }
+
+    /* =========================================================================
+       8. TAB 2: STATISTICS (WEEK / MONTH, PURE SVG BAR & DONUT CHARTS)
+       ========================================================================= */
+    function getPeriodBounds(mode, offset) {
+      const now = new Date();
+      if (mode === 'week') {
+        const day = now.getDay(); // 0=Sun, 1=Mon
+        const diffToMon = (day === 0 ? -6 : 1 - day) + offset * 7;
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+        const label = offset === 0
+          ? `Tuần này (${start.getDate()}/${start.getMonth()+1} - ${end.getDate()}/${end.getMonth()+1})`
+          : `${start.getDate()}/${start.getMonth()+1} - ${end.getDate()}/${end.getMonth()+1}/${end.getFullYear()}`;
+        return { start, end, days: 7, label };
+      } else {
+        const start = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const end = new Date(now.getFullYear(), now.getMonth() + offset + 1, 0);
+        const label = `Tháng ${start.getMonth() + 1}/${start.getFullYear()}`;
+        return { start, end, days: end.getDate(), label };
+      }
+    }
+
+    function filterExpensesByPeriod(start, end, hideSocial) {
+      const sISO = formatDateISO(start);
+      const eISO = formatDateISO(end);
+      return state.expenses.filter(e => {
+        if (e.date < sISO || e.date > eISO) return false;
+        if (hideSocial && e.categoryId === 'social') return false;
+        return true;
+      });
+    }
+
+    function renderStatsTab() {
+      const cur = getPeriodBounds(state.statsMode, state.statsOffset);
+      const prev = getPeriodBounds(state.statsMode, state.statsOffset - 1);
+
+      document.getElementById('periodLabel').textContent = cur.label;
+      document.getElementById('barChartTitle').textContent =
+        state.statsMode === 'week' ? 'Chi tiêu 7 ngày trong tuần (T2 - CN)' : 'Chi tiêu theo ngày trong tháng';
+
+      const curItems = filterExpensesByPeriod(cur.start, cur.end, state.hideSocial);
+      const prevItems = filterExpensesByPeriod(prev.start, prev.end, state.hideSocial);
+
+      const curTotal = curItems.reduce((s, e) => s + e.amount, 0);
+      const prevTotal = prevItems.reduce((s, e) => s + e.amount, 0);
+
+      // Days elapsed for realistic average if viewing current period
+      let divDays = cur.days;
+      if (state.statsOffset === 0) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diffDays = Math.floor((todayStart - cur.start) / 86400000) + 1;
+        divDays = Math.max(1, Math.min(cur.days, diffDays));
+      }
+      const avgPerDay = curTotal / divDays;
+
+      document.getElementById('statsTotal').textContent = formatMoney(curTotal);
+      document.getElementById('statsAvg').textContent = formatMoney(avgPerDay);
+
+      // Comparison badge
+      const cmpEl = document.getElementById('statsCompare');
+      const periodName = state.statsMode === 'week' ? 'tuần trước' : 'tháng trước';
+      if (prevTotal === 0 && curTotal === 0) {
+        cmpEl.className = 'compare-badge neutral';
+        cmpEl.textContent = `Chưa có khoản chi nào trong kỳ này`;
+      } else if (prevTotal === 0) {
+        cmpEl.className = 'compare-badge neutral';
+        cmpEl.textContent = `Chưa có dữ liệu ${periodName} để so sánh`;
+      } else {
+        const diff = curTotal - prevTotal;
+        const pct = Math.round((Math.abs(diff) / prevTotal) * 100);
+        if (diff > 0) {
+          cmpEl.className = 'compare-badge up';
+          cmpEl.textContent = `▲ Tăng ${formatMoney(diff)} (+${pct}%) so với ${periodName}`;
+        } else if (diff < 0) {
+          cmpEl.className = 'compare-badge down';
+          cmpEl.textContent = `▼ Giảm ${formatMoney(Math.abs(diff))} (-${pct}%) so với ${periodName}`;
+        } else {
+          cmpEl.className = 'compare-badge neutral';
+          cmpEl.textContent = `Bằng đúng mức chi ${periodName}`;
+        }
+      }
+
+      renderBarChart(cur, curItems, avgPerDay);
+      renderDonutAndRanking(curItems, curTotal);
+    }
+
+    function renderBarChart(period, items, avgPerDay) {
+      const container = document.getElementById('barChartContainer');
+      const tooltip = document.getElementById('barTooltip');
+      tooltip.classList.remove('show');
+
+      const dailyTotals = [];
+      const dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+      for (let i = 0; i < period.days; i++) {
+        const d = new Date(period.start.getFullYear(), period.start.getMonth(), period.start.getDate() + i);
+        const iso = formatDateISO(d);
+        const sum = items.filter(e => e.date === iso).reduce((s, e) => s + e.amount, 0);
+        dailyTotals.push({
+          iso,
+          label: state.statsMode === 'week' ? dayLabels[i] : String(d.getDate()),
+          fullDate: `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`,
+          sum
+        });
+      }
+
+      const maxVal = Math.max(...dailyTotals.map(d => d.sum), avgPerDay, 10000);
+      const highestVal = Math.max(...dailyTotals.map(d => d.sum));
+
+      const W = 360;
+      const H = 165;
+      const padTop = 26;
+      const padBottom = 24;
+      const chartH = H - padTop - padBottom;
+      const count = dailyTotals.length;
+      const step = W / count;
+      const barW = state.statsMode === 'week' ? Math.min(28, step * 0.56) : Math.max(5, step * 0.65);
+
+      let barsSvg = '';
+      dailyTotals.forEach((d, i) => {
+        const h = d.sum > 0 ? Math.max(4, (d.sum / maxVal) * chartH) : 2;
+        const x = i * step + (step - barW) / 2;
+        const y = padTop + chartH - h;
+        const isMax = d.sum > 0 && d.sum === highestVal;
+        const fill = d.sum === 0 ? 'var(--border)' : (isMax ? '#E11D48' : 'var(--primary)');
+
+        const showLabel = state.statsMode === 'week' || (i === 0 || (i + 1) % 5 === 0 || i === count - 1);
+        barsSvg += `
+          <g class="bar-col" data-date="${d.fullDate}" data-sum="${d.sum}" style="cursor:pointer;">
+            <rect x="${i * step}" y="${padTop}" width="${step}" height="${chartH}" fill="transparent"/>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="${state.statsMode === 'week' ? 5 : 2}" fill="${fill}"/>
+            ${showLabel ? `<text x="${(i * step + step / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-muted)" font-weight="600">${d.label}</text>` : ''}
+          </g>
+        `;
+      });
+
+      // Dashed average line
+      let avgLineSvg = '';
+      if (avgPerDay > 0) {
+        const avgY = padTop + chartH - (avgPerDay / maxVal) * chartH;
+        avgLineSvg = `
+          <line x1="0" y1="${avgY.toFixed(1)}" x2="${W}" y2="${avgY.toFixed(1)}" stroke="var(--warning)" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="${W - 2}" y="${Math.max(12, avgY - 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--warning)" font-weight="700">TB: ${formatShortMoney(avgPerDay)}</text>
+        `;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="display:block;overflow:visible;">
+          ${barsSvg}
+          ${avgLineSvg}
+        </svg>
+      `;
+
+      container.querySelectorAll('.bar-col').forEach(col => {
+        const showTip = () => {
+          const dt = col.dataset.date;
+          const sum = Number(col.dataset.sum);
+          tooltip.textContent = `${dt}: ${formatMoney(sum)}`;
+          tooltip.classList.add('show');
+        };
+        col.addEventListener('click', showTip);
+        col.addEventListener('mouseenter', showTip);
+      });
+    }
+
+    function renderDonutAndRanking(items, total) {
+      const donutEl = document.getElementById('donutContainer');
+      const listEl = document.getElementById('categoryRankingList');
+
+      if (total === 0) {
+        donutEl.innerHTML = `<div style="font-size:12.5px;color:var(--text-muted);padding:12px 0;">Chưa có dữ liệu chi tiêu trong kỳ này</div>`;
+        listEl.innerHTML = '';
+        return;
+      }
+
+      // Aggregate by category
+      const byCat = CATEGORIES.map(c => {
+        const catItems = items.filter(e => e.categoryId === c.id);
+        const sum = catItems.reduce((s, e) => s + e.amount, 0);
+        return { ...c, sum, pct: Math.round((sum / total) * 100), items: catItems };
+      }).filter(c => c.sum > 0).sort((a, b) => b.sum - a.sum);
+
+      // Pure SVG Donut
+      const size = 136;
+      const stroke = 20;
+      const r = (size - stroke) / 2;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      const segments = byCat.map(c => {
+        const frac = c.sum / total;
+        const dash = frac * circ;
+        const seg = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${c.color}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${size/2} ${size/2})"/>`;
+        offset += dash;
+        return seg;
+      }).join('');
+
+      donutEl.innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--bg-subtle)" stroke-width="${stroke}"/>
+          ${segments}
+          <text x="${size/2}" y="${size/2 - 4}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)" font-weight="600">Tổng chi</text>
+          <text x="${size/2}" y="${size/2 + 13}" text-anchor="middle" font-size="13.5" fill="var(--text-main)" font-weight="800">${formatShortMoney(total)}</text>
+        </svg>
+      `;
+
+      // Ranking list with expandable detail accordion
+      listEl.innerHTML = byCat.map(c => {
+        const isOpen = state.expandedCatId === c.id;
+        return `
+          <div class="cat-rank-item">
+            <div class="cat-rank-header" data-cat="${c.id}">
+              <div class="cat-avatar" style="width:34px;height:34px;font-size:16px;background:${c.bg};color:${c.color};">${c.icon}</div>
+              <div class="cat-rank-bar-wrap">
+                <div class="cat-rank-top">
+                  <span>${c.name} <span style="color:var(--text-muted);font-weight:500;">(${c.pct}%)</span></span>
+                  <span>${formatMoney(c.sum)}</span>
+                </div>
+                <div class="cat-rank-track">
+                  <div class="cat-rank-fill" style="width:${c.pct}%;background:${c.color};"></div>
+                </div>
+              </div>
+            </div>
+            <div class="cat-rank-sub ${isOpen ? 'open' : ''}">
+              ${c.items.sort((a,b) => b.date.localeCompare(a.date)).map(it => `
+                <div class="cat-sub-row">
+                  <span>${escapeHtml(it.description)} <span style="color:var(--text-muted);">(${it.date.slice(8,10)}/${it.date.slice(5,7)})</span></span>
+                  <strong>${formatMoney(it.amount)}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.cat-rank-header').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          const cid = hdr.dataset.cat;
+          state.expandedCatId = state.expandedCatId === cid ? null : cid;
+          renderDonutAndRanking(items, total);
+        });
+      });
+    }
+
+    /* =========================================================================
+       9. TAB 3: DATA, DICTIONARY, BACKUP, CSV EXPORT, THEME
+       ========================================================================= */
+    function renderDataTab() {
+      document.getElementById('budgetInput').value = state.settings.budget > 0 ? state.settings.budget : '';
+      const isDark = state.settings.theme === 'dark';
+      const sw = document.getElementById('themeSwitch');
+      sw.classList.toggle('on', isDark);
+      sw.setAttribute('aria-checked', String(isDark));
+      renderDictionary();
+    }
+
+    function renderDictionary() {
+      const keys = Object.keys(state.dictionary);
+      document.getElementById('dictCount').textContent = keys.length;
+      const list = document.getElementById('dictList');
+      if (keys.length === 0) {
+        list.innerHTML = `<span style="font-size:12px;color:var(--text-muted);">Chưa có từ khóa tự học nào.</span>`;
+        return;
+      }
+      list.innerHTML = keys.map(kw => {
+        const cat = CAT_MAP[state.dictionary[kw]] || CAT_MAP.other;
+        return `
+          <span class="dict-chip">
+            <span>${cat.icon} <strong>${escapeHtml(kw)}</strong> → ${cat.name}</span>
+            <button type="button" class="dict-del" data-kw="${escapeHtml(kw)}" title="Xóa từ khóa">×</button>
+          </span>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.dict-del').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const kw = btn.dataset.kw;
+          delete state.dictionary[kw];
+          await dbDelete('dictionary', kw);
+          renderDictionary();
+          showToast(`Đã xóa từ khóa "${kw}"`);
+        });
+      });
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0B1120' : '#0D9488');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'SoChiNhanh',
+        exportedAt: new Date().toISOString(),
+        expenses: state.expenses,
+        dictionary: state.dictionary,
+        settings: state.settings
+      };
+      const stamp = formatDateISO(new Date());
+      downloadFile(JSON.stringify(payload, null, 2), `so-chi-nhanh-${stamp}.json`, 'application/json;charset=utf-8');
+      showToast('Đã tải xuống tệp sao lưu (.json)');
+    }
+
+    function exportCSV() {
+      if (state.expenses.length === 0) {
+        showToast('Chưa có dữ liệu để xuất Excel');
+        return;
+      }
+      const header = ['Ngày', 'Nội dung', 'Nhóm chi tiêu', 'Số tiền (VNĐ)'];
+      const rows = [...state.expenses]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map(e => {
+          const catName = (CAT_MAP[e.categoryId] || CAT_MAP.other).name;
+          const safeDesc = `"${String(e.description).replace(/"/g, '""')}"`;
+          return [e.date, safeDesc, `"${catName}"`, e.amount].join(',');
+        });
+      // UTF-8 BOM (\uFEFF) ensures Vietnamese characters display properly in Excel
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\r\n');
+      const stamp = formatDateISO(new Date());
+      downloadFile(csv, `so-chi-nhanh-${stamp}.csv`, 'text/csv;charset=utf-8');
+      showToast('Đã xuất tệp Excel (.csv)');
+    }
+
+    /* =========================================================================
+       10. EDIT EXPENSE MODAL & SAMPLE DATA
+       ========================================================================= */
+    function openEditModal(id) {
+      const exp = state.expenses.find(e => e.id === id);
+      if (!exp) return;
+      state.editingExpenseId = id;
+      state.editSelectedCat = exp.categoryId;
+
+      document.getElementById('editDesc').value = exp.description;
+      document.getElementById('editAmount').value = exp.amount;
+      document.getElementById('editDate').value = exp.date;
+      renderEditCatGrid();
+      document.getElementById('editModal').classList.add('open');
+    }
+
+    function renderEditCatGrid() {
+      const grid = document.getElementById('editCatGrid');
+      grid.innerHTML = CATEGORIES.map(c => `
+        <button type="button" class="quick-cat-opt ${c.id === state.editSelectedCat ? 'selected' : ''}" data-cat="${c.id}">
+          <span>${c.icon}</span><span>${c.name}</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.quick-cat-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editSelectedCat = btn.dataset.cat;
+          renderEditCatGrid();
+        });
+      });
+    }
+
+    async function loadSampleData() {
+      const now = new Date();
+      const dayOffset = (d) => {
+        const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() - d);
+        return formatDateISO(dt);
+      };
+
+      const samples = [
+        { description: 'Cafe sáng', amount: 45000, date: dayOffset(0), categoryId: 'food' },
+        { description: 'Cơm trưa văn phòng', amount: 55000, date: dayOffset(0), categoryId: 'food' },
+        { description: 'Đổ xăng xe máy', amount: 70000, date: dayOffset(1), categoryId: 'transport' },
+        { description: 'Mua 2 tô phở', amount: 90000, date: dayOffset(1), categoryId: 'food' },
+        { description: 'Tiền điện tháng này', amount: 650000, date: dayOffset(2), categoryId: 'bills' },
+        { description: 'Mua thuốc cảm', amount: 120000, date: dayOffset(3), categoryId: 'health' },
+        { description: 'Đám cưới anh Tâm', amount: 1000000, date: dayOffset(4), categoryId: 'social' },
+        { description: 'Mua sữa cho con', amount: 380000, date: dayOffset(5), categoryId: 'family' },
+        { description: 'Đi siêu thị cuối tuần', amount: 420000, date: dayOffset(6), categoryId: 'food' },
+        { description: 'Cắt tóc nam', amount: 80000, date: dayOffset(8), categoryId: 'health' }
+      ];
+
+      for (const s of samples) {
+        const item = {
+          id: 'exp_sample_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          ...s,
+          createdAt: Date.now()
+        };
+        state.expenses.push(item);
+        await dbPut('expenses', item);
+      }
+
+      renderRecordTab();
+      renderStatsTab();
+      showToast('Đã nạp 10 khoản mẫu! Chuyển sang tab Thống kê để xem biểu đồ.');
+    }
+
+    /* =========================================================================
+       11. EVENT WIRING & INITIALIZATION
+       ========================================================================= */
+    function bindEvents() {
+      // Bottom Nav switching
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          state.activeTab = target;
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === target));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${target}`));
+          if (target === 'stats') renderStatsTab();
+          if (target === 'data') renderDataTab();
+        });
+      });
+
+      // Quick Input & Live Preview
+      const quickInput = document.getElementById('quickInput');
+      quickInput.addEventListener('input', updateLivePreview);
+      quickInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveQuickExpense();
+        }
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', saveQuickExpense);
+      document.getElementById('previewCatBtn').addEventListener('click', () => {
+        renderQuickCatPicker();
+        document.getElementById('quickCatPicker').classList.toggle('open');
+      });
+
+      // Stats Controls
+      document.getElementById('modeWeekBtn').addEventListener('click', () => {
+        state.statsMode = 'week';
+        state.statsOffset = 0;
+        document.getElementById('modeWeekBtn').classList.add('active');
+        document.getElementById('modeMonthBtn').classList.remove('active');
+        renderStatsTab();
+      });
+
+      document.getElementById('modeMonthBtn').addEventListener('click', () => {
+        state.statsMode = 'month';
+        state.statsOffset = 0;
+        document.getElementById('modeMonthBtn').classList.add('active');
+        document.getElementById('modeWeekBtn').classList.remove('active');
+        renderStatsTab();
+      });
+
+      document.getElementById('prevPeriodBtn').addEventListener('click', () => {
+        state.statsOffset--;
+        renderStatsTab();
+      });
+
+      document.getElementById('nextPeriodBtn').addEventListener('click', () => {
+        state.statsOffset++;
+        renderStatsTab();
+      });
+
+      document.getElementById('hideSocialToggle').addEventListener('click', () => {
+        state.hideSocial = !state.hideSocial;
+        document.getElementById('hideSocialSwitch').classList.toggle('on', state.hideSocial);
+        renderStatsTab();
+      });
+
+      // Quick Budget Modal
+      document.getElementById('quickBudgetBtn').addEventListener('click', () => {
+        document.getElementById('modalBudgetInput').value = state.settings.budget > 0 ? state.settings.budget : '';
+        document.getElementById('budgetModal').classList.add('open');
+      });
+      document.getElementById('closeBudgetModal').addEventListener('click', () => {
+        document.getElementById('budgetModal').classList.remove('open');
+      });
+      document.getElementById('modalBudgetSave').addEventListener('click', async () => {
+        const val = Math.max(0, Number(document.getElementById('modalBudgetInput').value) || 0);
+        state.settings.budget = val;
+        await dbPut('settings', { key: 'budget', value: val });
+        document.getElementById('budgetModal').classList.remove('open');
+        renderRecordTab();
+        showToast(val > 0 ? `Đã đặt hạn mức tháng: ${formatMoney(val)}` : 'Đã ẩn hạn mức tháng');
+      });
+      document.getElementById('modalBudgetClear').addEventListener('click', async () => {
+        state.settings.budget = 0;
+        await dbPut('settings', { key: 'budget', value: 0 });
+        document.getElementById('budgetModal').classList.remove('open');
+        renderRecordTab();
+        showToast('Đã ẩn hạn mức tháng');
+      });
+
+      // Edit Expense Modal
+      document.getElementById('closeEditModal').addEventListener('click', () => {
+        document.getElementById('editModal').classList.remove('open');
+      });
+      document.getElementById('saveEditBtn').addEventListener('click', async () => {
+        const exp = state.expenses.find(e => e.id === state.editingExpenseId);
+        if (!exp) return;
+        const oldCat = exp.categoryId;
+        const newDesc = document.getElementById('editDesc').value.trim() || 'Khoản chi';
+        const newAmt = Math.max(0, Number(document.getElementById('editAmount').value) || 0);
+        const newDate = document.getElementById('editDate').value || exp.date;
+
+        if (newAmt <= 0) {
+          showToast('Số tiền phải lớn hơn 0');
+          return;
+        }
+
+        exp.description = newDesc;
+        exp.amount = newAmt;
+        exp.date = newDate;
+        exp.categoryId = state.editSelectedCat;
+
+        await dbPut('expenses', exp);
+        document.getElementById('editModal').classList.remove('open');
+
+        if (oldCat !== exp.categoryId) {
+          await learnKeyword(newDesc, exp.categoryId);
+        } else {
+          showToast('Đã cập nhật khoản chi');
+        }
+        renderRecordTab();
+        if (state.activeTab === 'stats') renderStatsTab();
+      });
+
+      document.getElementById('deleteExpenseBtn').addEventListener('click', async () => {
+        const id = state.editingExpenseId;
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        await dbDelete('expenses', id);
+        document.getElementById('editModal').classList.remove('open');
+        renderRecordTab();
+        if (state.activeTab === 'stats') renderStatsTab();
+        showToast('Đã xóa khoản chi');
+      });
+
+      // Data Tab Actions
+      document.getElementById('saveBudgetBtn').addEventListener('click', async () => {
+        const val = Math.max(0, Number(document.getElementById('budgetInput').value) || 0);
+        state.settings.budget = val;
+        await dbPut('settings', { key: 'budget', value: val });
+        renderRecordTab();
+        showToast(val > 0 ? `Đã lưu hạn mức: ${formatMoney(val)}` : 'Đã ẩn hạn mức');
+      });
+
+      document.getElementById('clearBudgetBtn').addEventListener('click', async () => {
+        state.settings.budget = 0;
+        document.getElementById('budgetInput').value = '';
+        await dbPut('settings', { key: 'budget', value: 0 });
+        renderRecordTab();
+        showToast('Đã xóa hạn mức tháng');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!Array.isArray(data.expenses)) throw new Error('Invalid');
+            state.expenses = data.expenses;
+            state.dictionary = data.dictionary || {};
+            if (data.settings) state.settings = Object.assign(state.settings, data.settings);
+
+            await dbClearAll();
+            for (const exp of state.expenses) await dbPut('expenses', exp);
+            for (const [kw, cid] of Object.entries(state.dictionary)) await dbPut('dictionary', { keyword: kw, categoryId: cid });
+            await dbPut('settings', { key: 'budget', value: state.settings.budget || 0 });
+            await dbPut('settings', { key: 'theme', value: state.settings.theme || 'light' });
+
+            applyTheme(state.settings.theme);
+            renderRecordTab();
+            renderDataTab();
+            showToast(`Đã khôi phục ${state.expenses.length} khoản chi!`);
+          } catch (err) {
+            showToast('Tệp sao lưu không hợp lệ!');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('themeSwitch').addEventListener('click', async () => {
+        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(state.settings.theme);
+        await dbPut('settings', { key: 'theme', value: state.settings.theme });
+        renderDataTab();
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', loadSampleData);
+
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        openConfirm(
+          'Xóa sạch dữ liệu?',
+          'Toàn bộ lịch sử chi tiêu và từ điển đã học trên máy sẽ bị xóa vĩnh viễn. Bạn chắc chắn muốn tiếp tục?',
+          async () => {
+            await dbClearAll();
+            renderRecordTab();
+            renderStatsTab();
+            renderDataTab();
+            showToast('Đã xóa sạch toàn bộ dữ liệu');
+          }
+        );
+      });
+
+      // Confirm Modal
+      document.getElementById('closeConfirmModal').addEventListener('click', closeConfirm);
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', async () => {
+        if (confirmCallback) await confirmCallback();
+        closeConfirm();
+      });
+
+      // Close modals when clicking backdrop
+      ['editModal', 'budgetModal', 'confirmModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) e.target.classList.remove('open');
+        });
+      });
+
+      initVoiceInput();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAllData();
+      applyTheme(state.settings.theme || 'light');
+      bindEvents();
+      renderRecordTab();
+    });
+  </script>
+</body>
+</html>
